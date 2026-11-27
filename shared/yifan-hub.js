@@ -68,20 +68,33 @@ window.YF = (function () {
   function mountBar(subId) {
     const me = SUBJECTS.find(s => s.id === subId);
     const css = document.createElement("style");
-    css.textContent = `.yfbar{display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:var(--sheet,#fff);border-bottom:1px solid var(--rule,#d9dee5);font-family:var(--sans,system-ui,sans-serif);font-size:15px;position:relative;z-index:30}
+    css.textContent = `.yfbar{display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:var(--sheet,#fff);border-bottom:1px solid var(--rule,#d9dee5);font-family:var(--sans,system-ui,sans-serif);font-size:15px;position:sticky;top:0;z-index:30}
 .yfbar a.yfhome{display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:var(--ink,#1b1f24);font-weight:700;border:1px solid var(--rule,#d9dee5);border-radius:999px;padding:5px 12px;white-space:nowrap}
 .yfbar .yfsub{position:relative}.yfbar .yfsub>button{font:inherit;font-weight:700;border:1px solid var(--rule,#d9dee5);background:var(--paper,#f6f8fb);color:var(--ink,#1b1f24);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
 .yfmenu{position:absolute;left:0;top:calc(100% + 6px);background:var(--sheet,#fff);border:1px solid var(--rule,#d9dee5);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);min-width:200px;padding:6px;display:none}
 .yfmenu.on{display:block}.yfmenu a,.yfmenu span{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:8px;text-decoration:none;color:var(--ink,#1b1f24)}
 .yfmenu a:hover{background:var(--paper,#f6f8fb)}.yfmenu a[aria-current=true]{font-weight:700;color:var(--red,#b3261e)}.yfmenu span{color:var(--ink2,#5b6470)}.yfmenu small{color:var(--ink2,#5b6470)}
-.yfbar .yft{margin-left:auto;color:var(--ink2,#5b6470);font-size:13px;white-space:nowrap}`;
+.yfbar .yft{margin-left:auto;color:var(--ink2,#5b6470);font-size:13px;white-space:nowrap}
+.yfbar .yfsep{color:var(--ink2,#5b6470)}
+html body nav.tabs{grid-template-columns:repeat(6,1fr)}
+nav.tabs a.yftab{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px 9px;font-size:.78rem;color:var(--red,#b3261e);text-decoration:none;font-weight:700;border-right:1px solid var(--rule,#d9dee5)}
+nav.tabs a.yftab svg{width:22px;height:22px}
+@media (max-width:380px){.yfbar .yft{display:none}}
+@media (min-width:900px){html body nav.tabs{grid-template-columns:1fr}nav.tabs a.yftab{border-right:0;border-bottom:1px solid var(--rule,#d9dee5);padding-bottom:12px;margin-bottom:4px}}`;
     document.head.appendChild(css);
     const bar = document.createElement("div"); bar.className = "yfbar"; bar.setAttribute("role", "navigation"); bar.setAttribute("aria-label", "全站導覽");
-    bar.innerHTML = `<a class="yfhome" href="${BASE}yifan/" id="yfHome">🏠 總入口</a>
+    bar.innerHTML = `<a class="yfhome" href="${BASE}yifan/" id="yfHome">🏠 總入口</a><span class="yfsep" aria-hidden="true">›</span>
       <div class="yfsub"><button id="yfSubBtn" aria-haspopup="true" aria-expanded="false">${me ? me.name : "科目"} ▾</button>
       <div class="yfmenu" id="yfMenu">${SUBJECTS.map(s => s.ready ? `<a href="${BASE}${s.path}" ${s.id === subId ? 'aria-current="true"' : ""}>${s.name}<small>${s.id === subId ? "目前" : "今天 " + minutes(dkey(), s.id) + " 分"}</small></a>` : `<span>${s.name}<small>等講義上傳</small></span>`).join("")}</div></div>
       <span class="yft" id="yfT">今天全部 ${todayTotal()} / 240 分</span>`;
     document.body.insertBefore(bar, document.body.firstChild);
+    // 底部（手機）／左側（電腦）分頁列的第一格也放「總入口」，捲到哪裡都按得到
+    const nav = document.querySelector("nav.tabs");
+    if (nav && !nav.querySelector(".yftab")) {
+      const a = document.createElement("a"); a.className = "yftab"; a.href = BASE + "yifan/"; a.setAttribute("aria-label", "回總入口（所有科目）");
+      a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>總入口';
+      nav.insertBefore(a, nav.firstChild);
+    }
     const btn = bar.querySelector("#yfSubBtn"), menu = bar.querySelector("#yfMenu");
     btn.onclick = e => { e.stopPropagation(); const on = !menu.classList.contains("on"); menu.classList.toggle("on", on); btn.setAttribute("aria-expanded", on); };
     document.addEventListener("click", () => { menu.classList.remove("on"); btn.setAttribute("aria-expanded", false); });
