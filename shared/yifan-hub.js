@@ -18,7 +18,7 @@ window.YF = (function () {
       units: [["3-4", "3-4 人體如何獲得養分"], ["4", "第 4 章 運輸作用"]] },
     { id: "geo", name: "地理", icon: "地", path: "yifan-geography/", ls: "yf_geo_v2", key: "yifan-geography-Qhnl9NI7l5JoOmnNVUWq", min: 60, ready: 1, weak: 1,
       scope: "第 3 課 臺灣的地形、第 4 課 臺灣的海域（講義 p.29～54）",
-      units: [["3", "第 3 課 臺灣的地形"], ["4", "第 4 課 臺灣的海域"], ["M", "期中考模擬"]], mock: "M" },
+      units: [["3", "第 3 課 臺灣的地形"], ["4", "第 4 課 臺灣的海域"], ["W", "華盛頓模擬卷（仿第一次段考）"], ["M", "期中考模擬"]], mock: "W" },
     { id: "math", name: "數學", icon: "數", min: 35 },
     { id: "his", name: "歷史", icon: "史", min: 15 },
     { id: "civ", name: "公民", icon: "公", min: 10 },
