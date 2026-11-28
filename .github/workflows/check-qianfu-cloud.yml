@@ -1,0 +1,19 @@
+name: check-qianfu-cloud
+# 檢查千賦英文網站的雲端進度（Firestore）從兩個網址都讀得到（只看狀態碼，不印內容）
+on:
+  push:
+    paths: [".github/workflows/check-qianfu-cloud.yml"]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: status codes
+        run: |
+          K=$(grep -o 'apiKey:"[^"]*' qianfu-english/index.html | cut -d'"' -f2)
+          U="https://firestore.googleapis.com/v1/projects/qianfu-english/databases/(default)/documents/qf15/site?key=$K&mask.fieldPaths=ts"
+          A=$(curl -s -o /dev/null -w "%{http_code}" -H "Referer: https://qianfu-english.netlify.app/" -H "Origin: https://qianfu-english.netlify.app" "$U")
+          B=$(curl -s -o /dev/null -w "%{http_code}" -H "Referer: https://dreamchiz.github.io/qianfu-w5-exam/qianfu-english/" -H "Origin: https://dreamchiz.github.io" "$U")
+          echo "netlify origin: $A"; echo "github pages origin: $B"
+          test "$A" = "200" && test "$B" = "200"

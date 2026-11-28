@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""把自然 Science 模組合併進千賦英文網站（qianfu-english）。
+來源：repo 裡的 qianfu-english/index.html（Netlify 上線版存檔）＋ sci-data.js / sci-app.js / sci.css
+輸出：/home/claude/sci/out/index.html"""
+import re, sys, os
+SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "base.html")
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "index.html")
+D = HERE + "/"
+h = open(SRC, encoding="utf-8").read()
+
+# 1) 拿掉 Netlify 自動插入的註解與 HUD（上線時 Netlify 會自己再加）
+h = re.sub(r"<!-- This site is hosted on Netlify\..*?-->\n", "", h, flags=re.S)
+h = re.sub(r'\n?<script async src="/\.netlify/scripts/hud[^>]*></script>\s*$', "\n", h)
+
+if "SCI_UNITS" in h:
+    sys.exit("來源已經含有自然模組，請用乾淨的上線版當來源")
+
+def rep(a, b, n=1):
+    global h
+    c = h.count(a)
+    if c != n:
+        sys.exit("找不到或不唯一（%d）：%s" % (c, a[:80]))
+    h = h.replace(a, b)
+
+css = open(D + "sci.css", encoding="utf-8").read()
+js = open(D + "sci-data.js", encoding="utf-8").read() + "\n" + open(D + "sci-app.js", encoding="utf-8").read()
+
+rep("</style>", css + "</style>")
+rep("async function boot(){", js + "\nasync function boot(){")
+
+# 2) 掛鉤：首頁分類、路由、返回鍵、同步、錯題本、徽章
+rep('{k:"sci",ic:"🔬",name:"自然 Science",sub:"即將加入"}',
+    '{k:"sci",ic:"🔬",name:"自然 Science",sub:"🆕 Natural Resources 自然資源 · 每天約 15 分鐘",go:"sci"}')
+rep('const p=c.k==="vocab"?pv:c.k==="gram"?pg:null;',
+    'const p=c.k==="vocab"?pv:c.k==="gram"?pg:c.k==="sci"?sciPct():null;')
+rep('  const vw=Object.keys(S.miss||{}).length,gw=gActiveWrong().length;\n  const pv=seasonPct(),pg=gramPct();',
+    '  const vw=Object.keys(S.miss||{}).length,gw=gActiveWrong().length,sw=sciActiveWrong().length;\n  const pv=seasonPct(),pg=gramPct();')
+rep("((vw+gw)?'<button class=\"tile\" id=\"hmiss\"", "((vw+gw+sw)?'<button class=\"tile\" id=\"hmiss\"")
+rep("錯題本還有 '+(vw+gw)+\" 題</b>", "錯題本還有 '+(vw+gw+sw)+\" 題</b>")
+rep("'<div class=\"sub\" style=\"margin-bottom:0\">單字 '+vw+\" ｜ 文法 \"+gw+\"</div></button>\"",
+    "'<div class=\"sub\" style=\"margin-bottom:0\">單字 '+vw+\" ｜ 文法 \"+gw+(sw?\" ｜ 自然 \"+sw:\"\")+\"</div></button>\"")
+rep('if(vw+gw)$("#hmiss").onclick=()=>go({n:"miss",mt:gw&&!vw?"g":"v"});',
+    'if(vw+gw+sw)$("#hmiss").onclick=()=>go({n:"miss",mt:vw?"v":gw?"g":"s"});')
+rep('ghist:"gram",miss:"miss",book:"book",set:"set"};', 'ghist:"gram",miss:"miss",book:"book",set:"set",sci:"home"};')
+rep('gram:"home",gunit:"gram",ghist:"gram"};', 'gram:"home",gunit:"gram",ghist:"gram",sci:"home"};')
+rep('miss:renderMiss,badge:renderBadge,set:renderSet,home:renderHome,',
+    'miss:renderMiss,badge:()=>{renderBadge();app.insertAdjacentHTML("beforeend",sciBadgeHtml());},set:renderSet,home:renderHome,sci:renderSci,')
+rep('$("#back").onclick=()=>{\n  $("#pop").classList.add("hide");\n',
+    '$("#back").onclick=()=>{\n  $("#pop").classList.add("hide");\n  if(V.n==="sci"){sciBack();return;}\n')
+rep('const SYNC_UNION={"vhist":1,"book":1,"gram.hist":1,"gram.rlog":1};',
+    'const SYNC_UNION={"vhist":1,"book":1,"gram.hist":1,"gram.rlog":1,"sci.hist":1};')
+rep('const SYNC_SAFE={vscore:1,home:1,map:1,gram:1,miss:1,book:1,badge:1,ghist:1,set:1};',
+    'const SYNC_SAFE={vscore:1,home:1,map:1,gram:1,miss:1,book:1,badge:1,ghist:1,set:1,sci:1};')
+rep("""    '<button data-mt="g" aria-pressed="'+(mt==="g")+'">文法（'+gw+"）</button></div>";
+  if(mt==="g"){""",
+    """    '<button data-mt="g" aria-pressed="'+(mt==="g")+'">文法（'+gw+"）</button>"+
+    '<button data-mt="s" aria-pressed="'+(mt==="s")+'">自然（'+sciActiveWrong().length+"）</button></div>";
+  if(mt==="s"){
+    app.innerHTML="<h2>錯題本</h2>"+mtabs+sciMissHtml();
+    app.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>go({n:"miss",mt:b.dataset.mt}));
+    sciMissBind();
+    return;
+  }
+  if(mt==="g"){""")
+
+import time
+BUILD = time.strftime("sci-%Y%m%d-%H%M%S")
+rep('<meta name="viewport"', '<meta name="qf-build" content="' + BUILD + '">\n<meta name="viewport"')
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+open(OUT, "w", encoding="utf-8").write(h)
+print("built", OUT, len(h.encode("utf-8")), "bytes", BUILD)
