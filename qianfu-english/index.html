@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="qf-build" content="sci-20261128-145606">
+<meta name="qf-build" content="sci-20261128-153016">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>English Talent Season · 千賦的英文闖關</title>
 <style>
@@ -495,6 +495,11 @@ mark{background:#FFE27A;color:inherit;padding:0 3px;border-radius:4px}
 .sci-conf span{position:absolute;top:-40px;animation:sconf 2.8s linear forwards}
 @keyframes sconf{to{transform:translateY(110vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.sciscn svg *,.sciscn svg [data-p]{animation:none!important;transition:none!important}.sci-conf{display:none}}
+.sc-cap .spk,#sciq .spk,.sci-fc .spk{min-width:46px;min-height:38px;font-size:18px;padding:4px 10px}
+.sci-fc .vpic{height:72px;font-size:52px}
+.sci-fc .word{font-size:30px}
+.sc-chant u{text-decoration:none;border-bottom:3px solid currentColor;font-size:1.15em}
+.sc-ctl .btn.gold{color:#2A1E05}
 </style>
 </head>
 <body>
@@ -6813,7 +6818,7 @@ function svCups(){
   }
   return svG("salt",salt+'<rect x="150" y="196" width="12" height="12" rx="2" fill="#1F5FA8"/>'+svL(168,207,"97% saltwater 鹹水",13,"start"))+
     svG("fresh",fresh+'<rect x="150" y="216" width="12" height="12" rx="2" fill="#fff" stroke="#64B5F6"/>'+svL(168,227,"3% freshwater 淡水",13,"start"))+
-    svG("usable",use+'<rect x="8" y="216" width="12" height="12" rx="2" fill="#26C6DA"/>'+svL(24,227,"under 1% usable",12,"start"));
+    svG("usable",use+'<rect x="8" y="216" width="12" height="12" rx="2" fill="#26C6DA"/>'+svL(24,227,"under 1% usable",13,"start"));
 }
 
 const SCI_UNITS=[
@@ -6858,16 +6863,17 @@ const SCI_UNITS=[
   {id:"c09",t:"robot",p:"Oil is renewable because we use it every day.",ok:false,fix:["Oil is non-renewable because it can run out.","Oil is renewable because it is a liquid.","Oil is renewable because it comes from Earth."],why:"每天用不代表可再生。石油要幾百萬年才形成，會用完 → 不可再生。"},
   {id:"c10",t:"pick",p:"為什麼陽光是可再生資源？",o:["It never runs out. 永遠用不完","It is hot. 它很熱","It is yellow. 它是黃色的","It is made in a factory. 工廠做的"],why:"陽光每天都有、永遠用不完，所以是可再生。"},
   {id:"c11",t:"pick",p:"Non-renewable resources cannot be replaced quickly and can ___.",o:["run out","grow back","never end","fly away"],why:"不可再生資源會用完（run out）。"},
+  {id:"c13",t:"robot",p:"Sunlight is renewable because it never runs out.",ok:true,why:"對！陽光永遠用不完，是可再生資源。"},
   {id:"c12",t:"pick",p:"How many main groups of natural resources are there?",o:["two","three","five","ten"],why:"兩組：renewable 和 non-renewable。"}
  ]},
 
 /* ---------------- 1. Sunlight ---------------- */
 {id:"sun",icon:"☀️",en:"Sunlight",zh:"陽光",pg:"p.4–6",
  words:[
-  {k:"sunlight",w:"sunlight",pos:"n.",zh:"陽光",pic:"☀️",a:"a-spin",def:"light from the Sun",ex:"Almost every living thing on Earth depends on sunlight to survive."},
-  {k:"photosynthesis",w:"photosynthesis",pos:"n.",zh:"光合作用",pic:"🌿",a:"a-grow",def:"the way plants use sunlight, water, and air to make their own food",ex:"This process is called photosynthesis."},
-  {k:"oxygen",w:"oxygen",pos:"n.",zh:"氧氣",pic:"💨",a:"a-float",def:"the gas humans and animals need to breathe",ex:"Plants release oxygen into the air."},
-  {k:"carbon-dioxide",w:"carbon dioxide",pos:"n.",zh:"二氧化碳",pic:"☁️",a:"a-float",def:"a gas in the air that plants take in to make food",ex:"Plants take in carbon dioxide from the air."},
+  {k:"sunlight",w:"sunlight",pos:"n.",zh:"陽光",pic:"☀️",a:"a-spin",def:"light from the Sun",ex:"Sunlight warms the Earth's air, land, and water.",x:["oxygen","carbon-dioxide"]},
+  {k:"photosynthesis",w:"photosynthesis",pos:"n.",zh:"光合作用",pic:"🌿",a:"a-grow",def:"the way plants use sunlight, water, and air to make their own food",ex:"Plants make their own food. This process is called photosynthesis."},
+  {k:"oxygen",w:"oxygen",pos:"n.",zh:"氧氣",pic:"💨",a:"a-float",def:"the gas humans and animals need to breathe",ex:"Plants release oxygen into the air.",x:["carbon-dioxide"]},
+  {k:"carbon-dioxide",w:"carbon dioxide",pos:"n.",zh:"二氧化碳",pic:"☁️",a:"a-float",def:"a gas in the air that plants take in to make food",ex:"Plants take in carbon dioxide from the air.",x:["oxygen"]},
   {k:"glucose",w:"glucose",pos:"n.",zh:"葡萄糖（植物做的糖）",pic:"🍬",a:"a-bounce",def:"a kind of sugar that plants make as their food",ex:"The plant makes glucose, a kind of sugar."},
   {k:"chlorophyll",w:"chlorophyll",pos:"n.",zh:"葉綠素",pic:"🍃",a:"a-wiggle",def:"the green pigment in leaves that captures sunlight",ex:"Chlorophyll captures the sunlight."},
   {k:"release",w:"release",pos:"v.",zh:"釋放；放出",pic:"🎈",a:"a-float",def:"to let something go out",ex:"Plants release oxygen into the air."},
@@ -6918,7 +6924,7 @@ const SCI_UNITS=[
  }],
  qs:[
   {id:"c01",t:"pick",p:"Plants use sunlight, water, and ___ to make their own food.",o:["air","sand","milk","rocks"],why:"光合作用的材料：陽光、水、空氣（裡的二氧化碳）。"},
-  {id:"c02",t:"pick",p:"What do plants RELEASE during photosynthesis?",o:["oxygen","carbon dioxide","water","sunlight"],why:"植物吸進二氧化碳，放出（release）氧氣。"},
+  {id:"c02",t:"pick",p:"What do plants RELEASE during photosynthesis?",o:["oxygen","carbon dioxide","sand","sunlight"],why:"植物吸進二氧化碳，放出（release）氧氣。"},
   {id:"c03",t:"pick",p:"What does chlorophyll do?",o:["It captures the sunlight.","It makes the leaf fall.","It drinks the rain.","It turns oxygen into rocks."],why:"葉綠素是綠色色素，負責抓住陽光。"},
   {id:"c04",t:"pick",p:"Glucose is a kind of ___.",o:["sugar","gas","rock","light"],why:"glucose 葡萄糖是一種糖，是植物的食物。"},
   {id:"c05",t:"sort",p:"光合作用：哪些是材料（IN），哪些是產物（OUT）？",bins:["⬇️ IN 材料","⬆️ OUT 產物"],items:[["sunlight",0],["water",0],["carbon dioxide",0],["oxygen",1],["glucose",1]],why:"IN：陽光、水、二氧化碳；OUT：氧氣、葡萄糖。"},
@@ -6930,21 +6936,22 @@ const SCI_UNITS=[
   {id:"c11",t:"robot",p:"Plants release carbon dioxide when they make food.",ok:false,fix:["Plants release oxygen when they make food.","Plants release water when they make food.","Plants release sunlight when they make food."],why:"植物吸收二氧化碳、放出氧氣，機器人說反了。"},
   {id:"c12",t:"pick",p:"Why do most leaves look green?",o:["Chlorophyll is a green pigment.","They are wet.","They are full of glucose.","The sky is blue."],why:"葉綠素（chlorophyll）是綠色的色素。"},
   {id:"c13",t:"pick",p:"缺少陽光、維生素 D 不夠，可能會怎樣？",o:["weak bones 骨頭變弱","stronger muscles 肌肉更強","more oxygen 氧氣變多","faster light 光變快"],why:"課本圖：缺少陽光 → 骨頭變弱、免疫力低、疲累、肌肉無力。"},
+  {id:"c15",t:"robot",p:"Chlorophyll is green, and it captures the sunlight.",ok:true,why:"對！葉綠素是綠色的色素，負責抓住陽光。"},
   {id:"c14",t:"tf",p:"The Sun provides more energy to Earth in one hour than the entire world uses in a whole year.",a:true,why:"對！這是課本的 Fun Fact。"}
  ]},
 
 /* ---------------- 2. Water ---------------- */
 {id:"water",icon:"💧",en:"Water",zh:"水",pg:"p.7",
  words:[
-  {k:"water-cycle",w:"water cycle",pos:"n.",zh:"水循環",pic:"🔄",a:"a-spin",def:"the way water moves from Earth's surface to the air and back again",ex:"The water cycle helps to provide fresh water for plants and animals."},
+  {k:"water-cycle",w:"water cycle",pos:"n.",zh:"水循環",pic:"🔄",a:"a-spin",def:"the way water moves from Earth's surface to the air and back again",ex:"Evaporation, condensation, precipitation, and collection make up the water cycle."},
   {k:"evaporation",w:"evaporation",pos:"n.",zh:"蒸發",pic:"♨️",a:"a-float",def:"when the sun heats water and turns it into water vapor",ex:"Evaporation turns water into water vapor."},
   {k:"condensation",w:"condensation",pos:"n.",zh:"凝結",pic:"☁️",a:"a-pulse",def:"when water vapor cools down and turns into tiny droplets, forming clouds",ex:"Condensation forms the clouds."},
   {k:"precipitation",w:"precipitation",pos:"n.",zh:"降水（雨、雪、冰雹）",pic:"🌧️",a:"a-drip",def:"when water falls back to the ground as rain, snow, hail, or sleet",ex:"Precipitation can be rain, snow, hail, or sleet."},
-  {k:"collection",w:"collection",pos:"n.",zh:"匯集",pic:"🌊",a:"a-slide",def:"when water gathers in rivers, lakes, and oceans",ex:"After collection, the water cycle starts again."},
+  {k:"collection",w:"collection",pos:"n.",zh:"匯集",pic:"🌊",a:"a-slide",def:"when water gathers in rivers, lakes, and oceans",ex:"Collection is when water gathers in rivers, lakes, and oceans."},
   {k:"transpiration",w:"transpiration",pos:"n.",zh:"蒸散作用",pic:"🌿",a:"a-wiggle",def:"when plants release water vapor through tiny openings in their leaves",ex:"Transpiration happens through tiny openings in leaves."},
-  {k:"water-vapor",w:"water vapor",pos:"n.",zh:"水蒸氣",pic:"💨",a:"a-float",def:"water in the form of a gas",ex:"Clouds are made from water vapor."},
-  {k:"saltwater",w:"saltwater",pos:"n.",zh:"鹹水；海水",pic:"🌊",a:"a-slide",def:"water that is full of salt, like the ocean",ex:"Humans cannot drink saltwater."},
-  {k:"freshwater",w:"freshwater",pos:"n.",zh:"淡水",pic:"🚰",a:"a-drip",def:"clean water that is not salty",ex:"Most freshwater is frozen ice."},
+  {k:"water-vapor",w:"water vapor",pos:"n.",zh:"水蒸氣",pic:"💨",a:"a-float",def:"water in the form of a gas",ex:"When the sun heats water, it turns into water vapor.",x:["freshwater","saltwater","evaporation"]},
+  {k:"saltwater",w:"saltwater",pos:"n.",zh:"鹹水；海水",pic:"🌊",a:"a-slide",def:"water that is full of salt, like the ocean",ex:"Humans cannot drink saltwater.",x:["water-vapor","freshwater"]},
+  {k:"freshwater",w:"freshwater",pos:"n.",zh:"淡水",pic:"🚰",a:"a-drip",def:"clean water that is not salty",ex:"Most freshwater is frozen ice.",x:["water-vapor","saltwater","glacier"]},
   {k:"glacier",w:"glacier",pos:"n.",zh:"冰河",pic:"🏔️",a:"a-float",def:"a huge, slow-moving mass of ice",ex:"Most freshwater is locked away in a glacier or an ice cap."}
  ],
  scenes:[{ti:"水循環",
@@ -6967,19 +6974,19 @@ const SCI_UNITS=[
    {f:"river ocean",play:"river",en:"Collection: the water gathers in rivers, lakes, and oceans. Then the cycle starts again.",zh:"④ 匯集：水流進河流、湖泊、海洋，又可以再蒸發，循環重新開始。",t:"④ Collection 匯集",k:"water gathers in rivers, lakes, oceans"},
    {f:"tree trans",show:"trans",play:"trans",en:"Transpiration: plants release water vapor into the air through tiny openings in their leaves, called stomata.",zh:"加分：蒸散作用——植物從葉子上的小孔（氣孔 stomata）放出水蒸氣。",t:"Transpiration 蒸散作用",k:"plants release water vapor through stomata 葉子的小孔"}
   ],
-  chant:[["Every",1],["Cloud",2],["Pours",3],["Carefully",4],["→ 蒸發、凝結、降水、匯集",4]]
+  chant:[["<u>E</u>very",1],["<u>C</u>loud",2],["<u>P</u>ours",3],["<u>C</u>arefully",4],["＝ Evaporation → Condensation → Precipitation → Collection（蒸發、凝結、降水、匯集）",4]]
  },{ti:"地球的水",
   svg:svW("#F0F8FF",
    svG("globe",'<circle cx="64" cy="64" r="44" fill="#2E86DE"/><path d="M40,46 q12,-10 22,0 q6,12 -8,16 q-12,2 -14,-16z M70,78 q12,-6 18,6 q-6,12 -18,6z" fill="#66BB6A"/>'+svL(64,70,"71%",22,"middle","w")+svL(64,128,"of the surface",13))+
    svCups()+
-   svG("forms",svE(22,160,"🌊",24)+svL(22,186,"liquid",12)+svE(64,160,"❄️",24)+svL(64,186,"solid",12)+svE(106,160,"☁️",24)+svL(106,186,"gas",12),"hid")),
+   svG("forms",svE(22,160,"🌊",24)+svL(22,186,"liquid",13)+svE(64,160,"❄️",24)+svL(64,186,"solid",13)+svE(106,160,"💨",24)+svL(106,186,"gas",13),"hid")),
   nm:{globe:"Earth 地球：71% 的表面是水",salt:"saltwater 鹹水 97%",fresh:"freshwater 淡水 3%",usable:"usable water 可用的水（不到 1%）",forms:"three forms 三態"},
   steps:[
    {f:"globe",en:"About 71 percent of Earth's surface is covered in water. That is why our planet looks like a bright blue marble from space.",zh:"地球表面大約 71% 是水，所以從太空看像一顆藍色彈珠。",t:"71% 🌍",k:"of Earth's surface is covered in water 地表被水覆蓋"},
    {f:"salt",en:"Saltwater is 97 percent of Earth's water. It is in the oceans, and humans and land animals cannot drink it.",zh:"如果地球的水是 100 杯：97 杯是海裡的鹹水，人和陸地動物不能喝。",t:"Saltwater 97% 鹹水",k:"in the oceans — cannot drink 不能喝"},
    {f:"fresh usable",en:"Freshwater is only 3 percent. But most of it is locked away as frozen ice in glaciers and ice caps!",zh:"只有 3 杯是淡水，而且大部分被冰在冰河和冰帽裡。",t:"Freshwater 3% 淡水",k:"most is frozen in glaciers & ice caps 大多結成冰"},
    {f:"usable",en:"Usable water is less than 1 percent. It is liquid freshwater in rivers, lakes, and underground wells.",zh:"真正能用的不到 1 杯：河流、湖泊、地下井裡的液態淡水。所以要省水！",t:"Usable: less than 1% 可用水",k:"rivers, lakes, underground wells 河、湖、地下井"},
-   {f:"forms",show:"forms",play:"forms",en:"Water is the only natural resource found on Earth in three forms: liquid, solid, and gas.",zh:"水是唯一有三種樣子的自然資源：液體（河、海）、固體（冰、雪）、氣體（雲裡的水蒸氣）。",t:"3 forms 三態",k:"liquid 液體 · solid 固體 · gas 氣體"}
+   {f:"forms",show:"forms",play:"forms",en:"Water is the only natural resource found on Earth in three forms: liquid, solid, and gas.",zh:"水是唯一有三種樣子的自然資源：液體（河、海）、固體（冰、雪）、氣體（看不見的水蒸氣）。",t:"3 forms 三態",k:"liquid 液體 · solid 固體 · gas 氣體"}
   ],
   chant:[["71% 地表",0],["97 鹹",1],["3 淡",2],["不到 1 能用",3]]
  }],
@@ -6990,24 +6997,25 @@ const SCI_UNITS=[
   {id:"c04",t:"pick",p:"Rain, snow, hail, and sleet are all kinds of ___.",o:["precipitation","condensation","evaporation","collection"],why:"從雲掉下來的水都叫降水 precipitation。"},
   {id:"c05",t:"pick",p:"Plants release water vapor through tiny openings in their leaves. This is ___.",o:["transpiration","precipitation","collection","condensation"],why:"植物從葉子的小孔放出水蒸氣＝蒸散作用 transpiration。"},
   {id:"c06",t:"pick",p:"About ___ of Earth's surface is covered in water.",o:["71%","97%","3%","50%"],why:"地表約 71% 是水。97% 是「地球的水裡面鹹水的比例」，不要搞混。"},
-  {id:"c07",t:"pick",p:"Most of Earth's water is ___.",o:["saltwater in the oceans","freshwater in rivers","ice in the fridge","water vapor in clouds"],why:"97% 是海裡的鹹水。"},
+  {id:"c07",t:"pick",p:"Most of Earth's water is ___.",o:["saltwater in the oceans","freshwater in rivers","ice in the fridge","water vapor in the air"],why:"97% 是海裡的鹹水。"},
   {id:"c08",t:"pick",p:"Where is most of Earth's FRESHWATER?",o:["frozen in glaciers and ice caps","in rivers","in the oceans","in the clouds"],why:"淡水只有 3%，而且大部分結成冰在冰河、冰帽裡。"},
   {id:"c09",t:"pick",p:"How much of Earth's water is usable liquid freshwater?",o:["less than 1%","3%","71%","97%"],why:"可以用的液態淡水不到 1%：河、湖、地下井。"},
   {id:"c10",t:"tf",p:"Humans can drink saltwater from the ocean.",a:false,why:"海水太鹹，人和陸地動物不能喝。"},
-  {id:"c11",t:"pick",p:"Ice and snow are water in its ___ form.",o:["solid","liquid","gas","metal"],why:"冰和雪是固體 solid；河海是液體；雲裡的水蒸氣是氣體。"},
+  {id:"c11",t:"pick",p:"Ice and snow are water in its ___ form.",o:["solid","liquid","gas","metal"],why:"冰和雪是固體 solid；河、海是液體；看不見的水蒸氣是氣體。"},
   {id:"c12",t:"robot",p:"Evaporation is when rain falls from the clouds.",ok:false,fix:["Precipitation is when rain falls from the clouds.","Condensation is when rain falls from the clouds.","Collection is when rain falls from the clouds."],why:"雨掉下來是降水 precipitation；蒸發是水變水蒸氣往上飄。"},
   {id:"c13",t:"tf",p:"The water cycle helps to provide fresh water for plants and animals.",a:true,why:"對！水循環一直把淡水送回陸地。"},
+  {id:"c15",t:"robot",p:"Condensation is when water vapor cools down and forms clouds.",ok:true,why:"對！水蒸氣變冷變成小水滴，聚成雲。"},
   {id:"c14",t:"pick",p:"冰飲料杯子外面出現小水珠，跟水循環的哪一步一樣？",o:["Condensation 凝結","Evaporation 蒸發","Precipitation 降水","Collection 匯集"],why:"空氣裡的水蒸氣碰到冰杯變冷，變回小水滴＝凝結。"}
  ]},
 
 /* ---------------- 3. Air ---------------- */
 {id:"air",icon:"🌬️",en:"Air",zh:"空氣",pg:"p.8",
  words:[
-  {k:"air",w:"air",pos:"n.",zh:"空氣",pic:"🌬️",a:"a-slide",def:"invisible gases that wrap around our planet",ex:"Air is a natural resource made of invisible gases."},
+  {k:"air",w:"air",pos:"n.",zh:"空氣",pic:"🌬️",a:"a-slide",def:"invisible gases that wrap around our planet",ex:"Air is a natural resource made of invisible gases.",x:["atmosphere","gas","ozone-layer"]},
   {k:"invisible",w:"invisible",pos:"adj.",zh:"看不見的",pic:"👻",a:"a-fade",def:"cannot be seen",ex:"We cannot see air because it is invisible."},
-  {k:"gas",w:"gas",pos:"n.",zh:"氣體",pic:"🎈",a:"a-float",def:"something like air that is not solid or liquid",ex:"Oxygen is a gas."},
-  {k:"atmosphere",w:"atmosphere",pos:"n.",zh:"大氣層",pic:"🌏",a:"a-spin",def:"the layers of air around the Earth",ex:"The atmosphere burns up space rocks."},
-  {k:"ozone-layer",w:"ozone layer",pos:"n.",zh:"臭氧層",pic:"🛡️",a:"a-pulse",def:"a layer of gas high above us that blocks harmful rays from the Sun",ex:"The ozone layer blocks harmful rays from the Sun."},
+  {k:"gas",w:"gas",pos:"n.",zh:"氣體",pic:"🎈",a:"a-float",def:"something like air that is not solid or liquid",ex:"Oxygen is a gas.",x:["air"]},
+  {k:"atmosphere",w:"atmosphere",pos:"n.",zh:"大氣層",pic:"🌏",a:"a-spin",def:"the layers of air around the Earth",ex:"The atmosphere burns up space rocks.",x:["ozone-layer","air"]},
+  {k:"ozone-layer",w:"ozone layer",pos:"n.",zh:"臭氧層",pic:"🛡️",a:"a-pulse",def:"a layer of gas high above us that blocks harmful rays from the Sun",ex:"The ozone layer blocks harmful rays from the Sun.",x:["atmosphere"]},
   {k:"breathe",w:"breathe",pos:"v.",zh:"呼吸",pic:"👃",a:"a-pulse",def:"to take air in and out of your body",ex:"People and animals breathe in oxygen."},
   {k:"wind-turbine",w:"wind turbine",pos:"n.",zh:"風力發電機",pic:"🌀",a:"a-spin",def:"a giant machine that the wind spins to make electricity",ex:"Wind can spin a giant wind turbine."},
   {k:"electricity",w:"electricity",pos:"n.",zh:"電",pic:"⚡",a:"a-flash",def:"power for lights and machines",ex:"Wind turbines make clean electricity."},
@@ -7016,24 +7024,24 @@ const SCI_UNITS=[
  ],
  scenes:[{ti:"大氣層五層",
   svg:svW("#A8DCF7",
-   svG("exo",'<rect x="0" y="0" width="360" height="46" fill="#233F82"/>'+svE(284,22,"🛰️",22)+svL(8,28,"Exosphere 外氣層",15,"start","w")+svL(354,40,"800–3000 km",12,"end","w"))+
-   svG("thermo",'<rect x="0" y="46" width="360" height="48" fill="#2F5FB0"/><path d="M190,86 q15,-22 30,0 t30,0 t30,0" stroke="#69F0AE" stroke-width="4" fill="none" opacity=".85"/>'+svL(8,76,"Thermosphere 增溫層",15,"start","w")+svL(354,60,"80–800 km",12,"end","w"))+
-   svG("meso",'<rect x="0" y="94" width="360" height="46" fill="#4A86D4"/>'+svL(8,122,"Mesosphere 中氣層",15,"start","w")+svL(354,108,"50–80 km",12,"end","w"))+
+   svG("exo",'<rect x="0" y="0" width="360" height="46" fill="#233F82"/>'+svE(284,22,"🛰️",22)+svL(8,28,"Exosphere 外氣層",15,"start","w"))+
+   svG("thermo",'<rect x="0" y="46" width="360" height="48" fill="#2F5FB0"/><path d="M190,86 q15,-22 30,0 t30,0 t30,0" stroke="#69F0AE" stroke-width="4" fill="none" opacity=".85"/>'+svL(8,76,"Thermosphere 增溫層",15,"start","w"))+
+   svG("meso",'<rect x="0" y="94" width="360" height="46" fill="#4A86D4"/>'+svL(8,122,"Mesosphere 中氣層",15,"start","w"))+
    svG("meteor",svE(272,116,"☄️",22,"bob"))+
-   svG("strato",'<rect x="0" y="140" width="360" height="50" fill="#78B4EC"/>'+svL(8,184,"Stratosphere 平流層",15,"start","w")+svL(354,184,"11–50 km",12,"end","w"))+
+   svG("strato",'<rect x="0" y="140" width="360" height="50" fill="#78B4EC"/>'+svL(8,184,"Stratosphere 平流層",15,"start","w"))+
    svG("ozone",'<rect x="0" y="146" width="360" height="16" fill="#F6C26B" opacity=".9"/>'+svL(354,159,"ozone layer O₃ 臭氧層",13,"end"))+
-   svG("tropo",'<rect x="0" y="190" width="360" height="50" fill="#A8DCF7"/><path d="M0,240 L40,214 L70,226 L110,204 L150,240 Z" fill="#6D8E5A"/>'+svE(232,206,"✈️",18)+svE(292,212,"☁️",20)+svL(8,234,"Troposphere 對流層",15,"start")+svL(354,234,"0–12 km",12,"end"))+
+   svG("tropo",'<rect x="0" y="190" width="360" height="50" fill="#A8DCF7"/><path d="M0,240 L40,214 L70,226 L110,204 L150,240 Z" fill="#6D8E5A"/>'+svE(232,206,"✈️",18)+svE(292,212,"☁️",20)+svL(8,234,"Troposphere 對流層",15,"start"))+
    svG("rays3",svA(214,8,200,140,"E74C3C","flow",4)+svA(236,8,222,140,"E74C3C","flow",4)+svE(196,12,"☀️",18),"hid")),
   nm:{exo:"Exosphere 外氣層（衛星）",thermo:"Thermosphere 增溫層（極光）",meso:"Mesosphere 中氣層（流星）",meteor:"meteor 流星：太空岩石在大氣層燒掉",strato:"Stratosphere 平流層",ozone:"ozone layer 臭氧層 O₃",tropo:"Troposphere 對流層（我們住這裡）",rays3:"harmful rays 有害光線，被臭氧層擋住"},
   steps:[
    {f:"exo thermo meso strato tropo",en:"Air is made of invisible gases that wrap around our planet like a blanket. We could not live for more than a few minutes without it!",zh:"空氣是看不見的氣體，像毯子一樣包住地球。沒有空氣，我們只能活幾分鐘。地球外面的空氣分成五層，叫大氣層。",t:"air · atmosphere 空氣・大氣層",k:"invisible gases, like a blanket 看不見的氣體像毯子"},
-   {f:"tropo",en:"The lowest layer is the troposphere. We live here, and our weather happens here.",zh:"① 最下層：對流層（0–12 公里）。我們住在這裡，雲、雨、飛機都在這一層。",t:"① Troposphere 對流層",k:"0–12 km · we live here, weather 天氣在這層"},
-   {f:"strato ozone rays3",show:"rays3",play:"rays3",en:"Next is the stratosphere. The ozone layer is here. It blocks harmful rays from the Sun.",zh:"② 第二層：平流層（11–50 公里）。臭氧層（O₃）就在這裡，擋住太陽的有害光線。課本上紅色箭頭就是指這裡！",t:"② Stratosphere 平流層",k:"ozone layer O₃ blocks harmful rays 擋住有害光線"},
-   {f:"meso meteor",play:"meteor",en:"Next is the mesosphere. Space rocks burn up here as meteors.",zh:"③ 第三層：中氣層（50–80 公里）。太空岩石在這裡燒掉，變成流星。",t:"③ Mesosphere 中氣層",k:"meteors burn up 流星燒掉"},
-   {f:"thermo",en:"Then comes the thermosphere. Auroras happen here.",zh:"④ 第四層：增溫層（80–800 公里），漂亮的極光在這裡。",t:"④ Thermosphere 增溫層",k:"aurora 極光"},
-   {f:"exo",en:"The top layer is the exosphere. Satellites fly here.",zh:"⑤ 最外層：外氣層（800–3000 公里），人造衛星在這裡。",t:"⑤ Exosphere 外氣層",k:"satellites 人造衛星"}
+   {f:"tropo",en:"The lowest layer is the troposphere. We live here, and our weather happens here.",zh:"① 最下層：對流層。我們住在這裡，雲、雨、飛機都在這一層。",t:"① Troposphere 對流層",k:"lowest layer · we live here, weather 天氣在這層"},
+   {f:"strato ozone rays3",show:"rays3",play:"rays3",en:"Next is the stratosphere. The ozone layer is here. It blocks harmful rays from the Sun.",zh:"② 第二層：平流層。臭氧層（O₃）就在這裡，擋住太陽的有害光線。課本上紅色箭頭就是指這裡！",t:"② Stratosphere 平流層",k:"ozone layer O₃ blocks harmful rays 擋住有害光線"},
+   {f:"meso meteor",play:"meteor",en:"Next is the mesosphere. Space rocks burn up here as meteors.",zh:"③ 第三層：中氣層。太空岩石在這裡燒掉，變成流星。",t:"③ Mesosphere 中氣層",k:"meteors burn up 流星燒掉"},
+   {f:"thermo",en:"Then comes the thermosphere. Auroras happen here.",zh:"④ 第四層：增溫層，漂亮的極光在這裡。",t:"④ Thermosphere 增溫層",k:"aurora 極光"},
+   {f:"exo",en:"The top layer is the exosphere. Satellites fly here.",zh:"⑤ 最外層：外氣層，人造衛星在這裡。",t:"⑤ Exosphere 外氣層",k:"satellites 人造衛星"}
   ],
-  chant:[["The",1],["Strong",2],["Man",3],["Takes",4],["Eggs",5],["→ 對、平、中、增、外",5]]
+  chant:[["<u>T</u>he",1],["<u>S</u>trong",2],["<u>M</u>an",3],["<u>T</u>akes",4],["<u>E</u>ggs",5],["＝ Troposphere → Stratosphere → Mesosphere → Thermosphere → Exosphere（對、平、中、增、外）",5]]
  },{ti:"空氣的四個工作",
   svg:svW("#F4FBFF",
    '<line x1="180" y1="6" x2="180" y2="234" stroke="#CFD8DC" stroke-width="2"/><line x1="6" y1="120" x2="354" y2="120" stroke="#CFD8DC" stroke-width="2"/>'+
@@ -7068,6 +7076,7 @@ const SCI_UNITS=[
   {id:"c11",t:"pick",p:"Ozone is O₃. The oxygen we breathe is ___.",o:["O₂","O₃","CO₂","H₂O"],why:"我們呼吸的氧氣是 O₂；臭氧是 O₃。"},
   {id:"c12",t:"robot",p:"We can live for many days without air.",ok:false,fix:["We could not live for more than a few minutes without air.","We can live for many years without air.","We can live without air if we drink water."],why:"沒有空氣，我們只能活幾分鐘。"},
   {id:"c13",t:"pick",p:"About how many times do you breathe every day?",o:["20,000","200","2","2,000,000"],why:"每天大約 20,000 次。"},
+  {id:"c15",t:"robot",p:"The ozone layer is in the stratosphere.",ok:true,why:"對！臭氧層在平流層，課本紅色箭頭指的地方。"},
   {id:"c14",t:"pick",p:"空氣為什麼叫 Weather Maker？",o:["It carries clouds, rain, and temperatures. 帶著雲、雨、溫度跑","It makes electricity. 它會發電","It blocks rays. 它擋光","It is invisible. 它看不見"],why:"空氣把雲、雨、冷熱帶到各地，就形成天氣。"}
  ]},
 
@@ -7076,11 +7085,11 @@ const SCI_UNITS=[
  words:[
   {k:"wood",w:"wood",pos:"n.",zh:"木頭",pic:"🌲",a:"a-float",def:"the hard material that comes from trees",ex:"Wood from trees is used to build houses."},
   {k:"furniture",w:"furniture",pos:"n.",zh:"家具",pic:"🛋️",a:"a-bounce",def:"tables, chairs, beds, and sofas",ex:"Wood is used to build furniture."},
-  {k:"wildlife",w:"wildlife",pos:"n.",zh:"野生動物",pic:"🐿️",a:"a-bounce",def:"animals that live in nature",ex:"Trees are homes for wildlife."},
-  {k:"mammal",w:"mammal",pos:"n.",zh:"哺乳動物",pic:"🐒",a:"a-wiggle",def:"an animal that feeds milk to its babies",ex:"Many mammals build their homes in trees."},
-  {k:"branch",w:"branch",pos:"n.",zh:"樹枝",pic:"🌿",a:"a-wiggle",def:"the part of a tree that grows out like an arm",ex:"A bird builds its home on a branch."},
-  {k:"trunk",w:"trunk",pos:"n.",zh:"樹幹",pic:"🌳",a:"a-pulse",def:"the thick main stem of a tree",ex:"Some animals live in the trunk of a tree."},
-  {k:"root",w:"root",pos:"n.",zh:"根",pic:"🌱",a:"a-grow",def:"the part of a plant that grows under the ground",ex:"Some animals make homes between the root of a tree and the soil."},
+  {k:"wildlife",w:"wildlife",pos:"n.",zh:"野生動物",pic:"🐿️",a:"a-bounce",def:"animals that live in nature",ex:"Trees are homes for wildlife.",x:["mammal"]},
+  {k:"mammal",w:"mammal",pos:"n.",zh:"哺乳動物",pic:"🐒",a:"a-wiggle",def:"an animal that feeds milk to its babies",ex:"A squirrel is a mammal that lives in trees.",x:["wildlife"]},
+  {k:"branch",w:"branch",pos:"n.",zh:"樹枝",pic:"🌿",a:"a-wiggle",def:"the part of a tree that grows out like an arm",ex:"A bird builds its home on a branch.",x:["trunk","root"]},
+  {k:"trunk",w:"trunk",pos:"n.",zh:"樹幹",pic:"🌳",a:"a-pulse",def:"the thick main stem of a tree",ex:"The trunk is the thick main part of a tree.",x:["root","branch"]},
+  {k:"root",w:"root",pos:"n.",zh:"根",pic:"🌱",a:"a-grow",def:"the part of a plant that grows under the ground",ex:"A root grows under the ground.",x:["trunk","branch"]},
   {k:"grain",w:"grain",pos:"n.",zh:"穀物（米、麥）",pic:"🌾",a:"a-wiggle",def:"seeds like rice and wheat that we eat",ex:"Rice is a grain that comes from a plant."},
   {k:"mature",w:"mature",pos:"adj.",zh:"成熟的；長大的",pic:"🌳",a:"a-grow",def:"fully grown",ex:"A single mature tree can produce enough oxygen for two people."}
  ],
@@ -7117,19 +7126,20 @@ const SCI_UNITS=[
   {id:"c07",t:"pick",p:"A single mature tree can produce enough oxygen in one year for ___ people.",o:["two","ten","one hundred","zero"],why:"一棵成熟的樹，一年的氧氣夠兩個人呼吸。"},
   {id:"c08",t:"sort",p:"樹的哪一個工作？把例子分到對的組",bins:["🫧 Oxygen","🏠 Homes","🪵 Materials","🍎 Food"],items:[["release oxygen",0],["a bird's nest on a branch",1],["a wooden chair",2],["apples and rice",3]],why:"放氧氣＝氧氣工廠；鳥巢＝動物的家；木頭椅子＝材料；蘋果和米＝食物。"},
   {id:"c09",t:"robot",p:"Plants are called oxygen factories because they make carbon dioxide.",ok:false,fix:["Plants are called oxygen factories because they release the oxygen we breathe.","Plants are called oxygen factories because they are made in factories.","Plants are called oxygen factories because they eat oxygen."],why:"植物放出氧氣，所以叫氧氣工廠。"},
+  {id:"c11",t:"robot",p:"Trees give homes to birds, insects, and mammals.",ok:true,why:"對！樹枝、樹幹、樹根都是動物的家。"},
   {id:"c10",t:"pick",p:"為什麼樹是「可再生」資源？",o:["可以再種新的樹補回來","樹永遠不會死","樹是工廠做的","樹不能被砍"],why:"砍了一棵，可以再種一棵長大。"}
  ]},
 
 /* ---------------- 5. Animals ---------------- */
 {id:"animal",icon:"🐝",en:"Animals",zh:"動物",pg:"p.10",
  words:[
-  {k:"farm-animal",w:"farm animal",pos:"n.",zh:"農場動物",pic:"🐄",a:"a-bounce",def:"an animal that lives on a farm, like a cow or a chicken",ex:"A farm animal such as a cow gives us milk."},
-  {k:"wool",w:"wool",pos:"n.",zh:"羊毛",pic:"🐑",a:"a-bounce",def:"the soft hair of sheep",ex:"Wool from sheep is used to make clothing."},
-  {k:"leather",w:"leather",pos:"n.",zh:"皮革",pic:"👞",a:"a-wiggle",def:"material made from the skin of cattle",ex:"Leather from cattle is used to make shoes."},
-  {k:"cattle",w:"cattle",pos:"n.",zh:"牛（總稱）",pic:"🐂",a:"a-shake",def:"cows and bulls",ex:"Leather comes from cattle."},
-  {k:"pollinator",w:"pollinator",pos:"n.",zh:"授粉者",pic:"🐝",a:"a-slide",def:"an animal that carries pollen from flower to flower",ex:"A bee is a pollinator."},
+  {k:"farm-animal",w:"farm animal",pos:"n.",zh:"農場動物",pic:"🐄",a:"a-bounce",def:"an animal that lives on a farm, like a cow or a chicken",ex:"A farm animal such as a cow gives us milk.",x:["cattle"]},
+  {k:"wool",w:"wool",pos:"n.",zh:"羊毛",pic:"🐑",a:"a-bounce",def:"the soft hair of sheep",ex:"Wool from sheep is used to make clothing.",x:["leather"]},
+  {k:"leather",w:"leather",pos:"n.",zh:"皮革",pic:"👞",a:"a-wiggle",def:"material made from the skin of cattle",ex:"Leather from cattle is used to make shoes.",x:["wool"]},
+  {k:"cattle",w:"cattle",pos:"n.",zh:"牛（總稱）",pic:"🐂",a:"a-shake",def:"cows and bulls",ex:"Leather comes from cattle.",x:["farm-animal"]},
+  {k:"pollinator",w:"pollinator",pos:"n.",zh:"授粉者",pic:"🐝",a:"a-slide",def:"an animal that carries pollen from flower to flower",ex:"A bee is a pollinator.",x:["insect"]},
   {k:"pollen",w:"pollen",pos:"n.",zh:"花粉",pic:"🌼",a:"a-spin",def:"the yellow powder inside flowers",ex:"Bees carry pollen from flower to flower."},
-  {k:"insect",w:"insect",pos:"n.",zh:"昆蟲",pic:"🐞",a:"a-wiggle",def:"a small animal with six legs",ex:"Bees and other insects carry pollen."},
+  {k:"insect",w:"insect",pos:"n.",zh:"昆蟲",pic:"🐞",a:"a-wiggle",def:"a small animal with six legs",ex:"Bees and other insects carry pollen.",x:["pollinator"]},
   {k:"ecosystem",w:"ecosystem",pos:"n.",zh:"生態系",pic:"🌍",a:"a-spin",def:"all the living things in a place and how they work together",ex:"Every animal helps keep the ecosystem healthy."},
   {k:"balance",w:"balance",pos:"n.",zh:"平衡",pic:"⚖️",a:"a-wiggle",def:"when things are even and work well together",ex:"Animals help keep nature in balance."},
   {k:"clothing",w:"clothing",pos:"n.",zh:"衣服",pic:"👕",a:"a-wiggle",def:"things we wear",ex:"Wool is used to make clothing."}
@@ -7166,22 +7176,23 @@ const SCI_UNITS=[
   {id:"c07",t:"pick",p:"About how much of our food exists because of pollinators?",o:["one-third","all of it","none of it","one-tenth"],why:"大約三分之一（one-third）。"},
   {id:"c08",t:"sort",p:"這是食物還是材料？",bins:["🍽️ Food 食物","🧵 Materials 材料"],items:[["milk",0],["wool",1],["eggs",0],["leather",1],["meat",0]],why:"牛奶、蛋、肉＝食物；羊毛、皮革＝材料。"},
   {id:"c09",t:"robot",p:"Bees carry oxygen from flower to flower.",ok:false,fix:["Bees carry pollen from flower to flower.","Bees carry wool from flower to flower.","Bees carry water from flower to flower."],why:"蜜蜂帶的是花粉 pollen。"},
+  {id:"c11",t:"robot",p:"Wool comes from sheep, and leather comes from cattle.",ok:true,why:"對！羊毛來自羊，皮革來自牛。"},
   {id:"c10",t:"pick",p:"Which one is a pollinator?",o:["butterfly","cow","sheep","whale"],why:"蝴蝶、蜜蜂、蜂鳥都是授粉者。"}
  ]},
 
 /* ---------------- 6. Fossil Fuels ---------------- */
 {id:"fossil",icon:"🛢️",en:"Fossil Fuels",zh:"化石燃料",pg:"p.11",
  words:[
-  {k:"fossil-fuel",w:"fossil fuel",pos:"n.",zh:"化石燃料",pic:"⛽",a:"a-pulse",def:"fuel formed deep underground from the remains of ancient plants and animals",ex:"Oil is a fossil fuel."},
+  {k:"fossil-fuel",w:"fossil fuel",pos:"n.",zh:"化石燃料",pic:"⛽",a:"a-pulse",def:"fuel formed deep underground from the remains of ancient plants and animals",ex:"Oil is a fossil fuel.",x:["petroleum","coal","natural-gas"]},
   {k:"remains",w:"remains",pos:"n.",zh:"遺骸（死後留下的部分）",pic:"🍂",a:"a-fall",def:"what is left after a plant or animal dies",ex:"Fossil fuels formed from the remains of ancient plants and animals."},
   {k:"ancient",w:"ancient",pos:"adj.",zh:"古老的；遠古的",pic:"🏺",a:"a-wiggle",def:"very, very old",ex:"Ancient plants and animals lived hundreds of millions of years ago."},
   {k:"underground",w:"underground",pos:"adv.",zh:"在地底下",pic:"⛏️",a:"a-shake",def:"under the ground",ex:"Fossil fuels formed deep underground."},
   {k:"pressure",w:"pressure",pos:"n.",zh:"壓力",pic:"⬇️",a:"a-bounce",def:"a strong pushing force",ex:"Heat and pressure slowly turned them into fuels."},
-  {k:"petroleum",w:"petroleum",pos:"n.",zh:"石油",pic:"🛢️",a:"a-wiggle",def:"oil; a thick liquid pumped up from underground",ex:"Oil is also called petroleum.",alt:["oil"]},
-  {k:"coal",w:"coal",pos:"n.",zh:"煤",pic:"⚫",a:"a-pulse",def:"a solid black rock that is burned to make electricity",ex:"Coal is mined from the ground."},
-  {k:"natural-gas",w:"natural gas",pos:"n.",zh:"天然氣",pic:"🔥",a:"a-flash",def:"an invisible gas piped into homes for cooking and heating",ex:"Natural gas is used for cooking and heating."},
-  {k:"refine",w:"refine",pos:"v.",zh:"提煉",pic:"⚗️",a:"a-wiggle",def:"to clean something and change it into useful things",ex:"Factories refine oil into gasoline and plastic."},
-  {k:"gasoline",w:"gasoline",pos:"n.",zh:"汽油",pic:"⛽",a:"a-bounce",def:"fuel for cars that is made from oil",ex:"Oil is refined into gasoline."}
+  {k:"petroleum",w:"petroleum",pos:"n.",zh:"石油",pic:"🛢️",a:"a-wiggle",def:"oil; a thick liquid pumped up from underground",ex:"Oil is also called petroleum.",alt:["oil"],x:["gasoline","fossil-fuel"]},
+  {k:"coal",w:"coal",pos:"n.",zh:"煤",pic:"⚫",a:"a-pulse",def:"a solid black rock that is burned to make electricity",ex:"Coal is a solid black rock.",x:["fossil-fuel"]},
+  {k:"natural-gas",w:"natural gas",pos:"n.",zh:"天然氣",pic:"🔥",a:"a-flash",def:"an invisible gas piped into homes for cooking and heating",ex:"Natural gas is an invisible gas piped into homes.",x:["fossil-fuel"]},
+  {k:"refine",w:"refine",pos:"v.",zh:"提煉",pic:"⚗️",a:"a-wiggle",def:"to clean something and change it into useful things",ex:"Factories refine oil into gasoline and plastic.",x:["gasoline","petroleum"]},
+  {k:"gasoline",w:"gasoline",pos:"n.",zh:"汽油",pic:"⛽",a:"a-bounce",def:"fuel for cars that is made from oil",ex:"Oil is refined into gasoline.",x:["petroleum","refine"]}
  ],
  scenes:[{ti:"化石燃料怎麼來的",
   svg:svW("#DDF0FF",
@@ -7190,7 +7201,7 @@ const SCI_UNITS=[
    svMv("rem1",214,28,"🍂",0,84,18)+svMv("rem2",240,28,"🐚",0,84,16)+svMv("rem3",266,28,"🍂",0,84,18)+
    svG("press",svA(214,54,214,84,"444444","flow",4)+svA(240,54,240,84,"444444","flow",4)+svA(266,54,266,84,"444444","flow",4),"hid")+
    svG("heat",'<ellipse cx="180" cy="226" rx="160" ry="12" fill="#FF7043" opacity=".7" class="pls"/>'+svL(180,231,"heat 熱",13,"middle","w"),"hid")+
-   svG("clock",svE(334,104,"⏳",24)+svL(334,130,"millions",11,"middle","w")+svL(334,143,"of years",11,"middle","w"),"hid")+
+   svG("clock",svE(334,104,"⏳",24)+svL(334,130,"millions",12,"middle","w")+svL(334,144,"of years",12,"middle","w"),"hid")+
    svG("rig",'<path d="M58,40 L70,6 L82,40 M62,28 L78,28 M64,18 L76,18" stroke="#37474F" stroke-width="3" fill="none"/><line x1="70" y1="40" x2="70" y2="188" stroke="#263238" stroke-width="3"/>',"hid")+
    svG("oil",'<path d="M40,204 C40,188 100,186 104,202 C108,218 44,222 40,204 Z" fill="#111"/>'+svL(72,234,"oil 液體",13,"middle","w"),"hid")+
    svG("mine",svE(176,24,"⛏️",22),"hid")+
@@ -7221,30 +7232,31 @@ const SCI_UNITS=[
   {id:"c09",t:"tf",p:"We can make more fossil fuels quickly once they run out.",a:false,why:"要幾百萬年才形成，用完就沒有了。"},
   {id:"c10",t:"order",p:"化石燃料是怎麼形成的？排出順序",items:["Ancient plants and animals lived.","Their remains were buried deep underground.","Heat and pressure worked for millions of years.","They became oil, coal, and natural gas."],why:"活著 → 被埋 → 熱和壓力 → 變成燃料。"},
   {id:"c11",t:"robot",p:"Fossil fuels are renewable because they come from plants.",ok:false,fix:["Fossil fuels are non-renewable because they take millions of years to form.","Fossil fuels are renewable because they are black.","Fossil fuels are renewable because we can pump them up."],why:"雖然來自植物，但要幾百萬年才形成，所以不可再生。"},
+  {id:"c13",t:"robot",p:"Coal is a solid, oil is a liquid, and natural gas is a gas.",ok:true,why:"對！煤＝固體、石油＝液體、天然氣＝氣體。"},
   {id:"c12",t:"sort",p:"三種化石燃料，各是什麼狀態？",bins:["💧 Liquid","🪨 Solid","💨 Gas"],items:[["oil",0],["coal",1],["natural gas",2]],why:"石油＝液體、煤＝固體、天然氣＝氣體。"}
  ]},
 
 /* ---------------- 7. Minerals and Metals ---------------- */
 {id:"metal",icon:"⛏️",en:"Minerals and Metals",zh:"礦物和金屬",pg:"p.12",
  words:[
-  {k:"mineral",w:"mineral",pos:"n.",zh:"礦物",pic:"💎",a:"a-flash",def:"a solid material found in rocks",ex:"A mineral is mined from rocks deep inside the Earth."},
-  {k:"metal",w:"metal",pos:"n.",zh:"金屬",pic:"🔩",a:"a-spin",def:"a hard, shiny material like iron, copper, or gold",ex:"Gold is a shiny metal."},
+  {k:"mineral",w:"mineral",pos:"n.",zh:"礦物",pic:"💎",a:"a-flash",def:"a solid material found in rocks",ex:"A mineral is mined from rocks deep inside the Earth.",x:["metal","iron","copper","gold","steel"]},
+  {k:"metal",w:"metal",pos:"n.",zh:"金屬",pic:"🔩",a:"a-spin",def:"a hard, shiny material like iron, copper, or gold",ex:"Gold is a shiny metal.",x:["mineral","conductor","jewelry"]},
   {k:"mine",w:"mine",pos:"v.",zh:"開採；挖礦",pic:"⛏️",a:"a-shake",def:"to dig something out of the ground",ex:"People mine coal from the ground."},
-  {k:"iron",w:"iron",pos:"n.",zh:"鐵",pic:"⚙️",a:"a-spin",def:"a strong metal that is turned into steel",ex:"Iron is turned into steel."},
-  {k:"steel",w:"steel",pos:"n.",zh:"鋼",pic:"🏗️",a:"a-bounce",def:"a very strong metal made from iron",ex:"Steel is used to build bridges."},
-  {k:"copper",w:"copper",pos:"n.",zh:"銅",pic:"🔌",a:"a-flash",def:"a metal that is an excellent conductor of electricity",ex:"Copper is used to make wires and pipes."},
+  {k:"iron",w:"iron",pos:"n.",zh:"鐵",pic:"⚙️",a:"a-spin",def:"a strong metal that is turned into steel",ex:"Iron is turned into steel and used to build cars.",x:["steel"]},
+  {k:"steel",w:"steel",pos:"n.",zh:"鋼",pic:"🏗️",a:"a-bounce",def:"a very strong metal made from iron",ex:"Iron is turned into steel.",x:["iron","concrete"]},
+  {k:"copper",w:"copper",pos:"n.",zh:"銅",pic:"🔌",a:"a-flash",def:"a metal that is an excellent conductor of electricity",ex:"Copper is used to make wires and pipes.",x:["steel","iron","metal"]},
   {k:"conductor",w:"conductor",pos:"n.",zh:"導體（會讓電通過）",pic:"⚡",a:"a-flash",def:"something that lets electricity flow through it",ex:"Copper is an excellent conductor of electricity."},
-  {k:"gold",w:"gold",pos:"n.",zh:"金",pic:"💍",a:"a-flash",def:"a shiny metal used in jewelry, phones, and computers",ex:"Gold is used in jewelry."},
+  {k:"gold",w:"gold",pos:"n.",zh:"金",pic:"💍",a:"a-flash",def:"a shiny metal used in jewelry, phones, and computers",ex:"Gold is used in jewelry.",x:["metal","mineral","copper"]},
   {k:"jewelry",w:"jewelry",pos:"n.",zh:"珠寶",pic:"👑",a:"a-bounce",def:"rings, necklaces, and other things we wear to look pretty",ex:"Gold is used in jewelry as well as phones."},
-  {k:"skyscraper",w:"skyscraper",pos:"n.",zh:"摩天大樓",pic:"🏙️",a:"a-grow",def:"a very, very tall building",ex:"Steel is used to build a skyscraper."},
-  {k:"concrete",w:"concrete",pos:"n.",zh:"混凝土",pic:"🏢",a:"a-pulse",def:"a hard building material made with sand and stone",ex:"Sand and stone are used to make concrete."}
+  {k:"skyscraper",w:"skyscraper",pos:"n.",zh:"摩天大樓",pic:"🏙️",a:"a-grow",def:"a very, very tall building",ex:"Steel is used to build a skyscraper.",x:["concrete"]},
+  {k:"concrete",w:"concrete",pos:"n.",zh:"混凝土",pic:"🏢",a:"a-pulse",def:"a hard building material made with sand and stone",ex:"Sand and stone are used to make concrete.",x:["steel"]}
  ],
  scenes:[{ti:"從地底挖出來",
   svg:svW("#E3F2FD",
    '<rect x="0" y="52" width="360" height="8" fill="#8BC34A"/>'+
    svG("rocks",'<rect x="0" y="60" width="360" height="180" fill="#9E9E9E"/><path d="M0,110 Q90,100 180,114 T360,108 M0,170 Q100,160 200,176 T360,166" stroke="#8A8A8A" stroke-width="3" fill="none"/>')+
    svG("miner",svE(24,34,"👷",24))+
-   svG("clock2",svE(176,94,"⏳",22)+svL(176,118,"very long time",12),"hid")+
+   svG("clock2",svE(120,90,"⏳",22)+svL(120,112,"very long",12)+svL(120,126,"time",12),"hid")+
    svG("iron",'<circle cx="60" cy="148" r="7" fill="#8D4B32"/><circle cx="76" cy="140" r="6" fill="#8D4B32"/><circle cx="72" cy="158" r="7" fill="#8D4B32"/><circle cx="88" cy="152" r="5" fill="#8D4B32"/>'+svL(74,184,"iron 鐵",14,"middle","w"))+
    svG("copper",'<circle cx="150" cy="196" r="7" fill="#D9822B"/><circle cx="166" cy="188" r="6" fill="#D9822B"/><circle cx="164" cy="204" r="7" fill="#D9822B"/>'+svL(160,228,"copper 銅",14,"middle","w"))+
    svG("gold",'<circle cx="236" cy="140" r="7" fill="#F5C518"/><circle cx="252" cy="134" r="6" fill="#F5C518"/><circle cx="250" cy="150" r="7" fill="#F5C518"/>'+svL(246,174,"gold 金",14,"middle","w"))+
@@ -7253,7 +7265,7 @@ const SCI_UNITS=[
    svG("wire",svA(160,180,160,48,"E67E22","flow",3)+svE(160,28,"🔌",22),"hid")+
    svG("ring",svA(244,126,242,48,"F5B400","flow",3)+svE(230,28,"💍",20)+svE(258,28,"📱",18),"hid")+
    svG("road",svA(318,188,318,48,"8D6E63","flow",3)+svE(306,28,"🏢",20)+svE(336,30,"🛣️",18),"hid")+
-   svG("phone",svE(300,104,"📱",30)+svL(300,132,"gold · copper · tin",12,"middle","w"),"hid")),
+   svG("phone",svE(22,206,"📱",24)+svL(38,211,"gold, copper, tin",12,"start","w"),"hid")),
   nm:{rocks:"rocks 岩石",miner:"miner 礦工",clock2:"a very long time 很久很久",iron:"iron 鐵",copper:"copper 銅",gold:"gold 金",sand:"sand & stone 沙和石頭",steelp:"steel 鋼：車、橋、大樓",wire:"wires 電線",ring:"jewelry & phones 珠寶和手機",road:"glass, concrete, roads 玻璃、混凝土、馬路",phone:"smartphone 手機"},
   steps:[
    {f:"rocks miner",en:"Minerals and metals are solid materials mined from rocks deep inside the Earth.",zh:"礦物和金屬是固體，從地底深處的岩石裡挖出來。",t:"minerals & metals 礦物和金屬",k:"solid, mined from rocks 從岩石挖出來"},
@@ -7276,24 +7288,19 @@ const SCI_UNITS=[
   {id:"c07",t:"pick",p:"Steel from iron is used to build cars, bridges, and ___.",o:["skyscrapers","sweaters","paper","clouds"],why:"鋼蓋摩天大樓。"},
   {id:"c08",t:"sort",p:"它是用什麼做的？",bins:["Iron 鐵","Copper 銅","Gold 金","Sand 沙"],items:[["a bridge",0],["wires",1],["a ring",2],["glass",3]],why:"橋＝鐵（鋼）、電線＝銅、戒指＝金、玻璃＝沙。"},
   {id:"c09",t:"tf",p:"Your smartphone has metals like gold, copper, and tin that were mined from the Earth.",a:true,why:"對！手機裡的金、銅、錫都是挖出來的。"},
+  {id:"c11",t:"robot",p:"Iron is turned into steel to build bridges.",ok:true,why:"對！鐵煉成鋼，用來蓋橋、大樓、做汽車。"},
   {id:"c10",t:"robot",p:"Copper is used for wires because it is shiny.",ok:false,fix:["Copper is used for wires because it is an excellent conductor of electricity.","Copper is used for wires because it is soft like wool.","Copper is used for wires because it is renewable."],why:"重點是銅很會導電（conductor），不是因為亮。"}
  ]},
 
-/* ---------------- 8. Climate Change ---------------- */
-{id:"climate",icon:"🌡️",en:"Climate Change",zh:"氣候變遷",pg:"p.13–14",
+/* ---------------- 8. Greenhouse Effect（課本 p.13） ---------------- */
+{id:"climate",icon:"🌡️",en:"Greenhouse Effect",zh:"溫室效應",pg:"p.13",
  words:[
-  {k:"climate-change",w:"climate change",pos:"n.",zh:"氣候變遷",pic:"🌡️",a:"a-pulse",def:"big changes in Earth's weather and temperature over a long time",ex:"Too much of the greenhouse effect causes climate change."},
-  {k:"greenhouse-effect",w:"greenhouse effect",pos:"n.",zh:"溫室效應",pic:"🌍",a:"a-pulse",def:"when gases trap heat close to the Earth, like a blanket",ex:"This is called the greenhouse effect."},
+  {k:"climate-change",w:"climate change",pos:"n.",zh:"氣候變遷",pic:"🌡️",a:"a-pulse",def:"big changes in Earth's weather and temperature over a long time",ex:"Too much of the greenhouse effect causes climate change.",x:["greenhouse-effect"]},
+  {k:"greenhouse-effect",w:"greenhouse effect",pos:"n.",zh:"溫室效應",pic:"🌍",a:"a-pulse",def:"when gases trap heat close to the Earth, like a blanket",ex:"Gases trap heat like a blanket. This is called the greenhouse effect.",x:["climate-change"]},
   {k:"burn",w:"burn",pos:"v.",zh:"燃燒",pic:"🔥",a:"a-flash",def:"to set something on fire",ex:"When we burn fossil fuels, they release gases."},
   {k:"trap",w:"trap",pos:"v.",zh:"困住；留住",pic:"🔒",a:"a-shake",def:"to keep something from getting out",ex:"The gases trap heat close to the Earth."},
-  {k:"temperature",w:"temperature",pos:"n.",zh:"溫度",pic:"🌡️",a:"a-bounce",def:"how hot or cold something is",ex:"Rising temperature is melting the ice."},
-  {k:"sea-level",w:"sea level",pos:"n.",zh:"海平面",pic:"🌊",a:"a-slide",def:"how high the sea is",ex:"Melting ice raises the sea level."},
-  {k:"drought",w:"drought",pos:"n.",zh:"乾旱",pic:"🏜️",a:"a-pulse",def:"a long time with no rain",ex:"Climate change can lead to a longer drought."},
-  {k:"acidic",w:"acidic",pos:"adj.",zh:"酸性的",pic:"🍋",a:"a-wiggle",def:"sour, like lemon juice",ex:"More CO₂ makes the oceans more acidic."},
-  {k:"coral",w:"coral",pos:"n.",zh:"珊瑚",pic:"🐠",a:"a-slide",def:"small sea animals with hard shells that build reefs",ex:"Acidic oceans weaken the shells of animals and coral."},
-  {k:"extinct",w:"extinct",pos:"adj.",zh:"滅絕的",pic:"🦕",a:"a-fade",def:"no longer living anywhere on Earth",ex:"Some species become extinct."},
-  {k:"biodiversity",w:"biodiversity",pos:"n.",zh:"生物多樣性",pic:"🦋",a:"a-float",def:"many different kinds of living things in one place",ex:"A healthy ecosystem needs biodiversity."},
-  {k:"wildfire",w:"wildfire",pos:"n.",zh:"野火（森林大火）",pic:"🔥",a:"a-flash",def:"a big fire that spreads in forests or grass",ex:"Higher temperatures increase the risk of a wildfire."}
+  {k:"escape",w:"escape",pos:"v.",zh:"逃走；跑出去",pic:"🏃",a:"a-slide",def:"to get out of a place",ex:"Some heat can escape into space."},
+  {k:"temperature",w:"temperature",pos:"n.",zh:"溫度",pic:"🌡️",a:"a-bounce",def:"how hot or cold something is",ex:"The temperature of the Earth is rising."}
  ],
  scenes:[{ti:"溫室效應",widget:"gh",
   svg:svW("#101935",
@@ -7319,7 +7326,34 @@ const SCI_UNITS=[
    {f:"band2 trapped thhot escape",show:"trapped thhot",hide:"esc2",play:"trapped thhot",en:"With more gases, less heat escapes into space and more heat is trapped. Too much of it causes climate change.",zh:"毯子太厚 → 逃走的熱變少、留下的熱變多 → 地球越來越熱 → 氣候變遷。",t:"climate change 氣候變遷",k:"too much greenhouse effect 溫室效應太多"}
   ],
   chant:[["燒燃料",3],["→ 氣體多",3],["→ 毯子厚",4],["→ 熱跑不掉",4],["→ 地球變熱",4]]
- },{ti:"氣候變遷的影響",
+ }],
+ qs:[
+  {id:"c01",t:"pick",p:"When we burn fossil fuels, they release gases that trap ___ close to the Earth.",o:["heat","water","light bulbs","rocks"],why:"溫室氣體把熱（heat）留在地球附近。"},
+  {id:"c02",t:"pick",p:"Gases trapping heat close to the Earth, like a blanket, is called the ___.",o:["greenhouse effect","water cycle","photosynthesis","ozone layer"],why:"像毯子留住熱＝溫室效應 greenhouse effect。"},
+  {id:"c03",t:"pick",p:"Too much of the greenhouse effect causes ___.",o:["climate change","photosynthesis","pollination","condensation"],why:"溫室效應太多 → 氣候變遷。"},
+  {id:"c04",t:"pick",p:"When there are MORE greenhouse gases, ___ heat escapes into space.",o:["less","more","all of the","the same"],why:"氣體變多，毯子變厚 → 逃走的熱變少、留下的熱變多。"},
+  {id:"c06",t:"pick",p:"Which one is a greenhouse gas?",o:["CO₂ (carbon dioxide)","gold","sand","wool"],why:"CO₂、CH₄、N₂O 都是溫室氣體。"},
+  {id:"c12",t:"robot",p:"The greenhouse effect is when greenhouses grow too many plants.",ok:false,fix:["The greenhouse effect is when gases trap heat close to the Earth like a blanket.","The greenhouse effect is when plants release oxygen.","The greenhouse effect is when ice melts in a greenhouse."],why:"溫室效應是氣體像毯子一樣把熱留在地球附近，跟種花的溫室無關。"},
+  {id:"c15",t:"robot",p:"Burning fossil fuels adds more greenhouse gases to the air.",ok:true,why:"對！燒石油、煤、天然氣會放出更多溫室氣體。"},
+  {id:"c16",t:"tf",p:"Greenhouse gases trap heat close to the Earth, kind of like a blanket.",a:true,why:"對！這就是溫室效應。"},
+  {id:"c17",t:"pick",p:"Which one adds MORE greenhouse gases to the air?",o:["burning coal","planting trees","wind turbines","saving water"],why:"燒煤（化石燃料）會放出溫室氣體；種樹、風力發電不會。"},
+  {id:"c18",t:"order",p:"溫室效應：排出順序",items:["Sunlight warms the Earth.","The Earth sends heat back up.","Greenhouse gases trap some heat.","More gases: less heat escapes."],why:"陽光照地球 → 熱往上跑 → 氣體留住一些熱 → 氣體太多，熱跑不掉。"}
+ ]},
+
+/* ---------------- 9. Effects of Climate Change（課本 p.14） ---------------- */
+{id:"impact",icon:"🌊",en:"Effects of Climate Change",zh:"氣候變遷的影響",pg:"p.14",
+ words:[
+  {k:"sea-level",w:"sea level",pos:"n.",zh:"海平面",pic:"🌊",a:"a-slide",def:"how high the sea is",ex:"Melting ice raises the sea level."},
+  {k:"drought",w:"drought",pos:"n.",zh:"乾旱",pic:"🏜️",a:"a-pulse",def:"a long time with no rain",ex:"Climate change can lead to a longer drought.",x:["wildfire","storm"]},
+  {k:"storm",w:"storm",pos:"n.",zh:"暴風雨",pic:"⛈️",a:"a-shake",def:"very bad weather with strong wind and heavy rain",ex:"Climate change can lead to stronger storms.",x:["drought","wildfire"]},
+  {k:"acidic",w:"acidic",pos:"adj.",zh:"酸性的",pic:"🍋",a:"a-wiggle",def:"sour, like lemon juice",ex:"More CO₂ makes the oceans more acidic."},
+  {k:"coral",w:"coral",pos:"n.",zh:"珊瑚",pic:"🐠",a:"a-slide",def:"small sea animals with hard shells that build reefs",ex:"Acidic oceans weaken the shells of animals and coral."},
+  {k:"species",w:"species",pos:"n.",zh:"物種（生物的種類）",pic:"🐾",a:"a-bounce",def:"a group or kind of living thing",ex:"A healthy ecosystem needs many different types of species.",x:["biodiversity"]},
+  {k:"extinct",w:"extinct",pos:"adj.",zh:"滅絕的",pic:"🦕",a:"a-fade",def:"no longer living anywhere on Earth",ex:"Some species become extinct."},
+  {k:"biodiversity",w:"biodiversity",pos:"n.",zh:"生物多樣性",pic:"🦋",a:"a-float",def:"many different kinds of living things in one place",ex:"Biodiversity loss happens when species become extinct.",x:["species","extinct"]},
+  {k:"wildfire",w:"wildfire",pos:"n.",zh:"野火（森林大火）",pic:"🔥",a:"a-flash",def:"a big fire that spreads in forests or grass",ex:"Higher temperatures increase the risk of a wildfire.",x:["drought","storm"]}
+ ],
+ scenes:[{ti:"氣候變遷的影響",
   svg:svW("#FFF8EC",
    svG("temp",svE(60,40,"🌡️",32)+svL(60,78,"Rising Temps",13))+
    svG("chain",svA(94,40,136,40,"444444","flow",3)+svA(214,40,256,40,"444444","flow",3))+
@@ -7344,20 +7378,17 @@ const SCI_UNITS=[
   chant:[["溫度↑",0],["→ 冰融化",1],["→ 海平面↑",2],["＋ 天氣、海洋、生物、健康",6]]
  }],
  qs:[
-  {id:"c01",t:"pick",p:"When we burn fossil fuels, they release gases that trap ___ close to the Earth.",o:["heat","water","light bulbs","rocks"],why:"溫室氣體把熱（heat）留在地球附近。"},
-  {id:"c02",t:"pick",p:"Gases trapping heat close to the Earth, like a blanket, is called the ___.",o:["greenhouse effect","water cycle","photosynthesis","ozone layer"],why:"像毯子留住熱＝溫室效應 greenhouse effect。"},
-  {id:"c03",t:"pick",p:"Too much of the greenhouse effect causes ___.",o:["climate change","photosynthesis","pollination","condensation"],why:"溫室效應太多 → 氣候變遷。"},
-  {id:"c04",t:"pick",p:"In the human-enhanced greenhouse effect, ___ heat escapes into space.",o:["less","more","all of the","the same"],why:"氣體變多 → 逃走的熱變少、留下的熱變多。"},
   {id:"c05",t:"order",p:"照課本鉛筆箭頭，排出順序",items:["Rising Temperatures","Melting Ice","Sea-Level Rise"],why:"溫度上升 → 冰融化 → 海平面上升。"},
-  {id:"c06",t:"pick",p:"Which one is a greenhouse gas?",o:["CO₂ (carbon dioxide)","gold","sand","wool"],why:"CO₂、CH₄、N₂O 都是溫室氣體。"},
   {id:"c07",t:"pick",p:"More CO₂ in the oceans makes them more ___, weakening shells and coral.",o:["acidic","salty","frozen","sweet"],why:"海水吸收更多 CO₂ 變酸（acidic）。"},
   {id:"c08",t:"pick",p:"When land-based ice melts, what happens?",o:["The sea level rises.","More glaciers grow.","The sea gets smaller.","The oceans freeze."],why:"冰融化的水流進海裡 → 海平面上升。"},
   {id:"c09",t:"tf",p:"Climate change can lead to stronger storms and longer droughts.",a:true,why:"對！這是極端天氣 severe weather。"},
   {id:"c10",t:"pick",p:"What does biodiversity loss mean?",o:["Some species become extinct.","More animals are born.","Plants grow faster.","The sea gets colder."],why:"生物多樣性減少：有些物種滅絕。"},
   {id:"c11",t:"pick",p:"Higher temperatures increase the risk of ___, which cause air pollution.",o:["wildfires","rainbows","glaciers","snowmen"],why:"天氣變熱 → 野火變多 → 空氣污染。"},
-  {id:"c12",t:"robot",p:"The greenhouse effect is when greenhouses grow too many plants.",ok:false,fix:["The greenhouse effect is when gases trap heat close to the Earth like a blanket.","The greenhouse effect is when plants release oxygen.","The greenhouse effect is when ice melts in a greenhouse."],why:"溫室效應是氣體像毯子一樣把熱留在地球附近，跟種花的溫室無關。"},
   {id:"c13",t:"tf",p:"The last ten years have been the coldest ten years ever recorded on Earth.",a:false,why:"錯！是最熱（warmest）的十年。"},
-  {id:"c14",t:"pick",p:"為什麼海平面會上升？",o:["陸地上的冰融化，水流進海裡","下太多雪","海裡的魚太多","船太多"],why:"陸地上的冰（冰河）融化，水流進海裡。"}
+  {id:"c14",t:"pick",p:"為什麼海平面會上升？",o:["陸地上的冰融化，水流進海裡","下太多雪","海裡的魚太多","船太多"],why:"陸地上的冰（冰河）融化，水流進海裡。"},
+  {id:"c19",t:"robot",p:"Melting ice raises sea levels.",ok:true,why:"對！冰融化的水流進海裡，海平面就上升。"},
+  {id:"c20",t:"pick",p:"Which one is SEVERE weather?",o:["stronger storms","a rainbow","a sunny day","a cool breeze"],why:"更強的暴風雨、更久的乾旱都是極端天氣。"},
+  {id:"c21",t:"robot",p:"Climate change makes the shells of animals and coral stronger.",ok:false,fix:["Climate change makes the shells of animals and coral weaker.","Climate change makes coral grow on land.","Climate change makes the oceans less salty."],why:"海水變酸，貝殼和珊瑚會變脆弱（weaker）。"}
  ]}
 ];
 
@@ -7523,7 +7554,7 @@ function sciOpen(i){
   return {open:false,tomorrow:true,why:"明天解鎖"};
 }
 function sciFinOpen(){
-  if(!SCI_ORDER.every(id=>SUp(id).passed))return {open:false,why:"九關都通過才開放"};
+  if(!SCI_ORDER.every(id=>SUp(id).passed))return {open:false,why:"全部關卡都通過才開放"};
   const f=SC().fin;if(f.opened||f.passed)return {open:true};
   const last=Math.max.apply(null,SCI_ORDER.map(id=>SUp(id).passTs||0));
   if(sciDk(last)<sciDk()||SC().early.final)return {open:true};
@@ -7662,9 +7693,9 @@ function sciHomeView(){
       '<div class="sub">明天解鎖：第 '+(t.i+1)+" 關 "+u.icon+" "+u.en+" "+u.zh+"。今天可以複習學過的關卡或訂正錯題。</div>"+
       '<button class="linkbtn" id="sciearly" style="color:#6b5a3a;margin-top:4px">家長：今天再開一關</button></div>';
   }else if(t.kind==="final"){
-    mis='<button class="tile sci-mission nowtile" id="scifin"><div class="h"><b>🏆 今日任務：Science 大挑戰</b><span>約 8 分</span></div><div class="sub">九關混合 20 題，90 分以上就破關！</div></button>';
+    mis='<button class="tile sci-mission nowtile" id="scifin"><div class="h"><b>🏆 今日任務：Science 大挑戰</b><span>約 8 分</span></div><div class="sub">全部關卡混合 20 題，90 分以上就破關！</div></button>';
   }else if(t.kind==="waitfin"){
-    mis='<div class="tile sci-mission done"><div class="h"><b>✅ 九關全部通過！</b><span>🎉</span></div><div class="sub">明天解鎖 Science 大挑戰（九關混合 20 題）。</div>'+
+    mis='<div class="tile sci-mission done"><div class="h"><b>✅ 全部關卡都通過了！</b><span>🎉</span></div><div class="sub">明天解鎖 Science 大挑戰（全部關卡混合 20 題）。</div>'+
       '<button class="linkbtn" id="sciearlyf" style="color:#6b5a3a;margin-top:4px">家長：今天就開放大挑戰</button></div>';
   }else{
     mis='<div class="tile sci-mission done"><div class="h"><b>🏅 Science 全部破關！</b><span>'+SC().fin.best+' 分</span></div><div class="sub">之後可以重看動畫、重考小測驗，或訂正錯題。</div></div>';
@@ -7674,13 +7705,13 @@ function sciHomeView(){
   const miss=aw?'<button class="tile" id="scimiss" style="margin-top:10px;background:#FFE3DE"><div class="h"><b>🔁 自然錯題 '+aw+" 題</b><span>去訂正</span></div><div class=\"sub\" style=\"margin-bottom:0\">連續答對 2 次就訂正完成</div></button>":"";
   app.innerHTML='<div class="season"><span class="marq">SCIENCE · ROOTS AND SHOOTS</span><h1 style="font-size:26px">Exploring Natural Resources</h1><p>自然資源探險 · 課本 p.3–14</p></div>'+
     sciTimeHtml()+mis+warm+miss+
-    '<h3 style="margin-top:20px">九個關卡</h3><div class="sci-units">'+SCI_UNITS.map((u,i)=>{
+    '<h3 style="margin-top:20px">'+SCI_UNITS.length+' 個關卡</h3><div class="sci-units">'+SCI_UNITS.map((u,i)=>{
       const o=sciOpen(i),p=SUp(u.id),pc=sciUP(u);
       const chip=p.passed?(p.best>=100?'<span class="sci-chip gold">⭐ 100 分</span>':'<span class="sci-chip ok">✓ '+p.best+" 分</span>"):o.open?(pc>0?'<span class="sci-chip now">進行中</span>':'<span class="sci-chip now">可以開始</span>'):'<span class="sci-chip lock">🔒 '+o.why+"</span>";
       return '<button class="tile cat'+(o.open?"":" lock")+'" data-su="'+u.id+'"'+(o.open?"":" disabled")+'><div class="cic">'+u.icon+'</div><div class="h"><b>'+(i+1)+". "+u.en+"</b>"+chip+"</div>"+
         '<div class="sub">'+u.zh+" · "+u.pg+'</div><div class="bar mint"><i style="width:'+Math.round(pc*100)+'%"></i></div></button>';
     }).join("")+
-    (function(){const f=sciFinOpen(),fb=SC().fin;return '<button class="tile cat'+(f.open?"":" lock")+'" id="scifin2"'+(f.open?"":" disabled")+'><div class="cic">🏆</div><div class="h"><b>Science 大挑戰</b>'+(fb.passed?'<span class="sci-chip gold">'+fb.best+" 分</span>":f.open?'<span class="sci-chip now">可以挑戰</span>':'<span class="sci-chip lock">🔒 '+f.why+"</span>")+'</div><div class="sub" style="margin-bottom:0">九關混合 20 題 · 90 分破關</div></button>';})()+
+    (function(){const f=sciFinOpen(),fb=SC().fin;return '<button class="tile cat'+(f.open?"":" lock")+'" id="scifin2"'+(f.open?"":" disabled")+'><div class="cic">🏆</div><div class="h"><b>Science 大挑戰</b>'+(fb.passed?'<span class="sci-chip gold">'+fb.best+" 分</span>":f.open?'<span class="sci-chip now">可以挑戰</span>':'<span class="sci-chip lock">🔒 '+f.why+"</span>")+'</div><div class="sub" style="margin-bottom:0">全部關卡混合 20 題 · 90 分破關</div></button>';})()+
     "</div>"+
     '<div class="row" style="margin-top:16px"><button class="btn" id="scihist">📊 成績紀錄</button><button class="btn" id="scibadge">🏅 探險徽章</button></div>'+
     '<div class="row"><button class="btn" id="scisnd">'+(sciSnd()?"🔊 聲音：開":"🔇 聲音：關")+"</button></div>"+
@@ -7724,7 +7755,7 @@ function sciAnimView(u,si){
   const sc=u.scenes[si],p=SUp(u.id);
   setTop(u.icon+" "+u.en+" · 動畫",true);
   V.run=true;
-  SA={u:u,si:si,sc:sc,i:-1,auto:false,self:null,tok:0,all:false};
+  SA={u:u,si:si,sc:sc,i:-1,auto:false,self:null,tok:0,all:false,seen:{}};
   const tabs=u.scenes.length>1?'<div class="tabs2">'+u.scenes.map((s,k)=>'<button data-sc="'+k+'" aria-pressed="'+(k===si)+'">'+(k+1)+". "+s.ti+(p.an["s"+k]?" ✓":"")+"</button>").join("")+"</div>":"";
   app.innerHTML=tabs+'<div class="sciscn" id="scn">'+sc.svg+"</div>"+
     '<div id="scpanel"></div>'+
@@ -7738,13 +7769,16 @@ function sciAnimView(u,si){
   const svg=$("#scn svg");
   svg.querySelectorAll("[data-p]").forEach(el=>el.addEventListener("click",ev=>{ev.stopPropagation();sciPartClick(el.getAttribute("data-p"));}));
   $("#scprev").onclick=()=>{sciStop();if(SA.self)return;sciGo(Math.max(0,SA.i-1),true);};
-  $("#scnext").onclick=()=>{sciStop();if(SA.self)return;sciGo(Math.min(sc.steps.length-1,SA.i+1),true);};
+  $("#scnext").onclick=()=>{sciStop();if(SA.self)return;
+    if(SA.i>=sc.steps.length-1&&!SA.all&&SUp(u.id).an["s"+si]){$("#scdone").click();return;}
+    if(SA.all){sciGo(0,true);return;}
+    sciGo(Math.min(sc.steps.length-1,SA.i+1),true);};
   $("#scplay").onclick=()=>{if(SA.self)return;if(SA.auto){sciStop();return;}SA.auto=true;$("#scplay").textContent="⏸ 暫停";
     sciGo(SA.i>=sc.steps.length-1||SA.all?0:SA.i+1,true);};
   $("#scall").onclick=()=>{sciStop();SA.self=null;sciShowAll();};
   $("#scre").onclick=()=>{sciStop();SA.self=null;sciGo(0,true);};
   $("#scself").onclick=()=>{sciStop();sciSelfStart();};
-  $("#scskip").onclick=()=>{sciStop();SA.self=null;sciShowAll();toast("已全部顯示，可以直接看背誦卡");};
+  $("#scskip").onclick=()=>{sciStop();SA.self=null;sciShowAll();toast(SUp(u.id).an["s"+si]?"已全部顯示，可以直接看背誦卡":"已全部顯示。要每一步都看過一次，才算完成喔");};
   $("#scdone").onclick=()=>{sciStop();
     if(si<u.scenes.length-1)go({n:"sci",u:u.id,p:"anim",si:si+1});
     else go({n:"sci",u:u.id,p:sciCardsDone(u)?"unit":"cards"});};
@@ -7771,7 +7805,7 @@ function sciApply(i,all){
     el.classList.remove("play");
   });
   if(play.size){void svg.getBoundingClientRect();svg.querySelectorAll("[data-p]").forEach(el=>{if(play.has(el.getAttribute("data-p")))el.classList.add("play");});}
-  if(st.fx&&!all&&SCI_FX[st.fx])SCI_FX[st.fx](svg,SA.tok);
+  if(st.fx&&!all&&SCI_FX[st.fx])SCI_FX[st.fx](svg,SA.tok);else sciFxRest(svg);
 }
 function sciGo(i,speak){
   const sc=SA.sc;SA.i=i;SA.all=false;SA.tok++;const tok=SA.tok;
@@ -7781,7 +7815,9 @@ function sciGo(i,speak){
     '<p class="en">'+tokenize(st.en)+' <button class="spk" id="scspk" aria-label="再聽一次">🔊</button></p><p class="zh">'+st.zh+"</p></div>";
   $("#scspk").onclick=e=>{e.stopPropagation();sciSay(st.en);};
   sciCards(i,false);sciChant(i,false);
-  if(i===sc.steps.length-1)sciSceneDone();
+  SA.seen[i]=1;
+  if(Object.keys(SA.seen).length>=sc.steps.length)sciSceneDone();
+  sciNextBtn();
   if(speak){
     sciSay(st.en,()=>{if(SA&&SA.tok===tok&&SA.auto){if(i<sc.steps.length-1)sciGo(i+1,true);else sciStop();}});
   }
@@ -7790,13 +7826,20 @@ function sciShowAll(){
   const sc=SA.sc;SA.all=true;SA.i=sc.steps.length-1;SA.tok++;
   sciApply(SA.i,true);
   $("#scpanel").innerHTML='<div class="sc-cap"><div class="stp">全部顯示</div><p class="zh">點圖上的任何東西，會跳到那一步再看一次。下面的背誦卡就是整份重點。</p></div>';
-  sciCards(sc.steps.length-1,true);sciChant(sc.steps.length-1,true);sciSceneDone();
+  sciCards(sc.steps.length-1,true);sciChant(sc.steps.length-1,true);sciDoneBtn();sciNextBtn();
+  const svg=$("#scn svg");if(svg)sciFxRest(svg);
 }
-function sciSceneDone(){const p=SUp(SA.u.id);if(!p.an["s"+SA.si]){p.an["s"+SA.si]=true;save();}sciDoneBtn();}
+function sciNextBtn(){
+  const b=$("#scnext");if(!b||!SA)return;
+  const last=SA.i>=SA.sc.steps.length-1&&!SA.all&&SUp(SA.u.id).an["s"+SA.si];
+  b.textContent=SA.all?"從頭看 ⏮":last?"完成 ✓":"下一步 ⏭";
+  b.classList.toggle("gold",!!last);
+}
+function sciSceneDone(){const p=SUp(SA.u.id);if(!p.an["s"+SA.si]){p.an["s"+SA.si]=true;save();sciBeep(true);}sciDoneBtn();}
 function sciDoneBtn(){
   const b=$("#scdone");if(!b)return;const u=SA.u,si=SA.si,dn=SUp(u.id).an["s"+si];
   b.disabled=!dn;
-  b.textContent=!dn?"看到最後一步就完成 ("+(SA.i+1)+"/"+SA.sc.steps.length+")":si<u.scenes.length-1?"下一段動畫：「"+u.scenes[si+1].ti+"」 →":"動畫完成！去看單字卡 →";
+  b.textContent=!dn?"每一步都看過就完成（看過 "+Object.keys(SA.seen||{}).length+" / "+SA.sc.steps.length+"）":si<u.scenes.length-1?"下一段動畫：「"+u.scenes[si+1].ti+"」 →":"動畫完成！去看單字卡 →";
 }
 function sciCards(i,all){
   const sc=SA.sc,box=$("#sccards");if(!box)return;
@@ -7848,10 +7891,11 @@ const SCI_FX={
       const r=Math.min(1,(Date.now()-t0)/dur);
       dot.setAttribute("cx",String(92+200*r));
       if(txt){const s=Math.round(500*r);txt.textContent="⏱ "+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
-      if(r<1)requestAnimationFrame(f);else setTimeout(()=>{if(SA&&SA.tok===tok){dot.setAttribute("cx","92");SCI_FX.light(svg,tok);}},1200);
+      if(r<1)requestAnimationFrame(f);
     })();
   }
 };
+function sciFxRest(svg){const dot=svg.querySelector(".ldot"),txt=svg.querySelector(".sct");if(dot)dot.setAttribute("cx","292");if(txt)txt.textContent="⏱ 08:20";}
 /* 溫室氣體拉桿 */
 function sciGhWidget(){
   return '<div class="sci-gh"><b>🎚️ 拉拉看：溫室氣體變多會怎樣？</b>'+
@@ -7893,25 +7937,32 @@ function sciCardsView(u){
         '<div class="blk"><div class="lab">課本句子 <button class="spk" id="cexs">🔊</button></div><div class="en">'+tokenize(w.ex,[w.w])+"</div></div>"
         :'<p class="muted" style="color:var(--soft);margin-top:14px">先看圖、聽發音，猜猜看是什麼意思？</p><button class="btn gold" id="crev" style="margin-top:6px">👀 看意思</button>')+
       "</div>"+
-      '<div class="row"><button class="btn slim" id="cprev"'+(i===0?" disabled":"")+'>◀</button><button class="btn" id="cnext">'+(i<u.words.length-1?"下一張 ▶":"完成單字卡 ✓")+"</button></div>";
+      '<div class="row"><button class="btn slim" id="cprev"'+(i===0?" disabled":"")+'>◀</button><button class="btn'+(!rev&&!p.cards[w.k]?"":" gold")+'" id="cnext">'+(!rev&&!p.cards[w.k]?"先看意思 👀":i<u.words.length-1?"下一張 ▶":"完成單字卡 ✓")+"</button></div>";
     $("#cspk").onclick=()=>sciSay(w.w);
     $("#cpic").onclick=()=>sciSay(w.w);
     if($("#crev"))$("#crev").onclick=()=>{rev=true;if(!p.cards[w.k]){p.cards[w.k]=true;save();}draw();sciSay(w.w);};
+    if(rev)sciReveal($("#cnext"));
     if($("#cexs"))$("#cexs").onclick=()=>sciSay(w.ex);
     $("#cprev").onclick=()=>{i=Math.max(0,i-1);rev=!!p.cards[u.words[i].k];draw();};
     $("#cnext").onclick=()=>{
-      if(!p.cards[w.k]){p.cards[w.k]=true;save();}
+      if(!rev&&!p.cards[w.k]){rev=true;p.cards[w.k]=true;save();draw();sciSay(w.w);return;}
       if(i<u.words.length-1){i++;rev=false;draw();sciSay(u.words[i].w);}
-      else{if(sciCardsDone(u)){sciBeep(true);go({n:"sci",u:u.id,p:"unit"});toast("單字卡完成！下一步：練習 ✏️");}}
+      else{if(sciCardsDone(u)){sciBeep(true);go({n:"sci",u:u.id,p:"unit"});}}
     };
   }
   setTimeout(()=>sciSay(u.words[i].w),300);
 }
 
+/* 讓按鈕露出來（不被底部選單蓋住） */
+function sciReveal(el){
+  if(!el)return;
+  setTimeout(()=>{try{const r=el.getBoundingClientRect(),need=r.bottom-(window.innerHeight-96);if(need>0)window.scrollBy({top:need+8,behavior:"smooth"});}catch(e){}},60);
+}
 /* ---------- 出題 ---------- */
 function sciOptsWords(u,w){
-  let pool=u.words.filter(x=>x.k!==w.k);
-  if(pool.length<3)pool=pool.concat(SCI_UNITS.flatMap(x=>x.words).filter(x=>x.k!==w.k));
+  const ex=w.x||[];
+  let pool=u.words.filter(x=>x.k!==w.k&&!ex.includes(x.k));
+  if(pool.length<3)pool=pool.concat(SCI_UNITS.flatMap(x=>x.words).filter(x=>x.k!==w.k&&!ex.includes(x.k)));
   return [w].concat(shuffle(pool).slice(0,3));
 }
 function sciHint(word,n){return word.split("").map((c,k)=>/[a-zA-Z]/.test(c)?(k<n?c:"_"):c===" "?"  ":c).join(" ");}
@@ -7922,7 +7973,7 @@ function sciQHtml(q){
     if(q.t==="w-e2z")return pic+'<p class="qtext big">'+sciE(w.w)+' <button class="spk" data-say="'+sciE(w.w)+'">🔊</button></p><p class="muted" style="text-align:center">是什麼意思？</p>';
     if(q.t==="w-z2e")return pic+'<p class="qtext big">「'+w.zh+'」</p><p class="muted" style="text-align:center">英文是哪一個？</p>';
     if(q.t==="w-def")return '<p class="muted" style="text-align:center">哪一個字的意思是：</p><p class="qtext">'+tokenize(w.def)+"</p>";
-    if(q.t==="w-cloze"){const re=new RegExp(w.w.replace(/[-\/\\^$*+?.()|[\]{}]/g,"\\$&"),"i");return '<p class="muted" style="text-align:center">課本句子填空</p><p class="qtext">'+tokenize(w.ex.replace(re,"_____")).replace(/_____/,'<span class="gap">_____</span>')+"</p>";}
+    if(q.t==="w-cloze"){const re=new RegExp("\\b"+w.w.replace(/[-\/\\^$*+?.()|[\]{}]/g,"\\$&")+"[a-z]*","i");return '<p class="muted" style="text-align:center">課本句子填空</p><p class="qtext">'+tokenize(w.ex.replace(re,"_____")).replace(/_____/,'<span class="gap">_____</span>')+"</p>";}
     if(q.t==="w-listen")return '<p class="muted" style="text-align:center">聽一聽，選出你聽到的字</p><div style="text-align:center"><button class="btn gold" style="width:auto;padding:14px 26px;font-size:20px" data-say="'+sciE(w.w)+'">🔊 再聽一次</button></div>';
     if(q.t==="w-spell")return pic+'<p class="qtext big">「'+w.zh+'」</p><p class="muted" style="text-align:center">'+sciE(w.def)+"</p>";
   }
@@ -7959,6 +8010,7 @@ function sciAsk(box,q,mode,cb){
       (ok||final?'<button class="btn gold" id="qnext" style="margin-top:12px" disabled>下一題 ▶</button>':"");
     if($("#qsay"))$("#qsay").onclick=()=>sciSay(sayAns);
     if(ok||final){const b=$("#qnext");setTimeout(()=>{if(b)b.disabled=false;},700);b.onclick=()=>{sciHush();cb(firstOk);};}
+    sciReveal(ok||final?$("#qnext"):qv);
   }
   let firstOk=null;
   function judge(ok){n++;if(firstOk===null)firstOk=ok;
@@ -7976,7 +8028,7 @@ function sciAsk(box,q,mode,cb){
     return;
   }
   if(q.t==="w-spell"){
-    const hintN=mode==="prac"?1:1;
+    const hintN=(mode==="prac"||mode==="warm"||mode==="drill")&&sciLen(w)>9?3:1;
     qa.innerHTML='<p class="muted" style="text-align:center;letter-spacing:1px;font-size:18px;color:#fff">'+sciHint(w.w,hintN)+'</p><div class="spellbox"><input id="spin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="拼出英文"><button class="btn gold slim" id="spgo">✓</button></div>';
     const inp=qa.querySelector("#spin");setTimeout(()=>{try{inp.focus();}catch(e){}},200);
     const go2=()=>{if(over)return;const v=sciNorm(inp.value);if(!v)return;
@@ -8034,11 +8086,14 @@ function sciAsk(box,q,mode,cb){
 
 /* ---------- 題目清單 ---------- */
 function sciCon(u){return u.qs.map(q=>sciCid(u,q));}
+function sciLen(w){return w.w.replace(/[^a-z]/gi,"").length;}
+function sciShortFirst(ws){return ws.filter(w=>sciLen(w)<=9).concat(ws.filter(w=>sciLen(w)>9));}
 function sciSpecial(id){return /^(order|sort|robot)$/.test(SCI_Q[id].t);}
 function sciPracList(u){
   const cs=sciCon(u),sp=shuffle(cs.filter(sciSpecial)),pl=shuffle(cs.filter(id=>!sciSpecial(id)));
   const ws=shuffle(u.words);
-  const L=[sciWid(u,ws[0],"e2z"),sciWid(u,ws[1],"def")].concat(pl.slice(0,3),[sciWid(u,ws[2],SCI_TTS?"listen":"z2e"),sciWid(u,ws[3],"cloze")],sp.slice(0,2),[sciWid(u,ws[4],"spell"),sciWid(u,ws[5],"spell")]);
+  const sw=sciShortFirst(ws.slice(4)).concat(ws.slice(0,4));
+  const L=[sciWid(u,ws[0],"e2z"),sciWid(u,ws[1],"def")].concat(pl.slice(0,3),[sciWid(u,ws[2],SCI_TTS?"listen":"z2e"),sciWid(u,ws[3],"cloze")],sp.slice(0,2),[sciWid(u,sw[0],"spell"),sciWid(u,ws.length>5?ws[5]:sw[1],"spell")]);
   return L;
 }
 function sciQuizList(u){
@@ -8053,15 +8108,20 @@ function sciQuizList(u){
   /* 錯過的單字換另一種題型再考 */
   const ww=aw.filter(id=>SCI_Q[id].kind==="word").map(id=>SCI_Q[id].wk).filter((k,j,a)=>a.indexOf(k)===j);
   const wl=ww.map(k=>u.words.find(w=>w.k===k)).filter(Boolean).concat(ws.filter(w=>!ww.includes(w.k)));
-  const L=con.concat([sciWid(u,wl[0],"def"),sciWid(u,wl[1],Math.random()<.5?"e2z":"z2e"),sciWid(u,wl[2],"cloze"),sciWid(u,wl[3],"spell"),sciWid(u,wl[4],"spell")]);
+  const sp2=sciShortFirst(wl.slice(3)).concat(sciShortFirst(wl.slice(0,3)));
+  const spl=sp2.filter(w=>sciLen(w)<=9);
+  const s1=spl[0]||wl[3],s2=spl[1]||wl[4];
+  const rest=wl.filter(w=>w!==s1&&w!==s2);
+  const L=con.concat([sciWid(u,rest[0],"def"),sciWid(u,rest[1],Math.random()<.5?"e2z":"z2e"),sciWid(u,rest[2],"cloze"),sciWid(u,s1,sciLen(s1)<=9?"spell":"z2e"),sciWid(u,s2,sciLen(s2)<=9?"spell":"z2e")]);
   p.lq=con.slice();
   return shuffle(L.slice(0,5)).concat(shuffle(L.slice(5)));
 }
 function sciFinalList(){
+  const spellU=shuffle(SCI_UNITS.map(u=>u.id)).slice(0,2);
   let L=[];
-  SCI_UNITS.forEach(u=>{const cs=sciCon(u),sp=shuffle(cs.filter(sciSpecial)),pl=shuffle(cs.filter(id=>!sciSpecial(id)));L.push(sp[0]||pl[1],pl[0]);});
-  const us=shuffle(SCI_UNITS);
-  L.push(sciWid(us[0],shuffle(us[0].words)[0],"spell"),sciWid(us[1],shuffle(us[1].words)[0],"spell"));
+  SCI_UNITS.forEach(u=>{const cs=sciCon(u),sp=shuffle(cs.filter(sciSpecial)),pl=shuffle(cs.filter(id=>!sciSpecial(id)));
+    if(spellU.includes(u.id)){const w=shuffle(u.words.filter(x=>sciLen(x)<=9))[0]||u.words[0];L.push(pl[0],sciWid(u,w,sciLen(w)<=9?"spell":"z2e"));}
+    else L.push(sp[0]||pl[1],pl[0]);});
   return shuffle(L);
 }
 
@@ -8129,7 +8189,7 @@ function sciStartQuiz(u){
     if(score>=90){sciConfetti();sciBeep(true);}
     const nxt=SCI_ORDER.indexOf(u.id)+1;
     const extra=score>=90?(!wasPassed?'<p style="font-size:17px;font-weight:800;margin-top:12px;color:#17804F">🎉 第 '+nxt+" 關過關！獲得 "+u.icon+" 探險徽章</p>"+
-        (nxt<SCI_UNITS.length?'<p style="font-size:14px;color:var(--soft)">今天的任務完成了！明天解鎖：'+SCI_UNITS[nxt].icon+" "+SCI_UNITS[nxt].en+"</p>":'<p style="font-size:14px;color:var(--soft)">九關全部通過！明天挑戰 Science 大挑戰 🏆</p>')
+        (nxt<SCI_UNITS.length?'<p style="font-size:14px;color:var(--soft)">今天的任務完成了！明天解鎖：'+SCI_UNITS[nxt].icon+" "+SCI_UNITS[nxt].en+"</p>":'<p style="font-size:14px;color:var(--soft)">全部關卡都通過了！明天挑戰 Science 大挑戰 🏆</p>')
         :score>=100?'<p style="font-size:16px;font-weight:800;margin-top:12px;color:#8A5A00">⭐ 滿分！</p>':'<p style="font-size:14px;color:var(--soft);margin-top:10px">再考一次會換題目，挑戰 100 分！</p>')
       :'<p style="font-size:15px;margin-top:12px;color:var(--coral);font-weight:700">90 分過關，差一點點！先看下面答錯的題目，再考一次（題目會換）。</p>';
     app.innerHTML=sciResultHtml(u.icon+" "+u.en+" 小測驗",score,r,extra)+

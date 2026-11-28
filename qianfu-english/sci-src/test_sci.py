@@ -198,14 +198,27 @@ def main():
                     assert "剛剛好" in S(page, "document.getElementById('ghtx').textContent")
                     print("   greenhouse slider ✓")
         print("3. all scenes stepped, parts clicked, self-test ok")
+        page.evaluate("()=>{SUp('water').an={};go({n:'sci',u:'water',p:'anim',si:0});}"); page.wait_for_timeout(200)
+        page.click("#scskip"); page.wait_for_timeout(300)
+        assert S(page, "!!SUp('water').an.s0") is False, "skip should not complete"
+        assert page.locator("#scdone[disabled]").count() == 1
+        page.evaluate("()=>go({n:'sci',u:'sun',p:'anim',si:1})"); page.wait_for_timeout(200)
+        page.click("#scall"); page.wait_for_timeout(300)
+        assert "08:20" in S(page, "document.querySelector('.sct').textContent")
+        # cards: next without opening only reveals
+        page.evaluate("()=>{SUp('air').cards={};go({n:'sci',u:'air',p:'cards'});}"); page.wait_for_timeout(200)
+        page.click("#cnext"); page.wait_for_timeout(100)
+        assert S(page, "Object.keys(SUp('air').cards).length") == 1 and "意思" in page.inner_text(".sci-fc")
+        print("3b. skip/show-all don't complete; timer 08:20; cards need 看意思 ✓")
         # 第 1 關完整流程（從頭）
         page.evaluate("()=>{S.sci={};save();go({n:'sci'});}")
         page.wait_for_timeout(200)
         page.click("#scigo"); page.wait_for_timeout(300)
         assert S(page, "V.p") == "anim"
-        for k in range(10):
-            if page.locator("#scnext").count(): page.click("#scnext")
-        page.click("#scdone"); page.wait_for_timeout(200)
+        for k in range(20):
+            if S(page, "V.p") != "anim": break
+            page.click("#scnext"); page.wait_for_timeout(80)
+        page.wait_for_timeout(200)
         assert S(page, "V.p") == "cards", S(page, "V.p")
         if shots: page.screenshot(path="/tmp/s_card0.png")
         n = S(page, "SU('nr').words.length")

@@ -103,3 +103,8 @@
 .sci-conf span{position:absolute;top:-40px;animation:sconf 2.8s linear forwards}
 @keyframes sconf{to{transform:translateY(110vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.sciscn svg *,.sciscn svg [data-p]{animation:none!important;transition:none!important}.sci-conf{display:none}}
+.sc-cap .spk,#sciq .spk,.sci-fc .spk{min-width:46px;min-height:38px;font-size:18px;padding:4px 10px}
+.sci-fc .vpic{height:72px;font-size:52px}
+.sci-fc .word{font-size:30px}
+.sc-chant u{text-decoration:none;border-bottom:3px solid currentColor;font-size:1.15em}
+.sc-ctl .btn.gold{color:#2A1E05}

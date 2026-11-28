@@ -63,7 +63,7 @@ function sciOpen(i){
   return {open:false,tomorrow:true,why:"明天解鎖"};
 }
 function sciFinOpen(){
-  if(!SCI_ORDER.every(id=>SUp(id).passed))return {open:false,why:"九關都通過才開放"};
+  if(!SCI_ORDER.every(id=>SUp(id).passed))return {open:false,why:"全部關卡都通過才開放"};
   const f=SC().fin;if(f.opened||f.passed)return {open:true};
   const last=Math.max.apply(null,SCI_ORDER.map(id=>SUp(id).passTs||0));
   if(sciDk(last)<sciDk()||SC().early.final)return {open:true};
@@ -202,9 +202,9 @@ function sciHomeView(){
       '<div class="sub">明天解鎖：第 '+(t.i+1)+" 關 "+u.icon+" "+u.en+" "+u.zh+"。今天可以複習學過的關卡或訂正錯題。</div>"+
       '<button class="linkbtn" id="sciearly" style="color:#6b5a3a;margin-top:4px">家長：今天再開一關</button></div>';
   }else if(t.kind==="final"){
-    mis='<button class="tile sci-mission nowtile" id="scifin"><div class="h"><b>🏆 今日任務：Science 大挑戰</b><span>約 8 分</span></div><div class="sub">九關混合 20 題，90 分以上就破關！</div></button>';
+    mis='<button class="tile sci-mission nowtile" id="scifin"><div class="h"><b>🏆 今日任務：Science 大挑戰</b><span>約 8 分</span></div><div class="sub">全部關卡混合 20 題，90 分以上就破關！</div></button>';
   }else if(t.kind==="waitfin"){
-    mis='<div class="tile sci-mission done"><div class="h"><b>✅ 九關全部通過！</b><span>🎉</span></div><div class="sub">明天解鎖 Science 大挑戰（九關混合 20 題）。</div>'+
+    mis='<div class="tile sci-mission done"><div class="h"><b>✅ 全部關卡都通過了！</b><span>🎉</span></div><div class="sub">明天解鎖 Science 大挑戰（全部關卡混合 20 題）。</div>'+
       '<button class="linkbtn" id="sciearlyf" style="color:#6b5a3a;margin-top:4px">家長：今天就開放大挑戰</button></div>';
   }else{
     mis='<div class="tile sci-mission done"><div class="h"><b>🏅 Science 全部破關！</b><span>'+SC().fin.best+' 分</span></div><div class="sub">之後可以重看動畫、重考小測驗，或訂正錯題。</div></div>';
@@ -214,13 +214,13 @@ function sciHomeView(){
   const miss=aw?'<button class="tile" id="scimiss" style="margin-top:10px;background:#FFE3DE"><div class="h"><b>🔁 自然錯題 '+aw+" 題</b><span>去訂正</span></div><div class=\"sub\" style=\"margin-bottom:0\">連續答對 2 次就訂正完成</div></button>":"";
   app.innerHTML='<div class="season"><span class="marq">SCIENCE · ROOTS AND SHOOTS</span><h1 style="font-size:26px">Exploring Natural Resources</h1><p>自然資源探險 · 課本 p.3–14</p></div>'+
     sciTimeHtml()+mis+warm+miss+
-    '<h3 style="margin-top:20px">九個關卡</h3><div class="sci-units">'+SCI_UNITS.map((u,i)=>{
+    '<h3 style="margin-top:20px">'+SCI_UNITS.length+' 個關卡</h3><div class="sci-units">'+SCI_UNITS.map((u,i)=>{
       const o=sciOpen(i),p=SUp(u.id),pc=sciUP(u);
       const chip=p.passed?(p.best>=100?'<span class="sci-chip gold">⭐ 100 分</span>':'<span class="sci-chip ok">✓ '+p.best+" 分</span>"):o.open?(pc>0?'<span class="sci-chip now">進行中</span>':'<span class="sci-chip now">可以開始</span>'):'<span class="sci-chip lock">🔒 '+o.why+"</span>";
       return '<button class="tile cat'+(o.open?"":" lock")+'" data-su="'+u.id+'"'+(o.open?"":" disabled")+'><div class="cic">'+u.icon+'</div><div class="h"><b>'+(i+1)+". "+u.en+"</b>"+chip+"</div>"+
         '<div class="sub">'+u.zh+" · "+u.pg+'</div><div class="bar mint"><i style="width:'+Math.round(pc*100)+'%"></i></div></button>';
     }).join("")+
-    (function(){const f=sciFinOpen(),fb=SC().fin;return '<button class="tile cat'+(f.open?"":" lock")+'" id="scifin2"'+(f.open?"":" disabled")+'><div class="cic">🏆</div><div class="h"><b>Science 大挑戰</b>'+(fb.passed?'<span class="sci-chip gold">'+fb.best+" 分</span>":f.open?'<span class="sci-chip now">可以挑戰</span>':'<span class="sci-chip lock">🔒 '+f.why+"</span>")+'</div><div class="sub" style="margin-bottom:0">九關混合 20 題 · 90 分破關</div></button>';})()+
+    (function(){const f=sciFinOpen(),fb=SC().fin;return '<button class="tile cat'+(f.open?"":" lock")+'" id="scifin2"'+(f.open?"":" disabled")+'><div class="cic">🏆</div><div class="h"><b>Science 大挑戰</b>'+(fb.passed?'<span class="sci-chip gold">'+fb.best+" 分</span>":f.open?'<span class="sci-chip now">可以挑戰</span>':'<span class="sci-chip lock">🔒 '+f.why+"</span>")+'</div><div class="sub" style="margin-bottom:0">全部關卡混合 20 題 · 90 分破關</div></button>';})()+
     "</div>"+
     '<div class="row" style="margin-top:16px"><button class="btn" id="scihist">📊 成績紀錄</button><button class="btn" id="scibadge">🏅 探險徽章</button></div>'+
     '<div class="row"><button class="btn" id="scisnd">'+(sciSnd()?"🔊 聲音：開":"🔇 聲音：關")+"</button></div>"+
@@ -264,7 +264,7 @@ function sciAnimView(u,si){
   const sc=u.scenes[si],p=SUp(u.id);
   setTop(u.icon+" "+u.en+" · 動畫",true);
   V.run=true;
-  SA={u:u,si:si,sc:sc,i:-1,auto:false,self:null,tok:0,all:false};
+  SA={u:u,si:si,sc:sc,i:-1,auto:false,self:null,tok:0,all:false,seen:{}};
   const tabs=u.scenes.length>1?'<div class="tabs2">'+u.scenes.map((s,k)=>'<button data-sc="'+k+'" aria-pressed="'+(k===si)+'">'+(k+1)+". "+s.ti+(p.an["s"+k]?" ✓":"")+"</button>").join("")+"</div>":"";
   app.innerHTML=tabs+'<div class="sciscn" id="scn">'+sc.svg+"</div>"+
     '<div id="scpanel"></div>'+
@@ -278,13 +278,16 @@ function sciAnimView(u,si){
   const svg=$("#scn svg");
   svg.querySelectorAll("[data-p]").forEach(el=>el.addEventListener("click",ev=>{ev.stopPropagation();sciPartClick(el.getAttribute("data-p"));}));
   $("#scprev").onclick=()=>{sciStop();if(SA.self)return;sciGo(Math.max(0,SA.i-1),true);};
-  $("#scnext").onclick=()=>{sciStop();if(SA.self)return;sciGo(Math.min(sc.steps.length-1,SA.i+1),true);};
+  $("#scnext").onclick=()=>{sciStop();if(SA.self)return;
+    if(SA.i>=sc.steps.length-1&&!SA.all&&SUp(u.id).an["s"+si]){$("#scdone").click();return;}
+    if(SA.all){sciGo(0,true);return;}
+    sciGo(Math.min(sc.steps.length-1,SA.i+1),true);};
   $("#scplay").onclick=()=>{if(SA.self)return;if(SA.auto){sciStop();return;}SA.auto=true;$("#scplay").textContent="⏸ 暫停";
     sciGo(SA.i>=sc.steps.length-1||SA.all?0:SA.i+1,true);};
   $("#scall").onclick=()=>{sciStop();SA.self=null;sciShowAll();};
   $("#scre").onclick=()=>{sciStop();SA.self=null;sciGo(0,true);};
   $("#scself").onclick=()=>{sciStop();sciSelfStart();};
-  $("#scskip").onclick=()=>{sciStop();SA.self=null;sciShowAll();toast("已全部顯示，可以直接看背誦卡");};
+  $("#scskip").onclick=()=>{sciStop();SA.self=null;sciShowAll();toast(SUp(u.id).an["s"+si]?"已全部顯示，可以直接看背誦卡":"已全部顯示。要每一步都看過一次，才算完成喔");};
   $("#scdone").onclick=()=>{sciStop();
     if(si<u.scenes.length-1)go({n:"sci",u:u.id,p:"anim",si:si+1});
     else go({n:"sci",u:u.id,p:sciCardsDone(u)?"unit":"cards"});};
@@ -311,7 +314,7 @@ function sciApply(i,all){
     el.classList.remove("play");
   });
   if(play.size){void svg.getBoundingClientRect();svg.querySelectorAll("[data-p]").forEach(el=>{if(play.has(el.getAttribute("data-p")))el.classList.add("play");});}
-  if(st.fx&&!all&&SCI_FX[st.fx])SCI_FX[st.fx](svg,SA.tok);
+  if(st.fx&&!all&&SCI_FX[st.fx])SCI_FX[st.fx](svg,SA.tok);else sciFxRest(svg);
 }
 function sciGo(i,speak){
   const sc=SA.sc;SA.i=i;SA.all=false;SA.tok++;const tok=SA.tok;
@@ -321,7 +324,9 @@ function sciGo(i,speak){
     '<p class="en">'+tokenize(st.en)+' <button class="spk" id="scspk" aria-label="再聽一次">🔊</button></p><p class="zh">'+st.zh+"</p></div>";
   $("#scspk").onclick=e=>{e.stopPropagation();sciSay(st.en);};
   sciCards(i,false);sciChant(i,false);
-  if(i===sc.steps.length-1)sciSceneDone();
+  SA.seen[i]=1;
+  if(Object.keys(SA.seen).length>=sc.steps.length)sciSceneDone();
+  sciNextBtn();
   if(speak){
     sciSay(st.en,()=>{if(SA&&SA.tok===tok&&SA.auto){if(i<sc.steps.length-1)sciGo(i+1,true);else sciStop();}});
   }
@@ -330,13 +335,20 @@ function sciShowAll(){
   const sc=SA.sc;SA.all=true;SA.i=sc.steps.length-1;SA.tok++;
   sciApply(SA.i,true);
   $("#scpanel").innerHTML='<div class="sc-cap"><div class="stp">全部顯示</div><p class="zh">點圖上的任何東西，會跳到那一步再看一次。下面的背誦卡就是整份重點。</p></div>';
-  sciCards(sc.steps.length-1,true);sciChant(sc.steps.length-1,true);sciSceneDone();
+  sciCards(sc.steps.length-1,true);sciChant(sc.steps.length-1,true);sciDoneBtn();sciNextBtn();
+  const svg=$("#scn svg");if(svg)sciFxRest(svg);
 }
-function sciSceneDone(){const p=SUp(SA.u.id);if(!p.an["s"+SA.si]){p.an["s"+SA.si]=true;save();}sciDoneBtn();}
+function sciNextBtn(){
+  const b=$("#scnext");if(!b||!SA)return;
+  const last=SA.i>=SA.sc.steps.length-1&&!SA.all&&SUp(SA.u.id).an["s"+SA.si];
+  b.textContent=SA.all?"從頭看 ⏮":last?"完成 ✓":"下一步 ⏭";
+  b.classList.toggle("gold",!!last);
+}
+function sciSceneDone(){const p=SUp(SA.u.id);if(!p.an["s"+SA.si]){p.an["s"+SA.si]=true;save();sciBeep(true);}sciDoneBtn();}
 function sciDoneBtn(){
   const b=$("#scdone");if(!b)return;const u=SA.u,si=SA.si,dn=SUp(u.id).an["s"+si];
   b.disabled=!dn;
-  b.textContent=!dn?"看到最後一步就完成 ("+(SA.i+1)+"/"+SA.sc.steps.length+")":si<u.scenes.length-1?"下一段動畫：「"+u.scenes[si+1].ti+"」 →":"動畫完成！去看單字卡 →";
+  b.textContent=!dn?"每一步都看過就完成（看過 "+Object.keys(SA.seen||{}).length+" / "+SA.sc.steps.length+"）":si<u.scenes.length-1?"下一段動畫：「"+u.scenes[si+1].ti+"」 →":"動畫完成！去看單字卡 →";
 }
 function sciCards(i,all){
   const sc=SA.sc,box=$("#sccards");if(!box)return;
@@ -388,10 +400,11 @@ const SCI_FX={
       const r=Math.min(1,(Date.now()-t0)/dur);
       dot.setAttribute("cx",String(92+200*r));
       if(txt){const s=Math.round(500*r);txt.textContent="⏱ "+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
-      if(r<1)requestAnimationFrame(f);else setTimeout(()=>{if(SA&&SA.tok===tok){dot.setAttribute("cx","92");SCI_FX.light(svg,tok);}},1200);
+      if(r<1)requestAnimationFrame(f);
     })();
   }
 };
+function sciFxRest(svg){const dot=svg.querySelector(".ldot"),txt=svg.querySelector(".sct");if(dot)dot.setAttribute("cx","292");if(txt)txt.textContent="⏱ 08:20";}
 /* 溫室氣體拉桿 */
 function sciGhWidget(){
   return '<div class="sci-gh"><b>🎚️ 拉拉看：溫室氣體變多會怎樣？</b>'+
@@ -433,25 +446,32 @@ function sciCardsView(u){
         '<div class="blk"><div class="lab">課本句子 <button class="spk" id="cexs">🔊</button></div><div class="en">'+tokenize(w.ex,[w.w])+"</div></div>"
         :'<p class="muted" style="color:var(--soft);margin-top:14px">先看圖、聽發音，猜猜看是什麼意思？</p><button class="btn gold" id="crev" style="margin-top:6px">👀 看意思</button>')+
       "</div>"+
-      '<div class="row"><button class="btn slim" id="cprev"'+(i===0?" disabled":"")+'>◀</button><button class="btn" id="cnext">'+(i<u.words.length-1?"下一張 ▶":"完成單字卡 ✓")+"</button></div>";
+      '<div class="row"><button class="btn slim" id="cprev"'+(i===0?" disabled":"")+'>◀</button><button class="btn'+(!rev&&!p.cards[w.k]?"":" gold")+'" id="cnext">'+(!rev&&!p.cards[w.k]?"先看意思 👀":i<u.words.length-1?"下一張 ▶":"完成單字卡 ✓")+"</button></div>";
     $("#cspk").onclick=()=>sciSay(w.w);
     $("#cpic").onclick=()=>sciSay(w.w);
     if($("#crev"))$("#crev").onclick=()=>{rev=true;if(!p.cards[w.k]){p.cards[w.k]=true;save();}draw();sciSay(w.w);};
+    if(rev)sciReveal($("#cnext"));
     if($("#cexs"))$("#cexs").onclick=()=>sciSay(w.ex);
     $("#cprev").onclick=()=>{i=Math.max(0,i-1);rev=!!p.cards[u.words[i].k];draw();};
     $("#cnext").onclick=()=>{
-      if(!p.cards[w.k]){p.cards[w.k]=true;save();}
+      if(!rev&&!p.cards[w.k]){rev=true;p.cards[w.k]=true;save();draw();sciSay(w.w);return;}
       if(i<u.words.length-1){i++;rev=false;draw();sciSay(u.words[i].w);}
-      else{if(sciCardsDone(u)){sciBeep(true);go({n:"sci",u:u.id,p:"unit"});toast("單字卡完成！下一步：練習 ✏️");}}
+      else{if(sciCardsDone(u)){sciBeep(true);go({n:"sci",u:u.id,p:"unit"});}}
     };
   }
   setTimeout(()=>sciSay(u.words[i].w),300);
 }
 
+/* 讓按鈕露出來（不被底部選單蓋住） */
+function sciReveal(el){
+  if(!el)return;
+  setTimeout(()=>{try{const r=el.getBoundingClientRect(),need=r.bottom-(window.innerHeight-96);if(need>0)window.scrollBy({top:need+8,behavior:"smooth"});}catch(e){}},60);
+}
 /* ---------- 出題 ---------- */
 function sciOptsWords(u,w){
-  let pool=u.words.filter(x=>x.k!==w.k);
-  if(pool.length<3)pool=pool.concat(SCI_UNITS.flatMap(x=>x.words).filter(x=>x.k!==w.k));
+  const ex=w.x||[];
+  let pool=u.words.filter(x=>x.k!==w.k&&!ex.includes(x.k));
+  if(pool.length<3)pool=pool.concat(SCI_UNITS.flatMap(x=>x.words).filter(x=>x.k!==w.k&&!ex.includes(x.k)));
   return [w].concat(shuffle(pool).slice(0,3));
 }
 function sciHint(word,n){return word.split("").map((c,k)=>/[a-zA-Z]/.test(c)?(k<n?c:"_"):c===" "?"  ":c).join(" ");}
@@ -462,7 +482,7 @@ function sciQHtml(q){
     if(q.t==="w-e2z")return pic+'<p class="qtext big">'+sciE(w.w)+' <button class="spk" data-say="'+sciE(w.w)+'">🔊</button></p><p class="muted" style="text-align:center">是什麼意思？</p>';
     if(q.t==="w-z2e")return pic+'<p class="qtext big">「'+w.zh+'」</p><p class="muted" style="text-align:center">英文是哪一個？</p>';
     if(q.t==="w-def")return '<p class="muted" style="text-align:center">哪一個字的意思是：</p><p class="qtext">'+tokenize(w.def)+"</p>";
-    if(q.t==="w-cloze"){const re=new RegExp(w.w.replace(/[-\/\\^$*+?.()|[\]{}]/g,"\\$&"),"i");return '<p class="muted" style="text-align:center">課本句子填空</p><p class="qtext">'+tokenize(w.ex.replace(re,"_____")).replace(/_____/,'<span class="gap">_____</span>')+"</p>";}
+    if(q.t==="w-cloze"){const re=new RegExp("\\b"+w.w.replace(/[-\/\\^$*+?.()|[\]{}]/g,"\\$&")+"[a-z]*","i");return '<p class="muted" style="text-align:center">課本句子填空</p><p class="qtext">'+tokenize(w.ex.replace(re,"_____")).replace(/_____/,'<span class="gap">_____</span>')+"</p>";}
     if(q.t==="w-listen")return '<p class="muted" style="text-align:center">聽一聽，選出你聽到的字</p><div style="text-align:center"><button class="btn gold" style="width:auto;padding:14px 26px;font-size:20px" data-say="'+sciE(w.w)+'">🔊 再聽一次</button></div>';
     if(q.t==="w-spell")return pic+'<p class="qtext big">「'+w.zh+'」</p><p class="muted" style="text-align:center">'+sciE(w.def)+"</p>";
   }
@@ -499,6 +519,7 @@ function sciAsk(box,q,mode,cb){
       (ok||final?'<button class="btn gold" id="qnext" style="margin-top:12px" disabled>下一題 ▶</button>':"");
     if($("#qsay"))$("#qsay").onclick=()=>sciSay(sayAns);
     if(ok||final){const b=$("#qnext");setTimeout(()=>{if(b)b.disabled=false;},700);b.onclick=()=>{sciHush();cb(firstOk);};}
+    sciReveal(ok||final?$("#qnext"):qv);
   }
   let firstOk=null;
   function judge(ok){n++;if(firstOk===null)firstOk=ok;
@@ -516,7 +537,7 @@ function sciAsk(box,q,mode,cb){
     return;
   }
   if(q.t==="w-spell"){
-    const hintN=mode==="prac"?1:1;
+    const hintN=(mode==="prac"||mode==="warm"||mode==="drill")&&sciLen(w)>9?3:1;
     qa.innerHTML='<p class="muted" style="text-align:center;letter-spacing:1px;font-size:18px;color:#fff">'+sciHint(w.w,hintN)+'</p><div class="spellbox"><input id="spin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="拼出英文"><button class="btn gold slim" id="spgo">✓</button></div>';
     const inp=qa.querySelector("#spin");setTimeout(()=>{try{inp.focus();}catch(e){}},200);
     const go2=()=>{if(over)return;const v=sciNorm(inp.value);if(!v)return;
@@ -574,11 +595,14 @@ function sciAsk(box,q,mode,cb){
 
 /* ---------- 題目清單 ---------- */
 function sciCon(u){return u.qs.map(q=>sciCid(u,q));}
+function sciLen(w){return w.w.replace(/[^a-z]/gi,"").length;}
+function sciShortFirst(ws){return ws.filter(w=>sciLen(w)<=9).concat(ws.filter(w=>sciLen(w)>9));}
 function sciSpecial(id){return /^(order|sort|robot)$/.test(SCI_Q[id].t);}
 function sciPracList(u){
   const cs=sciCon(u),sp=shuffle(cs.filter(sciSpecial)),pl=shuffle(cs.filter(id=>!sciSpecial(id)));
   const ws=shuffle(u.words);
-  const L=[sciWid(u,ws[0],"e2z"),sciWid(u,ws[1],"def")].concat(pl.slice(0,3),[sciWid(u,ws[2],SCI_TTS?"listen":"z2e"),sciWid(u,ws[3],"cloze")],sp.slice(0,2),[sciWid(u,ws[4],"spell"),sciWid(u,ws[5],"spell")]);
+  const sw=sciShortFirst(ws.slice(4)).concat(ws.slice(0,4));
+  const L=[sciWid(u,ws[0],"e2z"),sciWid(u,ws[1],"def")].concat(pl.slice(0,3),[sciWid(u,ws[2],SCI_TTS?"listen":"z2e"),sciWid(u,ws[3],"cloze")],sp.slice(0,2),[sciWid(u,sw[0],"spell"),sciWid(u,ws.length>5?ws[5]:sw[1],"spell")]);
   return L;
 }
 function sciQuizList(u){
@@ -593,15 +617,20 @@ function sciQuizList(u){
   /* 錯過的單字換另一種題型再考 */
   const ww=aw.filter(id=>SCI_Q[id].kind==="word").map(id=>SCI_Q[id].wk).filter((k,j,a)=>a.indexOf(k)===j);
   const wl=ww.map(k=>u.words.find(w=>w.k===k)).filter(Boolean).concat(ws.filter(w=>!ww.includes(w.k)));
-  const L=con.concat([sciWid(u,wl[0],"def"),sciWid(u,wl[1],Math.random()<.5?"e2z":"z2e"),sciWid(u,wl[2],"cloze"),sciWid(u,wl[3],"spell"),sciWid(u,wl[4],"spell")]);
+  const sp2=sciShortFirst(wl.slice(3)).concat(sciShortFirst(wl.slice(0,3)));
+  const spl=sp2.filter(w=>sciLen(w)<=9);
+  const s1=spl[0]||wl[3],s2=spl[1]||wl[4];
+  const rest=wl.filter(w=>w!==s1&&w!==s2);
+  const L=con.concat([sciWid(u,rest[0],"def"),sciWid(u,rest[1],Math.random()<.5?"e2z":"z2e"),sciWid(u,rest[2],"cloze"),sciWid(u,s1,sciLen(s1)<=9?"spell":"z2e"),sciWid(u,s2,sciLen(s2)<=9?"spell":"z2e")]);
   p.lq=con.slice();
   return shuffle(L.slice(0,5)).concat(shuffle(L.slice(5)));
 }
 function sciFinalList(){
+  const spellU=shuffle(SCI_UNITS.map(u=>u.id)).slice(0,2);
   let L=[];
-  SCI_UNITS.forEach(u=>{const cs=sciCon(u),sp=shuffle(cs.filter(sciSpecial)),pl=shuffle(cs.filter(id=>!sciSpecial(id)));L.push(sp[0]||pl[1],pl[0]);});
-  const us=shuffle(SCI_UNITS);
-  L.push(sciWid(us[0],shuffle(us[0].words)[0],"spell"),sciWid(us[1],shuffle(us[1].words)[0],"spell"));
+  SCI_UNITS.forEach(u=>{const cs=sciCon(u),sp=shuffle(cs.filter(sciSpecial)),pl=shuffle(cs.filter(id=>!sciSpecial(id)));
+    if(spellU.includes(u.id)){const w=shuffle(u.words.filter(x=>sciLen(x)<=9))[0]||u.words[0];L.push(pl[0],sciWid(u,w,sciLen(w)<=9?"spell":"z2e"));}
+    else L.push(sp[0]||pl[1],pl[0]);});
   return shuffle(L);
 }
 
@@ -669,7 +698,7 @@ function sciStartQuiz(u){
     if(score>=90){sciConfetti();sciBeep(true);}
     const nxt=SCI_ORDER.indexOf(u.id)+1;
     const extra=score>=90?(!wasPassed?'<p style="font-size:17px;font-weight:800;margin-top:12px;color:#17804F">🎉 第 '+nxt+" 關過關！獲得 "+u.icon+" 探險徽章</p>"+
-        (nxt<SCI_UNITS.length?'<p style="font-size:14px;color:var(--soft)">今天的任務完成了！明天解鎖：'+SCI_UNITS[nxt].icon+" "+SCI_UNITS[nxt].en+"</p>":'<p style="font-size:14px;color:var(--soft)">九關全部通過！明天挑戰 Science 大挑戰 🏆</p>')
+        (nxt<SCI_UNITS.length?'<p style="font-size:14px;color:var(--soft)">今天的任務完成了！明天解鎖：'+SCI_UNITS[nxt].icon+" "+SCI_UNITS[nxt].en+"</p>":'<p style="font-size:14px;color:var(--soft)">全部關卡都通過了！明天挑戰 Science 大挑戰 🏆</p>')
         :score>=100?'<p style="font-size:16px;font-weight:800;margin-top:12px;color:#8A5A00">⭐ 滿分！</p>':'<p style="font-size:14px;color:var(--soft);margin-top:10px">再考一次會換題目，挑戰 100 分！</p>')
       :'<p style="font-size:15px;margin-top:12px;color:var(--coral);font-weight:700">90 分過關，差一點點！先看下面答錯的題目，再考一次（題目會換）。</p>';
     app.innerHTML=sciResultHtml(u.icon+" "+u.en+" 小測驗",score,r,extra)+
