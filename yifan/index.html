@@ -63,11 +63,11 @@ try { tab = sessionStorage.getItem("yf_portal_tab") || "today"; } catch (e) {}
 Y.SUBJECTS.forEach(s => { if (!s.ready) return; try { D[s.id] = JSON.parse(localStorage.getItem(s.ls)); } catch (e) {} });
 
 const url = (s, hash) => Y.BASE + s.path + (hash ? "#" + hash : "");
-const canHash = s => s.id === "chi" || s.id === "geo";
+const canHash = s => s.id === "chi" || s.id === "geo" || s.id === "sci";
 function stat(s) {
   const d = D[s.id]; const r = { open: 0, done: 0, ans: 0, quizzes: [], last: null, mins: 0 };
-  if (d && d.st) for (const id in d.st) { const x = d.st[id]; if (x.n > 0) r.ans++; if (x.wrong && !x.mastered) r.open++; if (x.wrong && x.mastered) r.done++; }
-  if (d && d.U) for (const u in d.U) (d.U[u].quizzes || []).forEach(q => r.quizzes.push({ sub: s, u, date: q.date, score: q.score, n: q.n, total: q.total }));
+  if (d && d.st) for (const id in d.st) { if (s.skip && s.skip.test(id)) continue; const x = d.st[id]; if (x.n > 0) r.ans++; if (x.wrong && !x.mastered) r.open++; if (x.wrong && x.mastered) r.done++; }
+  if (d && d.U) for (const u in d.U) if (!(s.skipU || []).includes(u)) (d.U[u].quizzes || []).forEach(q => r.quizzes.push({ sub: s, u, date: q.date, score: q.score, n: q.n, total: q.total }));
   r.quizzes.sort((a, b) => (a.date || 0) - (b.date || 0)); r.last = r.quizzes[r.quizzes.length - 1] || null;
   let own = 0;
   if (d && d.tm) { if (typeof d.tm[today] === "number") own = d.tm[today]; else if (d.tm.d === today) own = d.tm.s || 0; }

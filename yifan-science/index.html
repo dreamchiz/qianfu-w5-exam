@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
+html{scroll-padding-top:64px}
+
 /* 版面概念：國中生的筆記本——紙張底色、紅筆標重點、藍筆寫答案；手機底部分頁，平板電腦左側分頁 */
 :root{
   --paper:#F6F8FB;--sheet:#FFFFFF;--line:#E1E7F0;--rule:#C9D3E3;--ink:#1B2333;--ink2:#556074;
@@ -1654,7 +1656,7 @@ window.CloudSync = (function () {
 "use strict";
 /* ========== 資料 ========== */
 const EXAM = new Date(2026, 11, 1), EXAM_TXT = "12/1（二）";
-const REL = "r12-44b", REL_TXT = "11/22 更新";
+const REL = "r13-no34", REL_TXT = "11/28 更新";
 const MASTER_N = 3; // 自然是弱科：錯題累計答對 3 次才算熟練（答錯不歸零，數字只會往下減）
 const okw = x => x.okw != null ? x.okw : (x.streak || 0);
 const KEY2 = "yf_sci_v2", KEY1 = "yf_sci_v1";
@@ -1678,13 +1680,14 @@ const SEC_OF = {}; Object.keys(SEC4).forEach(s => SEC4[s].forEach(t => SEC_OF[t]
 B4.forEach(q => { if (SEC_OF[q.t]) q.u = SEC_OF[q.t]; });          // 第4章題目依題型分到各節（題目 ID 不變）
 const T4 = window.TYPES4 || [], T4s = s => T4.filter(t => SEC4[s].includes(t.id)), B4s = s => B4.filter(q => q.u === s);
 const UNITS = {
-  "3-4": { id: "3-4", name: "3-4 人體如何獲得養分", sub: "第 3 章 生物體的營養｜3-4 人體如何獲得養分", types: window.TYPES34, bank: B34, gate: true },
+  // 3-4 屬於上次段考：不顯示、不列入本次範圍；題目與意帆的作答記錄仍保留在資料中
+  "3-4": { id: "3-4", name: "3-4 人體如何獲得養分", sub: "第 3 章 生物體的營養｜3-4 人體如何獲得養分", types: window.TYPES34, bank: B34, gate: true, hidden: true },
   "4-1": { id: "4-1", name: "4-1 植物的運輸構造", sub: "第 4 章 生物體的運輸作用｜4-1 植物的運輸構造", types: T4s("4-1"), bank: B4s("4-1"), gate: true },
   "4-2": { id: "4-2", name: "4-2 植物體內物質的運輸", sub: "第 4 章 生物體的運輸作用｜4-2 植物體內物質的運輸", types: T4s("4-2"), bank: B4s("4-2"), gate: true },
   "4-3": { id: "4-3", name: "4-3 人體的心血管系統", sub: "第 4 章 生物體的運輸作用｜4-3 人體的心血管系統", types: T4s("4-3"), bank: B4s("4-3"), gate: true },
   "4-4": { id: "4-4", name: "4-4 人體的循環系統", sub: "第 4 章 生物體的運輸作用｜4-4 人體的循環系統", types: T4s("4-4"), bank: B4s("4-4"), gate: true },
-  "M": { id: "M", name: "期中考（12/1）", sub: "第二次段考｜範圍 3-4、4-1～4-4", mid: true, secs: ["3-4", "4-1", "4-2", "4-3", "4-4"], types: [...(window.TYPES34 || []), ...T4], bank: [...B34, ...B4], gate: true },
-  "L": { id: "L", name: "3-1～3-3（第一次段考）", sub: "第 3 章｜3-1 養分・3-2 酵素・3-3 光合作用", types: LTYPES, bank: LB, gate: false }
+  "M": { id: "M", name: "期中考（12/1）", sub: "第二次段考｜範圍 第 4 章 4-1～4-4", mid: true, secs: ["4-1", "4-2", "4-3", "4-4"], types: [...T4], bank: [...B4], gate: true },
+  "L": { id: "L", name: "3-1～3-3（第一次段考）", sub: "第 3 章｜3-1 養分・3-2 酵素・3-3 光合作用", types: LTYPES, bank: LB, gate: false, hidden: true }
 };
 const Q = {}; [...B4, ...B34, ...LB].forEach(q => Q[q.id] = q);
 const TYPE = {}; Object.values(UNITS).filter(u => !u.mid).forEach(u => u.types.forEach((t, i) => TYPE[t.id] = Object.assign(t, { u: u.id, i })));
@@ -1693,7 +1696,7 @@ const TYPE = {}; Object.values(UNITS).filter(u => !u.mid).forEach(u => u.types.f
 function fresh() {
   const U = {}; Object.keys(UNITS).forEach(u => U[u] = { quizzes: [], qz: null, unlocked: u === "L" });
   return { v: 2, created: Date.now(), st: {}, U,
-    tf: {}, tdone: {}, cnt: 0, due: [], extra: [], last: {}, seen: {}, nodes: {}, unit: "3-4", tab: "home",
+    tf: {}, tdone: {}, cnt: 0, due: [], extra: [], last: {}, seen: {}, nodes: {}, unit: "4-1", tab: "home",
     sub: { learn: "map", practice: "types", quiz: "test" }, node: "N1", pm: null, anim: true, rel: "", mig1: false, forced: null, view: null };
 }
 let S;
@@ -1704,7 +1707,8 @@ function load() {
   for (const k in f) if (S[k] === undefined) S[k] = f[k];
   for (const u in f.U) if (!S.U[u]) S.U[u] = f.U[u];
   if (!S.mig1) migrateV1();
-  if (!UNITS[S.unit]) S.unit = "3-4";
+  try { const hp = new URLSearchParams(location.hash.slice(1)); const hu = hp.get("u"), ht = hp.get("tab"); if (hu && UNITS[hu] && !UNITS[hu].hidden) { S.unit = hu; S.pm = null; } if (ht && ["home", "learn", "practice", "book", "quiz"].includes(ht)) S.tab = ht; if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  if (!UNITS[S.unit] || UNITS[S.unit].hidden) { S.unit = SECS.find(x => !(S.U[x] && S.U[x].quizzes.length)) || SECS[0]; S.pm = null; }
   seed(); save();
 }
 function migrateV1() {
@@ -1839,7 +1843,7 @@ function testUnlocked(u) {
 }
 
 /* ========== 一貫作法：每一節「題型練習（有題號）→ 單元測驗 50 題 → 錯題題型練習」，最後期中考 ========== */
-const SECS = ["3-4", "4-1", "4-2", "4-3", "4-4"];      // 第二次段考範圍；之後照學校進度一節一節加
+const SECS = ["4-1", "4-2", "4-3", "4-4"];      // 第二次段考範圍；之後照學校進度一節一節加
 const isPU = u => SECS.includes(u);
 const isMid = u => !!(UNITS[u] && UNITS[u].mid);
 const inU = (q, u) => !!q && (isMid(u) ? UNITS[u].secs.includes(q.u) : q.u === u);
@@ -2178,7 +2182,7 @@ function chrome() {
   $("#unitSub").textContent = U.sub;
   const d = days();
   $("#count").innerHTML = d > 0 ? `<span>距離段考 ${EXAM_TXT}</span><b>${d}</b> 天` : d === 0 ? "<b>今天段考</b><span>看筆記重點就好</span>" : "<span>段考已結束</span>";
-  $("#units").innerHTML = Object.values(UNITS).map(u => `<button class="chip" data-unit="${u.id}" aria-pressed="${u.id === S.unit}">${u.name}</button>`).join("");
+  $("#units").innerHTML = Object.values(UNITS).filter(u => !u.hidden).map(u => `<button class="chip" data-unit="${u.id}" aria-pressed="${u.id === S.unit}">${u.name}</button>`).join("");
   $("#units").querySelectorAll("[data-unit]").forEach(b => b.onclick = () => { S.unit = b.dataset.unit; S.pm = null; cur = null; save(); render(); });
   const open = openIn(q => inU(q, S.unit)).length;
   document.querySelectorAll("#tabs button").forEach(b => {
@@ -2193,7 +2197,7 @@ function subtabs(tab, items) {
 }
 function bindSub(tab) { view.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => { S.sub[tab] = b.dataset.sub; if (tab === "practice" && b.dataset.sub === "run") { } save(); render(); }); }
 function render() {
-  if (!UNITS[S.unit]) S.unit = "3-4";
+  if (!UNITS[S.unit] || UNITS[S.unit].hidden) { S.unit = SECS.find(x => !(S.U[x] && S.U[x].quizzes.length)) || SECS[0]; S.pm = null; }
   chrome();
   ({ home: vHome, learn: vLearn, practice: vPractice, book: vBook, quiz: vQuiz }[S.tab] || vHome)();
   bindGlobal();
@@ -2245,10 +2249,9 @@ function vHome() {
   const rd = readiness(u);
   view.innerHTML = `<div class="section">
     ${S.rel !== REL ? `<div class="banner"><div class="label">本次更新（${REL_TXT}）</div><ul>
-      <li><b>新增 4-4 人體的循環系統</b>：點上方「4-4」。有知識架構、逐步圖解（體循環＋肺循環 12 站、淋巴的路線、三道防線，動畫走到哪背到哪），5 個題型（循環路徑、含氧量判讀、物質交換、淋巴系統、防禦作用），講義 p.109～122 的隨堂、試題宅急便、廣角鏡題目全部收錄，另有 13 題歷屆會考、基測原題。</li>
-      <li><b>期中考範圍更新為 3-4、4-1～4-4</b>：期中考模擬和重點整理都已加入 4-4。</li>
-      <li><b>原本的進度全部保留</b>：已完成的題型、測驗分數、錯題都不變，4-4 是新加的一節，照同樣的方式練：題型練習 → 單元測驗 50 題 → 錯的題型練 2～6 題。</li>
-      <li><b>重考一定換題目</b>：4-1、4-2、4-3、4-4 每節題庫都擴充到 105 題以上，單元測驗第二次考的 50 題和第一次完全不同（上次錯的題型會換同觀念的新題，最多占 40%）。講義廣角鏡中屬於 4-1～4-3 的新題目也已補進各節。</li>
+      <li><b>本次段考只複習第 4 章 4-1～4-4</b>：3-4 是上次段考的範圍，已從選單、期中考模擬、期中考重點整理和錯題本移除。</li>
+      <li><b>期中考範圍改為 4-1～4-4</b>：期中考模擬 50 題全部出自第 4 章（基礎 35%、進階 35%、困難 30%）。</li>
+      <li><b>以前的記錄都還在</b>：3-4 的作答記錄只是不顯示，沒有刪除；4-1～4-4 的題型進度、測驗分數、錯題都不變。</li>
     </ul>
       <div><button class="btn sm" id="relOk">知道了</button></div></div>` : ""}
     ${isMid(u) ? midCard() : isPU(u) ? pathCard(u) : ""}
@@ -2296,7 +2299,7 @@ function vHome() {
     };
   };
 }
-function load2() { const f = fresh(); for (const k in f) if (S[k] === undefined) S[k] = f[k]; for (const u in f.U) if (!S.U[u]) S.U[u] = f.U[u]; if (!UNITS[S.unit]) S.unit = "3-4"; S.mig1 = true; seed(); }
+function load2() { const f = fresh(); for (const k in f) if (S[k] === undefined) S[k] = f[k]; for (const u in f.U) if (!S.U[u]) S.U[u] = f.U[u]; if (!UNITS[S.unit] || UNITS[S.unit].hidden) { S.unit = SECS.find(x => !(S.U[x] && S.U[x].quizzes.length)) || SECS[0]; S.pm = null; } S.mig1 = true; seed(); }
 
 /* ========== 學習 ========== */
 const LEARN = Object.assign({
@@ -2346,12 +2349,13 @@ function vLegacyNotes() {
 let cur = null;
 function newRound() { const ids = openIn(q => inU(q, S.unit)).sort((a, b) => okw(st(a)) - okw(st(b)) || (st(a).fw || 0) - (st(b).fw || 0)); return { mode: "wrong", round: ids, done: [] }; }
 function startPractice(pm) {
+  if (pm && pm.t && TYPE[pm.t] && UNITS[TYPE[pm.t].u].hidden) pm = S.pm = null;
   if (pm && pm.mode === "wrong" && !pm.round) pm = newRound(); if (pm && pm.mode === "type" && TYPE[pm.t] && isPU(TYPE[pm.t].u)) pm = { mode: "pack", t: pm.t }; if (pm && pm.mode === "pack" && TYPE[pm.t] && TYPE[pm.t].u !== S.unit && !isMid(S.unit)) S.unit = TYPE[pm.t].u; S.pm = pm; cur = null; S.tab = "practice"; S.sub.practice = "run"; save(); render(); window.scrollTo(0, 0); }
 function vPractice() {
   let h = subtabs("practice", [["types", "題型地圖"], ["run", "練習"]]);
   if (S.sub.practice === "types") {
     const open = openIn(q => inU(q, S.unit)).length;
-    if (isMid(S.unit)) { const fs = fixStat("M"); h += `<div class="section"><div class="sheet"><div class="label">期中考的練習</div><p style="margin-top:6px">題型練習在各節做（3-4、4-1～4-4）。這裡放期中考模擬錯的題型：每型 2～6 題，換題目練到全對。</p>
+    if (isMid(S.unit)) { const fs = fixStat("M"); h += `<div class="section"><div class="sheet"><div class="label">期中考的練習</div><p style="margin-top:6px">題型練習在各節做（4-1～4-4）。這裡放期中考模擬錯的題型：每型 2～6 題，換題目練到全對。</p>
       ${fs && !fs.complete ? `<div class="tree" style="margin-top:8px">${fs.ts.map(x => `<button class="node" data-fx="${x.t}"><span class="pill ${x.complete ? "ok" : "warn"}">${x.complete ? "完成" : x.done + "/" + x.tot}</span><span><span class="k">${TYPE[x.t].name}</span><span class="s">${UNITS[TYPE[x.t].u].name}</span></span><span></span></button>`).join("")}</div>` : '<p class="muted" style="margin-top:6px">目前沒有要練的錯題題型。</p>'}
       <div class="row" style="margin-top:8px">${UNITS.M.secs.map(s => `<button class="btn sm ghost" data-unit2="${s}">${UNITS[s].name.split(" ")[0]}</button>`).join("")}</div></div></div>`; view.innerHTML = h; bindGlobal(); return; }
     const P = isPU(S.unit) ? unitPacks(S.unit) : null;
@@ -2738,6 +2742,7 @@ if (window.CloudSync) window.CloudSync.init({ key: SYNC_KEY, ls: KEY2, get: () =
 }();
 
 </script>
+
 
 
 <script src="../shared/yifan-hub.js" data-subject="sci"></script>
