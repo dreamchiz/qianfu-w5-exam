@@ -1,0 +1,27 @@
+name: fetch-qianfu-english-live
+# 把千賦正式網站（Netlify）目前上線的版本存一份到 repo，作為之後更新的原始檔
+on:
+  push:
+    paths: [".github/workflows/fetch-qianfu-english.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download live site
+        run: |
+          set -e
+          mkdir -p qianfu-english
+          curl -sfL https://qianfu-english.netlify.app/ -o qianfu-english/index.html
+          ls -la qianfu-english
+          md5sum qianfu-english/index.html
+      - name: commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add qianfu-english/index.html
+          git commit -m "存檔：qianfu-english.netlify.app 目前上線版本" || echo "no change"
+          git push
