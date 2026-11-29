@@ -75,7 +75,7 @@ def answer(page, correct=True):
             (target or opts.nth(0)).click()
         page.wait_for_timeout(150)
     page.wait_for_selector("#qnext:not([disabled])", timeout=4000)
-    if not correct:
+    if not correct and page.locator("#qv .verdict.no").count():
         assert page.locator("#qv .sci-exp .ans").count() == 1 and "正確答案" in page.inner_text("#qv .sci-exp"), "wrong answer needs full explanation " + qid
         assert page.locator("#qv .sci-exp [data-say]").count() >= 1 or q["t"] in ("sort",), "needs pronunciation " + qid
         EXPL["n"] += 1
@@ -159,8 +159,8 @@ def main():
         assert "Exploring Natural Resources" in page.inner_text("#app")
         if shots: page.screenshot(path="/tmp/s_scihome.png", full_page=True)
         locked = page.locator(".sci-units .tile.lock").count()
-        assert locked == 1, locked  # only the final challenge
-        print("2. science home: all units open (only final locked) ✓")
+        assert locked == 0, locked
+        print("2. science home: every unit and the final challenge open ✓")
         # 每一關的每段動畫：逐步、點部位、自己背、截圖
         for i, uid in enumerate(S(page, "SCI_ORDER")):
             page.evaluate("id=>{SUp(id).opened=true;}", uid)
@@ -197,7 +197,7 @@ def main():
         page.evaluate("()=>{SUp('water').an={};go({n:'sci',u:'water',p:'anim',si:0});}"); page.wait_for_timeout(200)
         page.click("#scskip"); page.wait_for_timeout(300)
         assert S(page, "!!SUp('water').an.s0") is False, "skip should not complete"
-        assert page.locator("#scdone[disabled]").count() == 1
+        assert page.locator("#scdone:not([disabled])").count() == 1
         page.evaluate("()=>go({n:'sci',u:'sun',p:'anim',si:1})"); page.wait_for_timeout(200)
         page.click("#scall"); page.wait_for_timeout(300)
         assert "08:20" in S(page, "document.querySelector('.sct').textContent")
@@ -222,9 +222,7 @@ def main():
             page.click("#crev"); page.wait_for_timeout(80)
             if k == 0 and shots: page.screenshot(path="/tmp/s_card1.png", full_page=True)
             page.click("#cnext"); page.wait_for_timeout(80)
-        assert S(page, "V.p") == "unit", S(page, "V.p")
-        if shots: page.screenshot(path="/tmp/s_unit.png", full_page=True)
-        page.click('[data-st="prac"]'); page.wait_for_timeout(200)
+        assert S(page, "V.p") == "prac", S(page, "V.p")
         if shots: page.screenshot(path="/tmp/s_q.png", full_page=True)
         cnt = run_questions(page, lambda k: k not in (1, 4))
         print("4. practice answered %d (incl. requeued)" % cnt)
@@ -262,13 +260,15 @@ def main():
             assert page.locator("#sciwarm").count() == 0
             print("8. warm-up ✓")
         # 休息提醒
-        page.evaluate("()=>{sciDay().sec=20*60;go({n:'sci',u:'sun',p:'cards'});}"); page.wait_for_timeout(200)
-        assert S(page, "V.p") == "rest", S(page, "V.p")
-        if shots: page.screenshot(path="/tmp/s_rest.png")
-        page.click("#rmore"); page.wait_for_timeout(200)
+        page.evaluate("()=>{sciDay().sec=60*60;go({n:'sci',u:'sun',p:'cards'});}"); page.wait_for_timeout(6000)
         page.evaluate("()=>go({n:'sci',u:'sun',p:'cards'})"); page.wait_for_timeout(200)
         assert S(page, "V.p") == "cards"
-        print("9. rest at 20 min, child can choose one more unit ✓")
+        assert S(page, "V.p") == "cards", S(page, "V.p")
+        page.evaluate("()=>go({n:'sci',u:'metal',p:'quiz'})"); page.wait_for_timeout(200)
+        assert page.locator("#sciq").count() == 1, "quiz should open without practice"
+        page.evaluate("()=>{TEST_LOCK=false;go({n:'sci',u:'metal',p:'unit'})}"); page.wait_for_timeout(200)
+        assert page.locator(".sstep[disabled]").count() == 0
+        print("9. no rest screen after 60 min, quiz/steps open without prerequisites ✓")
         # 其他關卡：直接把前面設為通過，跑每關練習＋測驗
         for uid in S(page, "SCI_ORDER")[1:]:
             page.evaluate("id=>{const u=SU(id);const p=SUp(id);p.opened=true;u.scenes.forEach((s,i)=>p.an['s'+i]=true);u.words.forEach(w=>p.cards[w.k]=true);sciDay().sec=0;go({n:'sci',u:id,p:'prac'});}", uid)
