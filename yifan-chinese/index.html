@@ -1577,7 +1577,7 @@ const TYPE = {}; REAL.forEach(u => UNITS[u].types.forEach((t, i) => TYPE[t.id] =
 
 
 /* ========== 考前精簡：每課只留重點題（其他題目與作答記錄都保留，只是不出現） ========== */
-const CORE_N = { L4: 12, L5: 12, L6: 12, Y2: 6 };
+const CORE_N = { L4: 16, L5: 16, L6: 16, Y2: 8 };
 (function pickCore() {
   const pri = q => q.w ? 0 : q.mk ? 1 : (q.k === "orig" && q.s >= 2) ? 2 : q.k === "orig" ? 3 : q.k === "key" ? 4 : 5;
   REAL.forEach(u => {
@@ -1585,7 +1585,7 @@ const CORE_N = { L4: 12, L5: 12, L6: 12, Y2: 6 };
     const by = {}; types.forEach(t => by[t.id] = U0.bank.filter(q => q.t === t.id && !q.of).sort((a, b) => pri(a) - pri(b) || (b.s || 0) - (a.s || 0)));
     const pick = []; let moved = true;
     while (pick.length < CORE_N[u] && moved) { moved = false; for (const t of types) { const q = by[t.id].shift(); if (q && pick.length < CORE_N[u]) { pick.push(q); moved = true; } } }
-    pick.forEach(q => q.core = 1);
+    pick.forEach((q, i) => { q.core = 1; q.co = i; });
     U0.bank = U0.bank.filter(q => q.core);
     U0.types = U0.types.filter(t => U0.bank.some(q => q.t === t.id));
   });
@@ -1620,13 +1620,12 @@ const PLAN = {
   "2026-11-28": { web: 1, title: "模擬考 1（50 題）", tasks: [
     { t: "段考模擬考 1：50 題，限時 40 分鐘，不看課本", min: 40, u: "MK", quiz: 1 },
     { t: "看模擬考錯題詳解，點選錯的原因", min: 5, u: "MK", review: 1 }] },
-  "2026-11-29": { web: 1, title: "考前重點 42 題（約 1 小時）", tasks: [
-    { t: "論語選：重點 12 題", min: 15, u: "L4", mode: "mix", n: 12 },
-    { t: "背影：重點 12 題", min: 15, u: "L5", mode: "mix", n: 12 },
-    { t: "心囚：重點 12 題", min: 15, u: "L6", mode: "mix", n: 12 },
-    { t: "語文常識（二）：重點 6 題", min: 8, u: "Y2", mode: "mix", n: 6 }] },
+  "2026-11-29": { web: 1, title: "考前重點 56 題（約 1 小時，每題只做一次）", tasks: [
+    { t: "論語選：重點 16 題", min: 16, u: "L4", mode: "mix", n: 16 },
+    { t: "背影：重點 16 題", min: 16, u: "L5", mode: "mix", n: 16 },
+    { t: "心囚：重點 16 題", min: 16, u: "L6", mode: "mix", n: 16 },
+    { t: "語文常識（二）：重點 8 題", min: 8, u: "Y2", mode: "mix", n: 8 }] },
   "2026-11-30": { web: 1, title: "錯題回測＋模擬考", tasks: [
-    { t: "昨天答錯的題目再練一次（每課錯題本）", min: 15, u: "L4", mode: "wrong", n: 6 },
     { t: "段考模擬考：25 題（約 20 分鐘）", min: 20, u: "MK", quiz: 1 }] }
 };
 const SHEETS = ["", "論語選 字音字形", "論語選 解釋・改錯・名句", "背影 字音字形", "背影 解釋・改錯", "心囚 字音字形", "心囚 解釋・改錯", "易混淆字總整理（一）論語・背影", "易混淆字總整理（二）心囚・一字多音", "成語總複習（三課）", "綜合測驗 A（段考格式）", "考前必背總複習 B"];
@@ -1785,6 +1784,13 @@ function testUnlocked(u) {
   return false;
 }
 function pickNext(pm) {
+  if (pm.mode === "mix") { // 考前重點：每題只出一次，錯題先出
+    pm.seen = pm.seen || [];
+    const left = bankU(S.unit).filter(q => q.core && !pm.seen.includes(q.id)).sort((a, b) => (isOpen(a.id) ? 0 : 1) - (isOpen(b.id) ? 0 : 1) || a.co - b.co);
+    if (!left.length) return null;
+    pm.seen.push(left[0].id); save();
+    return { id: left[0].id, why: isOpen(left[0].id) ? "講義錯題" : `重點題 ${pm.seen.length}/${bankU(S.unit).length}` };
+  }
   const u = S.unit, sc = q => q && q.core && q.u === u && (pm.mode !== "type" || q.t === pm.t);
   const recent = id => S.last[id] != null && S.cnt - S.last[id] < 3;
   if (S.forced && sc(Q[S.forced])) { const id = S.forced; S.forced = null; return { id, why: "錯題本" }; }
@@ -2003,7 +2009,7 @@ function vHome() {
   const rd = readiness(u);
   view.innerHTML = `<div class="section">
     ${S.rel !== REL ? `<div class="banner"><div class="label">本次更新（${REL_TXT}）</div><ul>
-      <li><b>考前精簡版</b>：每課只留 12 題重點題（語常二 6 題），共 42 題，約 1 小時做完。優先放講義上錯過的題和段考評量卷的題。</li>
+      <li><b>考前精簡版</b>：每課 16 題重點題（語常二 8 題），共 56 題，<b>每題只出現一次</b>，約 1 小時做完。優先放講義上錯過的題和段考評量卷的題。</li>
       <li>照首頁「今日國文任務」由上往下做就好，不再鎖時間。</li>
       <li>以前的作答記錄、錯題和分數都保留在雲端。</li></ul>
       <div><button class="btn sm" id="relOk">知道了</button></div></div>` : ""}
