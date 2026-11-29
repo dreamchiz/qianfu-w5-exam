@@ -31,7 +31,7 @@ rep("async function boot(){", js + "\nasync function boot(){")
 
 # 2) 掛鉤：首頁分類、路由、返回鍵、同步、錯題本、徽章
 rep('{k:"sci",ic:"🔬",name:"自然 Science",sub:"即將加入"}',
-    '{k:"sci",ic:"🔬",name:"自然 Science",sub:"🆕 Natural Resources 自然資源 · 每天約 15 分鐘",go:"sci"}')
+    '{k:"sci",ic:"🔬",name:"自然 Science",sub:"🆕 Natural Resources 自然資源 · 每關約 10 分鐘",go:"sci"}')
 rep('const p=c.k==="vocab"?pv:c.k==="gram"?pg:null;',
     'const p=c.k==="vocab"?pv:c.k==="gram"?pg:c.k==="sci"?sciPct():null;')
 rep('  const vw=Object.keys(S.miss||{}).length,gw=gActiveWrong().length;\n  const pv=seasonPct(),pg=gramPct();',

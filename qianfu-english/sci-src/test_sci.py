@@ -10,6 +10,10 @@ OLD = {
   "vhist": [{"d": 1763000000000, "score": 92, "lid": "w1"}],
   "gram": {"hist": [{"d": 1763100000000, "score": 100, "u": "ps1", "kind": "單元測驗", "sec": 300, "wrong": []}]},
   "_ts": 1763200000000,
+  "sci": {"u": {"nr": {"an": {"s0": True}, "cards": {"renewable": True}, "pr": True, "best": 80, "passed": False, "passTs": 0, "opened": True, "lq": [], "self": {}}},
+          "wrong": {"sci-nr-w-renewable-spell": {"n": 1, "s": 0, "fx": 0, "d": 1764400000000}, "sci-nr-c03": {"n": 1, "s": 0, "fx": 0, "d": 1764400000000}},
+          "hist": [{"d": 1764400000000, "u": "nr", "k": "quiz", "score": 80, "n": 10, "sec": 300, "wrong": ["sci-nr-w-renewable-spell", "sci-nr-c03"]}],
+          "day": {"2026-11-28": {"sec": 900, "more": 0}}, "early": {}, "fin": {"best": 0}},
 }
 REMOTE = {"doc": json.loads(json.dumps(OLD)), "puts": 0}
 errors = []
@@ -38,34 +42,14 @@ def S(page, expr):
     return page.evaluate(expr)
 
 def answer(page, correct=True):
-    """回答目前這一題（真的滑鼠點）。"""
+    """回答目前這一題（真的滑鼠點）。全部都是選擇題。"""
+    assert page.locator("#spin").count() == 0, "spelling input should not exist"
     qid = page.get_attribute("#sciq", "data-qid")
-    q = page.evaluate("""id=>{const q=SCI_Q[id];const o=Object.assign({},q);if(q.kind==='word'){const w=sciW(q.u,q.wk);o.w=w;}return o;}""", qid)
+    q = page.evaluate("id=>SCI_Q[id]", qid)
     for attempt in range(3):
         if page.locator("#qnext").count():
             break
-        t = q["t"]
-        if q.get("kind") == "word" and t != "w-spell" or t in ("pick", "tf"):
-            if q.get("kind") == "word":
-                ans = q["w"]["zh"] if t == "w-e2z" else q["w"]["w"]
-            elif t == "pick":
-                ans = q.get("a") or q["o"][0]
-            else:
-                ans = "✅ True 對" if q["a"] else "❌ False 錯"
-            opts = page.locator(".opt:not([disabled])")
-            n = opts.count()
-            target = None
-            for i in range(n):
-                v = opts.nth(i).get_attribute("data-o")
-                if (v == ans) == correct:
-                    target = opts.nth(i); break
-            if target is None:
-                target = opts.nth(0)
-            target.click()
-        elif t == "w-spell":
-            page.fill("#spin", q["w"]["w"] if correct else "zzzz")
-            page.click("#spgo")
-        elif t == "robot":
+        if q["t"] == "robot":
             if q["ok"]:
                 page.click('[data-r="1"]' if correct else '[data-r="0"]')
             else:
@@ -77,28 +61,29 @@ def answer(page, correct=True):
                     for i in range(opts.count()):
                         if (opts.nth(i).get_attribute("data-o") == want) == correct:
                             opts.nth(i).click(); break
-        elif t == "order":
-            seq = q["items"] if correct else list(reversed(q["items"]))
-            for it in seq:
-                chips = page.locator(".chips:not(.ans) .chip:not([disabled])")
-                for i in range(chips.count()):
-                    if chips.nth(i).inner_text().strip() == it:
-                        chips.nth(i).click(); break
-            page.click("#ordok")
-        elif t == "sort":
-            rows = page.locator(".sci-sort .srow")
-            for j in range(rows.count()):
-                txt = rows.nth(j).locator(".it").inner_text().strip()
-                k = [x[1] for x in q["items"] if x[0] == txt][0]
-                if not correct:
-                    k = (k + 1) % len(q["bins"])
-                page.click('.sci-sort button[data-j="%d"][data-k="%d"]' % (j, k))
-            page.click("#sortok")
-            page.wait_for_timeout(1300)
+        else:
+            ans = page.get_attribute("#sciq", "data-ans")
+            assert ans, "no answer recorded for " + qid
+            opts = page.locator(".opt:not([disabled])")
+            assert opts.count() >= (2 if attempt == 0 else 1), "need options " + qid
+            vals = [opts.nth(i).get_attribute("data-o") for i in range(opts.count())]
+            assert (ans in vals) or not correct, "answer not among options " + qid
+            target = None
+            for i, v in enumerate(vals):
+                if (v == ans) == correct:
+                    target = opts.nth(i); break
+            (target or opts.nth(0)).click()
         page.wait_for_timeout(150)
     page.wait_for_selector("#qnext:not([disabled])", timeout=4000)
+    if not correct:
+        assert page.locator("#qv .sci-exp .ans").count() == 1 and "正確答案" in page.inner_text("#qv .sci-exp"), "wrong answer needs full explanation " + qid
+        assert page.locator("#qv .sci-exp [data-say]").count() >= 1 or q["t"] in ("sort",), "needs pronunciation " + qid
+        EXPL["n"] += 1
+        if page.locator("#qv .sci-exp .cpt").count(): EXPL["cpt"] += 1
     page.click("#qnext")
     page.wait_for_timeout(120)
+
+EXPL = {"n": 0, "cpt": 0}
 
 def run_questions(page, correct_fn):
     k = 0
@@ -155,6 +140,16 @@ def main():
         for v in ["map", "gram", "miss", "book", "set", "home"]:
             page.click('nav button[data-v="%s"]' % v); page.wait_for_timeout(250)
         base = S(page, "JSON.stringify({prog:S.prog,book:S.book,miss:S.miss,vhist:S.vhist,gram:S.gram})")
+        # 舊的自然紀錄要在、舊的拼字錯題要變成選擇題來訂正
+        assert S(page, "SUp('nr').best") == 80 and S(page, "SC().hist.length") == 1 and S(page, "sciActiveWrong().length") == 2
+        page.evaluate("()=>go({n:'miss',mt:'s'})"); page.wait_for_timeout(200)
+        page.click("details.sci-wi summary"); page.wait_for_timeout(100)
+        assert "正確答案" in page.inner_text("details.sci-wi") and page.locator("details.sci-wi [data-anim]").count() + page.locator("details.sci-wi .wcard").count() >= 1
+        page.click("#sdgo"); page.wait_for_timeout(200)
+        run_questions(page, lambda k: True)
+        page.click("#db"); page.wait_for_timeout(150)
+        print("0. old science records kept; old spelling wrong → choice question; wrong book shows explanation ✓")
+        page.click('nav button[data-v="home"]'); page.wait_for_timeout(250)
         # 首頁：自然分類
         tile = page.locator('[data-go="sci"]')
         assert tile.count() == 1, "science tile missing"
@@ -164,7 +159,8 @@ def main():
         assert "Exploring Natural Resources" in page.inner_text("#app")
         if shots: page.screenshot(path="/tmp/s_scihome.png", full_page=True)
         locked = page.locator(".sci-units .tile.lock").count()
-        print("2. science home: units locked =", locked)
+        assert locked == 1, locked  # only the final challenge
+        print("2. science home: all units open (only final locked) ✓")
         # 每一關的每段動畫：逐步、點部位、自己背、截圖
         for i, uid in enumerate(S(page, "SCI_ORDER")):
             page.evaluate("id=>{SUp(id).opened=true;}", uid)
@@ -240,19 +236,10 @@ def main():
         assert "90" in res and "過關" in res, res[:300]
         if shots: page.screenshot(path="/tmp/s_result.png", full_page=True)
         print("5. quiz 90 -> passed:", S(page, "SUp('nr').passed"), "| hist", S(page, "SC().hist.length"), "| wrong", S(page, "sciActiveWrong().length"))
-        page.click("#rb"); page.wait_for_timeout(200)
-        assert "今天的自然任務完成了" in page.inner_text("#app")
-        assert page.locator('[data-su="sun"][disabled]').count() == 1
-        if shots: page.screenshot(path="/tmp/s_done.png", full_page=True)
-        # 家長加開一關
-        page.click("#sciearly")
-        q = page.inner_text("#scigate")
-        a, b = [int(x) for x in re.search(r"(\d+) × (\d+)", q).groups()]
-        page.fill("#sgin", "1"); page.click("#sgok")
-        assert page.locator("#scigate").count() == 1
-        page.fill("#sgin", str(a * b)); page.click("#sgok"); page.wait_for_timeout(200)
-        assert page.locator('[data-su="sun"]:not([disabled])').count() == 1
-        print("6. parent gate unlock ✓")
+        assert page.locator("#rn").count() == 1 and "下一關" in page.inner_text("#rn")
+        page.click("#rn"); page.wait_for_timeout(200)
+        assert S(page, "V.u") == "sun" and S(page, "V.p") == "unit"
+        print("6. passed → straight to next unit ✓ (wrong-answer explanations: %d, with concept: %d)" % (EXPL["n"], EXPL["cpt"]))
         # 錯題本（自然分頁）訂正
         page.evaluate("()=>go({n:'miss',mt:'s'})"); page.wait_for_timeout(200)
         if shots: page.screenshot(path="/tmp/s_miss.png", full_page=True)
@@ -275,15 +262,13 @@ def main():
             assert page.locator("#sciwarm").count() == 0
             print("8. warm-up ✓")
         # 休息提醒
-        page.evaluate("()=>{sciDay().sec=25*60;go({n:'sci',u:'sun',p:'cards'});}"); page.wait_for_timeout(200)
+        page.evaluate("()=>{sciDay().sec=20*60;go({n:'sci',u:'sun',p:'cards'});}"); page.wait_for_timeout(200)
         assert S(page, "V.p") == "rest", S(page, "V.p")
         if shots: page.screenshot(path="/tmp/s_rest.png")
-        page.click("#rmore")
-        q = page.inner_text("#scigate"); a, b = [int(x) for x in re.search(r"(\d+) × (\d+)", q).groups()]
-        page.fill("#sgin", str(a * b)); page.click("#sgok"); page.wait_for_timeout(200)
+        page.click("#rmore"); page.wait_for_timeout(200)
         page.evaluate("()=>go({n:'sci',u:'sun',p:'cards'})"); page.wait_for_timeout(200)
         assert S(page, "V.p") == "cards"
-        print("9. rest at 25 min + parent +10 min ✓")
+        print("9. rest at 20 min, child can choose one more unit ✓")
         # 其他關卡：直接把前面設為通過，跑每關練習＋測驗
         for uid in S(page, "SCI_ORDER")[1:]:
             page.evaluate("id=>{const u=SU(id);const p=SUp(id);p.opened=true;u.scenes.forEach((s,i)=>p.an['s'+i]=true);u.words.forEach(w=>p.cards[w.k]=true);sciDay().sec=0;go({n:'sci',u:id,p:'prac'});}", uid)
@@ -294,7 +279,7 @@ def main():
             assert "100" in page.inner_text(".score"), uid
             page.click("#rb"); page.wait_for_timeout(100)
         print("10. units 2-9: practice + quiz 100 ✓")
-        page.evaluate("()=>{SC().early.final=true;go({n:'sci',p:'final'});}"); page.wait_for_timeout(200)
+        page.evaluate("()=>go({n:'sci',p:'final'})"); page.wait_for_timeout(200)
         run_questions(page, lambda k: k != 0)
         assert "95" in page.inner_text(".score")
         print("11. final challenge 95 -> passed:", S(page, "SC().fin.passed"))

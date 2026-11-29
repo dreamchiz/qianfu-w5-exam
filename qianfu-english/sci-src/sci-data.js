@@ -330,7 +330,7 @@ const SCI_UNITS=[
   {id:"c08",t:"sort",p:"樹的哪一個工作？把例子分到對的組",bins:["🫧 Oxygen","🏠 Homes","🪵 Materials","🍎 Food"],items:[["release oxygen",0],["a bird's nest on a branch",1],["a wooden chair",2],["apples and rice",3]],why:"放氧氣＝氧氣工廠；鳥巢＝動物的家；木頭椅子＝材料；蘋果和米＝食物。"},
   {id:"c09",t:"robot",p:"Plants are called oxygen factories because they make carbon dioxide.",ok:false,fix:["Plants are called oxygen factories because they release the oxygen we breathe.","Plants are called oxygen factories because they are made in factories.","Plants are called oxygen factories because they eat oxygen."],why:"植物放出氧氣，所以叫氧氣工廠。"},
   {id:"c11",t:"robot",p:"Trees give homes to birds, insects, and mammals.",ok:true,why:"對！樹枝、樹幹、樹根都是動物的家。"},
-  {id:"c10",t:"pick",p:"為什麼樹是「可再生」資源？",o:["可以再種新的樹補回來","樹永遠不會死","樹是工廠做的","樹不能被砍"],why:"砍了一棵，可以再種一棵長大。"}
+  {id:"c10",t:"pick",p:"為什麼樹是「可再生」資源？",o:["可以再種新的樹補回來","樹永遠不會死","樹是工廠做的","樹不能被砍"],why:"砍了一棵，可以再種一棵長大。",say:"When one is cut down for wood or paper, a new one can be planted to take its place."}
  ]},
 
 /* ---------------- 5. Animals ---------------- */
@@ -588,7 +588,7 @@ const SCI_UNITS=[
   {id:"c10",t:"pick",p:"What does biodiversity loss mean?",o:["Some species become extinct.","More animals are born.","Plants grow faster.","The sea gets colder."],why:"生物多樣性減少：有些物種滅絕。"},
   {id:"c11",t:"pick",p:"Higher temperatures increase the risk of ___, which cause air pollution.",o:["wildfires","rainbows","glaciers","snowmen"],why:"天氣變熱 → 野火變多 → 空氣污染。"},
   {id:"c13",t:"tf",p:"The last ten years have been the coldest ten years ever recorded on Earth.",a:false,why:"錯！是最熱（warmest）的十年。"},
-  {id:"c14",t:"pick",p:"為什麼海平面會上升？",o:["陸地上的冰融化，水流進海裡","下太多雪","海裡的魚太多","船太多"],why:"陸地上的冰（冰河）融化，水流進海裡。"},
+  {id:"c14",t:"pick",p:"為什麼海平面會上升？",o:["陸地上的冰融化，水流進海裡","下太多雪","海裡的魚太多","船太多"],why:"陸地上的冰（冰河）融化，水流進海裡。",say:"As land-based ice melts, more water goes into the sea and the sea level rises."},
   {id:"c19",t:"robot",p:"Melting ice raises sea levels.",ok:true,why:"對！冰融化的水流進海裡，海平面就上升。"},
   {id:"c20",t:"pick",p:"Which one is SEVERE weather?",o:["stronger storms","a rainbow","a sunny day","a cool breeze"],why:"更強的暴風雨、更久的乾旱都是極端天氣。"},
   {id:"c21",t:"robot",p:"Climate change makes the shells of animals and coral stronger.",ok:false,fix:["Climate change makes the shells of animals and coral weaker.","Climate change makes coral grow on land.","Climate change makes the oceans less salty."],why:"海水變酸，貝殼和珊瑚會變脆弱（weaker）。"}
