@@ -1558,7 +1558,7 @@ Object.assign(window.LEARN_EXTRA, {
 "use strict";
 /* ========== 資料 ========== */
 const EXAM = new Date(2026, 11, 1), EXAM_TXT = "12/1（二）";
-const REL = "c456-r2", REL_TXT = "11/15 更新";
+const REL = "c456-r3", REL_TXT = "11/29 考前精簡";
 const MASTER_N = 2; // 國文：錯題連續答對 2 次才算熟練
 const KEY2 = "yf_chi_v2", KEY1 = "yf_chi_v1";
 const REASONS = ["觀念不懂", "記憶不牢", "題意誤讀", "粗心"];
@@ -1574,6 +1574,24 @@ const REAL = Object.keys(UNITS);
 UNITS.MK = { id: "MK", name: "段考模擬考", sub: "第二次段考範圍：第 4 課～語文常識（二）", types: REAL.flatMap(u => UNITS[u].types), bank: REAL.flatMap(u => UNITS[u].bank), gate: false, mock: true };
 const Q = {}; REAL.forEach(u => UNITS[u].bank.forEach(q => Q[q.id] = q));
 const TYPE = {}; REAL.forEach(u => UNITS[u].types.forEach((t, i) => TYPE[t.id] = Object.assign(t, { u, i: REAL.indexOf(u) * 20 + i })));
+
+
+/* ========== 考前精簡：每課只留重點題（其他題目與作答記錄都保留，只是不出現） ========== */
+const CORE_N = { L4: 12, L5: 12, L6: 12, Y2: 6 };
+(function pickCore() {
+  const pri = q => q.w ? 0 : q.mk ? 1 : (q.k === "orig" && q.s >= 2) ? 2 : q.k === "orig" ? 3 : q.k === "key" ? 4 : 5;
+  REAL.forEach(u => {
+    const U0 = UNITS[u], types = U0.types.slice().sort((a, b) => (b.main || 0) - (a.main || 0));
+    const by = {}; types.forEach(t => by[t.id] = U0.bank.filter(q => q.t === t.id && !q.of).sort((a, b) => pri(a) - pri(b) || (b.s || 0) - (a.s || 0)));
+    const pick = []; let moved = true;
+    while (pick.length < CORE_N[u] && moved) { moved = false; for (const t of types) { const q = by[t.id].shift(); if (q && pick.length < CORE_N[u]) { pick.push(q); moved = true; } } }
+    pick.forEach(q => q.core = 1);
+    U0.bank = U0.bank.filter(q => q.core);
+    U0.types = U0.types.filter(t => U0.bank.some(q => q.t === t.id));
+  });
+  for (const id in Q) if (!Q[id].core) delete Q[id];
+  UNITS.MK.bank = REAL.flatMap(u => UNITS[u].bank); UNITS.MK.types = REAL.flatMap(u => UNITS[u].types);
+})();
 
 /* ========== 每日計畫（週末用網站、平日寫紙本） ========== */
 const BUDGET = 45; // 週末每天國文上網時間（分鐘）
@@ -1602,12 +1620,14 @@ const PLAN = {
   "2026-11-28": { web: 1, title: "模擬考 1（50 題）", tasks: [
     { t: "段考模擬考 1：50 題，限時 40 分鐘，不看課本", min: 40, u: "MK", quiz: 1 },
     { t: "看模擬考錯題詳解，點選錯的原因", min: 5, u: "MK", review: 1 }] },
-  "2026-11-29": { web: 1, title: "錯題清零＋模擬考 2", tasks: [
-    { t: "錯題特訓：背影 8 題", min: 7, u: "L5", mode: "wrong", n: 8 },
-    { t: "錯題特訓：心囚 8 題", min: 7, u: "L6", mode: "wrong", n: 8 },
-    { t: "錯題特訓：論語選 6 題", min: 5, u: "L4", mode: "wrong", n: 6 },
-    { t: "段考模擬考 2：30 題，限時 25 分鐘", min: 26, u: "MK", quiz: 2 }] },
-  "2026-11-30": { sheet: 11 }
+  "2026-11-29": { web: 1, title: "考前重點 42 題（約 1 小時）", tasks: [
+    { t: "論語選：重點 12 題", min: 15, u: "L4", mode: "mix", n: 12 },
+    { t: "背影：重點 12 題", min: 15, u: "L5", mode: "mix", n: 12 },
+    { t: "心囚：重點 12 題", min: 15, u: "L6", mode: "mix", n: 12 },
+    { t: "語文常識（二）：重點 6 題", min: 8, u: "Y2", mode: "mix", n: 6 }] },
+  "2026-11-30": { web: 1, title: "錯題回測＋模擬考", tasks: [
+    { t: "昨天答錯的題目再練一次（每課錯題本）", min: 15, u: "L4", mode: "wrong", n: 6 },
+    { t: "段考模擬考：25 題（約 20 分鐘）", min: 20, u: "MK", quiz: 1 }] }
 };
 const SHEETS = ["", "論語選 字音字形", "論語選 解釋・改錯・名句", "背影 字音字形", "背影 解釋・改錯", "心囚 字音字形", "心囚 解釋・改錯", "易混淆字總整理（一）論語・背影", "易混淆字總整理（二）心囚・一字多音", "成語總複習（三課）", "綜合測驗 A（段考格式）", "考前必背總複習 B"];
 const dkey = d => { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
@@ -1716,7 +1736,7 @@ const st = id => S.st[id] || (S.st[id] = { n: 0, ok: 0, streak: 0, wrong: false,
 const isOpen = id => { const x = S.st[id]; return !!(x && x.wrong && !x.mastered); };
 const bankU = u => UNITS[u].bank;
 const typesU = u => UNITS[u].types;
-const openIn = pred => Object.keys(S.st).filter(id => Q[id] && isOpen(id) && pred(Q[id]));
+const openIn = pred => Object.keys(S.st).filter(id => Q[id] && Q[id].core && isOpen(id) && pred(Q[id]));
 function schedule(id, gap) { S.due = S.due.filter(d => d.id !== id); S.due.push({ id, at: S.cnt + gap }); }
 function pushExtra(id) {
   const q = Q[id], bank = bankU(q.u), add = [];
@@ -1765,7 +1785,7 @@ function testUnlocked(u) {
   return false;
 }
 function pickNext(pm) {
-  const u = S.unit, sc = q => q && q.u === u && (pm.mode !== "type" || q.t === pm.t);
+  const u = S.unit, sc = q => q && q.core && q.u === u && (pm.mode !== "type" || q.t === pm.t);
   const recent = id => S.last[id] != null && S.cnt - S.last[id] < 3;
   if (S.forced && sc(Q[S.forced])) { const id = S.forced; S.forced = null; return { id, why: "錯題本" }; }
   for (let pass = 0; pass < 2; pass++) {
@@ -1801,7 +1821,7 @@ function orderFor(q) {
   return shuffle(idx);
 }
 function buildMock() {
-  const U = S.U.MK, prev = U.quizzes[U.quizzes.length - 1], first = !U.quizzes.length, N = first ? 50 : 30;
+  const U = S.U.MK, prev = U.quizzes[U.quizzes.length - 1], first = !U.quizzes.length, N = first ? 25 : 20;
   const pick = [], has = new Set(), add = id => { if (id && Q[id] && !has.has(id) && pick.length < N) { has.add(id); pick.push(id); } };
   const all = REAL.flatMap(u => UNITS[u].bank);
   if (first) all.filter(q => q.mk).forEach(q => add(q.id));
@@ -1892,14 +1912,14 @@ function subtabs(tab, items) {
 }
 function bindSub(tab) { view.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => { S.sub[tab] = b.dataset.sub; if (tab === "practice" && b.dataset.sub === "run") { } save(); render(); }); }
 function todayPlan() { return PLAN[dkey()] || null; }
-function budgetToday() {
+function budgetToday() { return 120;
   const d = dkey(); if (d >= AFTER) return Infinity;
   const p = PLAN[d], base = p ? (p.web ? BUDGET : 0) : (new Date().getDay() % 6 === 0 ? BUDGET : 0);
   return base + (S.xm[d] || 0);
 }
 const usedMin = () => Math.floor((S.tm[dkey()] || 0) / 60);
 function quizLive() { return Object.values(S.U).some(U => U.qz); }
-function locked() { return usedMin() >= budgetToday() && !quizLive(); }
+function locked() { return false; }
 function taskDone(p, i) {
   const t = p.tasks[i], d = dkey();
   if (t.learn) return !!S.seen[t.learn];
@@ -1912,7 +1932,7 @@ function runTask(i) {
   if (t.learn) { S.nodes = S.nodes || {}; S.nodes[t.u] = t.learn; S.node = t.learn; S.tab = "learn"; S.sub.learn = "study"; save(); render(); window.scrollTo(0, 0); return; }
   if (t.quiz) { S.tab = "quiz"; S.sub.quiz = "test"; save(); render(); window.scrollTo(0, 0); return; }
   if (t.review) { S.tdrev = dkey(); S.view = S.U.MK.quizzes.length; S.tab = "quiz"; S.sub.quiz = S.U.MK.quizzes.length ? "result" : "test"; save(); render(); window.scrollTo(0, 0); return; }
-  startPractice(t.mode === "type" ? { mode: "type", t: t.tp } : { mode: "wrong" });
+  startPractice(t.mode === "type" ? { mode: "type", t: t.tp } : t.mode === "mix" ? { mode: "mix" } : { mode: "wrong" });
 }
 function planCard() {
   const d = dkey(), p = todayPlan(), B = budgetToday(), used = usedMin();
@@ -1983,10 +2003,9 @@ function vHome() {
   const rd = readiness(u);
   view.innerHTML = `<div class="section">
     ${S.rel !== REL ? `<div class="banner"><div class="label">本次更新（${REL_TXT}）</div><ul>
-      <li><b>新增第 5 課〈背影〉、第 6 課〈心囚〉、語文常識（二）</b>，加上原本的〈論語選〉，就是這次段考的全部國文範圍。上面可以切換課別。</li>
-      <li><b>每天照「今日國文任務」做就好</b>：週末每天 45 分鐘，時間到網站會鎖住，去複習別科；平日不用上網，晚自習寫紙本練習卷。</li>
-      <li>〈背影〉講義上 16 題錯題已放進錯題本（爸爸還沒批改，是依解析判定的）。</li>
-      <li>新增<b>段考模擬考</b>：第 1 次 50 題（含第二次段考評量卷的題目），第 2 次 30 題專考錯題。</li></ul>
+      <li><b>考前精簡版</b>：每課只留 12 題重點題（語常二 6 題），共 42 題，約 1 小時做完。優先放講義上錯過的題和段考評量卷的題。</li>
+      <li>照首頁「今日國文任務」由上往下做就好，不再鎖時間。</li>
+      <li>以前的作答記錄、錯題和分數都保留在雲端。</li></ul>
       <div><button class="btn sm" id="relOk">知道了</button></div></div>` : ""}
     ${planCard()}
     <div class="sheet"><div class="label">${UNITS[u].mock ? "模擬考" : "這一課接下來可以做"}（${UNITS[u].name}）</div>
@@ -2114,7 +2133,7 @@ function practiceRun() {
     cur = { id: nx.id, why: nx.why, order: orderFor(Q[nx.id]), tries: 0, wrongs: [], done: false, res: null, reason: null };
   }
   const q = Q[cur.id], x = S.st[q.id] || {};
-  const head = pm.mode === "wrong" ? `錯題特訓｜剩 ${openIn(z => z.u === S.unit).length} 題` : (() => { const s = tstat(pm.t); return `${TYPE[pm.t].name}｜<span class="pill ${s.label[1]}">${s.label[0]}</span>　基礎 ${s.bAns}/${s.B.length}${s.A.length ? `　進階 ${s.basicDone ? s.aAns + "/" + s.A.length : "未開放"}` : ""}`; })();
+  const head = pm.mode === "wrong" ? `錯題特訓｜剩 ${openIn(z => z.u === S.unit).length} 題` : pm.mode === "mix" ? `${UNITS[S.unit].name}｜考前重點題（共 ${UNITS[S.unit].bank.length} 題）` : (() => { const s = tstat(pm.t); return `${TYPE[pm.t].name}｜<span class="pill ${s.label[1]}">${s.label[0]}</span>　基礎 ${s.bAns}/${s.B.length}${s.A.length ? `　進階 ${s.basicDone ? s.aAns + "/" + s.A.length : "未開放"}` : ""}`; })();
   return `<div class="section qwrap"><div class="row" style="justify-content:space-between"><b style="font-size:.95rem">${head}</b><button class="btn sm ghost" id="pmExit">換練習</button></div>
     ${qCard(q, cur, x)}</div>`;
 }
@@ -2193,7 +2212,7 @@ function quizStart() {
     return `<div class="section qwrap"><div class="lock"><h2>第 1 次測驗還沒開放</h2><p>每個題型的基礎層和進階層都練完（正確率 80% 以上、錯題清空）就會開放。先把題型一個一個練熟，測驗才考得出真實力。</p><div>${rows}</div><button class="btn" id="toPractice">去題型練習</button></div></div>`;
   }
   return `<div class="section qwrap"><div class="sheet"><h2>${UNITS[u].name}｜第 ${U.quizzes.length + 1} 次測驗</h2>
-    ${UNITS[u].mock ? `<p style="margin-top:8px">第二次段考國文範圍的模擬考：第 1 次 50 題（限時 40 分鐘），之後每次 30 題（限時 25 分鐘），專考上次錯題、各課錯題本和各課重點題。滿分 100，交卷後錯題自動進各課錯題本。</p>` : ""}<p style="margin-top:8px" ${UNITS[u].mock ? "hidden" : ""}>本課混合測驗，50 題、每題 2 分，滿分 100。全部寫完再交卷，交卷後立刻批改，錯題自動進錯題本。建議像段考一樣：不看課本，45 分鐘內寫完，留 5 分鐘檢查「不屬於／不宜／有誤」這類反向題。</p>
+    ${UNITS[u].mock ? `<p style="margin-top:8px">第二次段考國文範圍的模擬考：每次 20～25 題（約 20 分鐘），專考上次錯題、各課錯題本和各課重點題。滿分 100，交卷後錯題自動進各課錯題本。</p>` : ""}<p style="margin-top:8px" ${UNITS[u].mock ? "hidden" : ""}>本課混合測驗，50 題、每題 2 分，滿分 100。全部寫完再交卷，交卷後立刻批改，錯題自動進錯題本。建議像段考一樣：不看課本，45 分鐘內寫完，留 5 分鐘檢查「不屬於／不宜／有誤」這類反向題。</p>
     <p class="muted" style="margin-top:6px">${last ? `這次會先考上次錯的 ${last.wrong.length} 題，再加它們的類題和同題型延伸題、錯題本還沒熟練的題目，最後補滿重點題。` : "第 1 次：講義錯題＋各題型重點題混合，至少 20% 是拉分題。"}</p>
     <div class="row" style="margin-top:10px"><button class="btn red" id="qStart">開始第 ${U.quizzes.length + 1} 次測驗</button><span class="pill ${rd[1]}">${rd[0]}</span></div></div>
     ${U.quizzes.length ? `<button class="btn ghost" id="toRec">看成績紀錄（${U.quizzes.length} 次）</button>` : ""}</div>`;
