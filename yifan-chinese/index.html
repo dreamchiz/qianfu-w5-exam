@@ -1625,7 +1625,11 @@ const PLAN = {
     { t: "背影：重點 16 題", min: 16, u: "L5", mode: "mix", n: 16 },
     { t: "心囚：重點 16 題", min: 16, u: "L6", mode: "mix", n: 16 },
     { t: "語文常識（二）：重點 8 題", min: 8, u: "Y2", mode: "mix", n: 8 }] },
-  "2026-11-30": { web: 1, title: "錯題回測＋模擬考", tasks: [
+  "2026-11-30": { web: 1, title: "考前重點題（已答對的不再出）＋模擬考", tasks: [
+    { t: "論語選：重點題", min: 14, u: "L4", mode: "mix", n: 12 },
+    { t: "背影：重點題", min: 14, u: "L5", mode: "mix", n: 12 },
+    { t: "心囚：重點題", min: 14, u: "L6", mode: "mix", n: 12 },
+    { t: "語文常識（二）：重點題", min: 6, u: "Y2", mode: "mix", n: 6 },
     { t: "段考模擬考：25 題（約 20 分鐘）", min: 20, u: "MK", quiz: 1 }] }
 };
 const SHEETS = ["", "論語選 字音字形", "論語選 解釋・改錯・名句", "背影 字音字形", "背影 解釋・改錯", "心囚 字音字形", "心囚 解釋・改錯", "易混淆字總整理（一）論語・背影", "易混淆字總整理（二）心囚・一字多音", "成語總複習（三課）", "綜合測驗 A（段考格式）", "考前必背總複習 B"];
@@ -1786,7 +1790,7 @@ function testUnlocked(u) {
 function pickNext(pm) {
   if (pm.mode === "mix") { // 考前重點：每題只出一次，錯題先出
     pm.seen = pm.seen || [];
-    const left = bankU(S.unit).filter(q => q.core && !pm.seen.includes(q.id)).sort((a, b) => (isOpen(a.id) ? 0 : 1) - (isOpen(b.id) ? 0 : 1) || a.co - b.co);
+    const left = bankU(S.unit).filter(q => q.core && !pm.seen.includes(q.id)).filter(q => !(S.st[q.id] && S.st[q.id].lastOk)).sort((a, b) => (isOpen(a.id) ? 0 : 1) - (isOpen(b.id) ? 0 : 1) || a.co - b.co);
     if (!left.length) return null;
     pm.seen.push(left[0].id); save();
     return { id: left[0].id, why: isOpen(left[0].id) ? "講義錯題" : `重點題 ${pm.seen.length}/${bankU(S.unit).length}` };
@@ -1931,6 +1935,7 @@ function taskDone(p, i) {
   if (t.learn) return !!S.seen[t.learn];
   if (t.quiz) return S.U.MK.quizzes.length >= t.quiz;
   if (t.review) return S.U.MK.quizzes.length >= 1 && S.tdrev === d;
+  if (t.mode === "mix" && !bankU(t.u).some(q => !(S.st[q.id] && S.st[q.id].lastOk))) return true;
   return (S.tp[d + ":" + i] || 0) >= t.n;
 }
 function runTask(i) {
