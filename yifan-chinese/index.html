@@ -1586,10 +1586,9 @@ const CORE_N = { L4: 16, L5: 16, L6: 16, Y2: 8 };
     const pick = []; let moved = true;
     while (pick.length < CORE_N[u] && moved) { moved = false; for (const t of types) { const q = by[t.id].shift(); if (q && pick.length < CORE_N[u]) { pick.push(q); moved = true; } } }
     pick.forEach((q, i) => { q.core = 1; q.co = i; });
-    U0.bank = U0.bank.filter(q => q.core);
+    U0.full = U0.bank; U0.bank = U0.bank.filter(q => q.core);
     U0.types = U0.types.filter(t => U0.bank.some(q => q.t === t.id));
   });
-  for (const id in Q) if (!Q[id].core) delete Q[id];
   UNITS.MK.bank = REAL.flatMap(u => UNITS[u].bank); UNITS.MK.types = REAL.flatMap(u => UNITS[u].types);
 })();
 
@@ -1788,12 +1787,19 @@ function testUnlocked(u) {
   return false;
 }
 function pickNext(pm) {
-  if (pm.mode === "mix") { // 考前重點：每題只出一次，錯題先出
+  // 考前版：任何練習都「每題只出一次」，錯題先出、沒做過的再來，做完就結束，不重複
+  if (S.forced && Q[S.forced] && Q[S.forced].u === S.unit) { const id = S.forced; S.forced = null; pm.seen = pm.seen || []; if (!pm.seen.includes(id)) pm.seen.push(id); return { id, why: "錯題本" }; }
+  {
     pm.seen = pm.seen || [];
-    const left = bankU(S.unit).filter(q => q.core && !pm.seen.includes(q.id)).filter(q => !(S.st[q.id] && S.st[q.id].lastOk)).sort((a, b) => (isOpen(a.id) ? 0 : 1) - (isOpen(b.id) ? 0 : 1) || a.co - b.co);
+    const U0 = UNITS[S.unit];
+    let pool = pm.mode === "type" ? (U0.full || U0.bank).filter(q => q.t === pm.t)
+      : pm.mode === "wrong" ? openIn(q => q.u === S.unit).map(id => Q[id])
+      : U0.bank.filter(q => !(pm.mode === "mix" && S.st[q.id] && S.st[q.id].lastOk && !pm.seen.includes(q.id)));
+    pm.total = pool.length;
+    const left = pool.filter(q => !pm.seen.includes(q.id)).sort((a, b) => (isOpen(a.id) ? 0 : 1) - (isOpen(b.id) ? 0 : 1) || ((S.st[a.id] && S.st[a.id].n) ? 1 : 0) - ((S.st[b.id] && S.st[b.id].n) ? 1 : 0) || (a.co ?? 99) - (b.co ?? 99));
     if (!left.length) return null;
     pm.seen.push(left[0].id); save();
-    return { id: left[0].id, why: isOpen(left[0].id) ? "講義錯題" : `重點題 ${pm.seen.length}/${bankU(S.unit).length}` };
+    return { id: left[0].id, why: isOpen(left[0].id) ? "講義錯題" : `第 ${pm.seen.length} 題／共 ${pm.total} 題` };
   }
   const u = S.unit, sc = q => q && q.core && q.u === u && (pm.mode !== "type" || q.t === pm.t);
   const recent = id => S.last[id] != null && S.cnt - S.last[id] < 3;
@@ -2140,11 +2146,11 @@ function practiceRun() {
   const pm = S.pm;
   if (!cur) {
     const nx = pickNext(pm);
-    if (!nx) return `<div class="section"><div class="sheet"><h2>錯題本清空了！</h2><p style="margin-top:8px">所有錯題都已連續答對 ${MASTER_N} 次。可以回到題型練習，或去考一次測驗。</p><div class="row" style="margin-top:10px"><button class="btn" id="toTypes">回題型地圖</button></div></div></div>`;
+    if (!nx) return `<div class="section"><div class="sheet"><h2>這一組做完了 ✓</h2><p style="margin-top:8px">每題都只出一次，不會重複。回首頁做下一項，或在「題型地圖」選別的題型。</p><div class="row" style="margin-top:10px"><button class="btn" id="toTypes">回題型地圖</button></div></div></div>`;
     cur = { id: nx.id, why: nx.why, order: orderFor(Q[nx.id]), tries: 0, wrongs: [], done: false, res: null, reason: null };
   }
   const q = Q[cur.id], x = S.st[q.id] || {};
-  const head = pm.mode === "wrong" ? `錯題特訓｜剩 ${openIn(z => z.u === S.unit).length} 題` : pm.mode === "mix" ? `${UNITS[S.unit].name}｜考前重點題（共 ${UNITS[S.unit].bank.length} 題）` : (() => { const s = tstat(pm.t); return `${TYPE[pm.t].name}｜<span class="pill ${s.label[1]}">${s.label[0]}</span>　基礎 ${s.bAns}/${s.B.length}${s.A.length ? `　進階 ${s.basicDone ? s.aAns + "/" + s.A.length : "未開放"}` : ""}`; })();
+  const head = pm.mode === "wrong" ? `錯題特訓｜剩 ${openIn(z => z.u === S.unit).length} 題` : pm.mode === "mix" ? `${UNITS[S.unit].name}｜重點題 ${pm.seen.length}/${pm.total}` : pm.mode === "type" ? `${TYPE[pm.t].name}｜第 ${pm.seen.length} 題／共 ${pm.total} 題` : (() => { const s = tstat(pm.t); return `${TYPE[pm.t].name}｜<span class="pill ${s.label[1]}">${s.label[0]}</span>　基礎 ${s.bAns}/${s.B.length}${s.A.length ? `　進階 ${s.basicDone ? s.aAns + "/" + s.A.length : "未開放"}` : ""}`; })();
   return `<div class="section qwrap"><div class="row" style="justify-content:space-between"><b style="font-size:.95rem">${head}</b><button class="btn sm ghost" id="pmExit">換練習</button></div>
     ${qCard(q, cur, x)}</div>`;
 }
