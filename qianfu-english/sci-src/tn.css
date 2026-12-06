@@ -55,3 +55,5 @@ button.tw.tnc{border:2.5px solid #E53935;color:#C62828;background:#FFF5F5}
 .tntile{margin:12px 0;background:linear-gradient(135deg,#FFF6DC,#FFE3DE)}
 @media (max-width:380px){.tndial>span{flex-basis:100%}.tlmk b{font-size:21px}}
 .tnline .gap{font-size:20px;font-weight:800}
+.tlbtn{white-space:nowrap;font-size:14px;padding:10px 8px}
+.tnvh{font-size:17px!important;font-weight:700;color:#7A5B00!important}

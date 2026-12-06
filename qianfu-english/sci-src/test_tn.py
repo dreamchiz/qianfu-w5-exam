@@ -86,6 +86,11 @@ with sync_playwright() as p:
         page.wait_for_selector("#gnx"); page.click("#gnx")
         if page.evaluate("window.__r") is not True: bad.append(it["id"])
     print("all-correct failures:", bad)
+    ex = page.evaluate("""[gMatch('The cat has eaten my cookies already.',GITEM['g5-D3'].a),gMatch('Before school your mom had already spanked you.',GITEM['g6-D2'].a),
+      gMatch('Your mom had spanked you already before school',GITEM['g6-D2'].a),gMatch('Dad has already written a letter.',GITEM['g5-C10'].a),
+      GU.filter(u=>u.tn).flatMap(u=>u.items).filter(x=>/正在在/.test(x.zh)).length,
+      gMatch('Yesterday, Dad said he will do my homework today',GITEM['g6-D6'].a)]""")
+    print("extra checks:", ex); assert ex == [True, True, True, True, 0, False]
     # 每種題型也測答錯
     seen = set()
     for it in items:

@@ -46,7 +46,7 @@ tn4:{anim:[
    guess:{q:"「正在」要用哪個公式？",o:["be + doing","did","will do"],a:"be + doing",hint:"正在 → be 動詞加 ing"}},
   {k:[["Your mom","S"],["is","A"],["spank","V"],["ing","K","s",1],["you","O"],["now","C"]],say:"你媽用 is，spank 加 i n g：Your mom is spanking you now。公式 be doing。"},
   {k:[["I","S"],["am","A"],["running","V"],["in the park","O"],["now","C"]],say:"I 用 am，you 和很多人用 are。run 要多一個 n：running。"}],
- chant:"[正在]揍你用 [be + doing]；I 用 [am]，一個人用 [is]，很多人用 [are]",
+ chant:"[正在]揍你用 [be + doing]；I 用 [am]，他、她、你媽用 [is]，you 和很多人用 [are]",
  tasks:[{t:"pick",p:"spank → Look! Your mom ___ you.",o:["is spanking","spanks","spanked"],a:"is spanking",why:"Look! 就是現在 → is spanking。"},
   {t:"pick",p:"swim → My brothers ___ in the pool now.",o:["are swimming","is swimming","swim"],a:"are swimming",why:"很多人 → are；swim → swimming。"},
   {t:"tap",p:"這句有一個字錯了，點它！",s:"Dad is sing in the shower now.",a:2,res:"Dad is singing in the shower now.",why:"be 後面要用 -ing：singing。"}],
@@ -64,7 +64,7 @@ tn5:{anim:[
   {t:"pick",p:"swim → My brothers ___ in the pool at this time yesterday.",o:["were swimming","was swimming","are swimming"],a:"were swimming",why:"昨天這個時候正在＋很多人 → were swimming。"},
   {t:"tap",p:"這句有一個字錯了，點它！",s:"I were sleeping at 9 last night.",a:1,res:"I was sleeping at 9 last night.",why:"I 配 was。"}],
  robot:[{s:M+" is spanking you at 9 last night.",ok:false,bad:1,fix:["was","were","has"],why:["昨晚 9 點是過去，is 要換成 was","你媽很多人要用 were","正在都用 is"],good:"Your mom was spanking you at 9 last night."},
-  {s:"The kids was playing football at 4 yesterday.",ok:false,bad:2,fix:["were","is","are"],why:["kids 是很多人，要用 were","kids 是小孩所以用 was","yesterday 用現在式 is"],good:"The kids were playing football at 4 yesterday."},
+  {s:"The kids was playing football at 4 o'clock yesterday.",ok:false,bad:2,fix:["were","is","are"],why:["kids 是很多人，要用 were","kids 是小孩所以用 was","yesterday 用現在式 is"],good:"The kids were playing football at 4 o'clock yesterday."},
   {s:"I was singing in the shower at 9 last night.",ok:true,why:["昨晚 9 點正在＋I → was singing","was 是現在式","singing 是因為浴室"]}]},
 tn6:{anim:[
   {k:[["Your mom","S"],["spanked","V"],["you","O"]],say:"你媽揍了你。"},
@@ -104,7 +104,7 @@ tn8:{anim:[
   {t:"tap",p:"這句有一個字錯了，點它！",s:"Dad said he would bought me a cake.",a:4,res:"Dad said he would buy me a cake.",why:"would 後面用原形 buy。"}],
  robot:[{s:"Yesterday, Dad said he would took me to the zoo today.",ok:false,bad:5,fix:["take","takes","taken"],why:["would 後面一定用原形 take","yesterday 所以用過去式 took","Dad 是一個人加 s"],good:"Yesterday, Dad said he would take me to the zoo today."},
   {s:"Mom said she would spank you.",ok:true,why:["said 說過的未來 → would＋原形 spank","would 後面要加 ed","Mom 是一個人所以 would"]},
-  {s:"My sister said she will_would help me.",ok:false,bad:4,fix:["would","will","was"],why:["said 說的未來用 would，不能 will 和 would 一起用","will 和 would 都要寫","said 後面用 was"],good:"My sister said she would help me."}]},
+  {s:"Yesterday, Mom said she will spank you today.",ok:false,bad:4,fix:["would","wills","did"],why:["昨天說的未來，will 要換成 would","Mom 是一個人，will 要加 s","today 是今天，所以要用 did"],good:"Yesterday, Mom said she would spank you today."}]},
 tnA:{anim:[
   {k:[["Your mom","S"],["spanks","V"],["you","O"],["every day","C"]],say:"①天天揍你：spanks。"},
   {k:[["Your mom","S"],["spanked","V"],["you","O"],["yesterday","C"]],say:"②昨天揍了你：spanked。"},
@@ -112,8 +112,8 @@ tnA:{anim:[
   {k:[["Your mom","S"],["is","A"],["spanking","V"],["you","O"],["now","C"]],say:"④正在揍你：is spanking。正在，就是 be 加 doing。"},
   {k:[["Your mom","S"],["has","A"],["already","C"],["spanked","V"],["you","O"]],say:"⑥已經揍完你：has spanked。已經，就是 have 或 has 加 done。",
    guess:{q:"看到「正在」要想到？",o:["be + doing","have / has + done","will do"],a:"be + doing",hint:"正在 → doing"}},
-  {k:[["第一個字","A"],["管時間","C"],["後面","V"],["管樣子","O"]],say:"記住：第一個字管時間，後面管樣子。doing 是正在，done 是已經。"}],
- chant:"先問[什麼時候]，再問[什麼樣子]；[第一個字]管時間，後面管樣子；[doing] 正在，[done] 已經",
+  {k:[["is / has / will","A"],["管時間","C"],["doing / done","V"],["管樣子","O"]],say:"記住：動詞的第一個字，像 is、has、will，管時間；後面的 doing、done 管樣子。doing 是正在，done 是已經。"}],
+ chant:"先問[什麼時候]，再問[什麼樣子]；動詞的[第一個字]管時間，後面管樣子；[doing] 正在，[done] 已經",
  tasks:[{t:"pick",p:"「你媽已經揍完你了」要用？",o:["has spanked","is spanking","spanked"],a:"has spanked",why:"已經 → has＋done。"},
   {t:"pick",p:"「你媽正在揍你」要用？",o:["is spanking","spanks","will spank"],a:"is spanking",why:"正在 → be＋doing。"},
   {t:"pick",p:"「你媽天天揍你」要用？",o:["spanks","spanked","is spanking"],a:"spanks",why:"天天 → do / does。"}],
@@ -127,12 +127,12 @@ tnB:{anim:[
   {k:[["Your mom","S"],["had","A","has"],["spanked","V"],["you","O"],["before school","C"]],say:"has 換成 had：上學前已經揍完你了。⑦過去完成式。"},
   {k:[["Your mom","S"],["will","A"],["spank","V"],["you","O"]],say:"要揍你：will spank。",
    guess:{q:"will 換成什麼，變成「昨天說今天要」？",o:["would","was","had"],a:"would",hint:"will 的過去是 would"}},
-  {k:[["Your mom","S"],["said","O"],["she","S"],["would","A","will"],["spank","V"],["you","O"]],say:"will 換成 would：⑧過去未來式。第一個字換成過去，後面都不用動！"}],
- chant:"is 變 [was]，has 變 [had]，will 變 [would]；[第一個字]換過去，後面都不動",
+  {k:[["Your mom","S"],["said","O"],["she","S"],["would","A","will"],["spank","V"],["you","O"]],say:"will 換成 would：⑧過去未來式。動詞的第一個字換成過去，後面都不用動！"}],
+ chant:"is 變 [was]，has 變 [had]，will 變 [would]；動詞的[第一個字]換過去，後面都不動",
  tasks:[{t:"pick",p:"Your mom is spanking you → 換到「昨晚 9 點」",o:["was spanking","has spanked","is spanked"],a:"was spanking",why:"is → was，spanking 不動。"},
   {t:"pick",p:"Your mom has spanked you → 換到「上學前已經」",o:["had spanked","has spanked","had spank"],a:"had spanked",why:"has → had，spanked 不動。"},
   {t:"pick",p:"Your mom will spank you → 換成「昨天說今天要」",o:["would spank","would spanked","will spanked"],a:"would spank",why:"will → would，spank 不動。"}],
- robot:[{s:M+" was spanked you at 9 last night.",ok:false,bad:2,fix:["spanking","spank","spanks"],why:["正在是 doing，換時間只動第一個字","was 後面都用第三態","last night 用過去式"],good:"Your mom was spanking you at 9 last night."},
+ robot:[{s:M+" was spanked you at 9 last night.",ok:false,bad:2,fix:["spanking","spank","spanks"],why:["正在是 doing，換時間只動動詞的第一個字","was 後面都用第三態","last night 用過去式"],good:"Your mom was spanking you at 9 last night."},
   {s:M+" had already spanked you before school.",ok:true,why:["上學前已經 → had＋done","had 後面用原形","before 要用 has"]},
   {s:"Dad said he would buys me a cake.",ok:false,bad:4,fix:["buy","bought","buying"],why:["would 後面用原形 buy","Dad 一個人要加 s","said 是過去要用 bought"],good:"Dad said he would buy me a cake."}]}
 });
@@ -147,7 +147,7 @@ Object.assign(GMEMO,{
  tn6:{f:[{l:"已經",b:[["have / has","A"],C_("already"),["第三態","V"]]},{l:"你媽",b:[["Your mom","S"],["has","A"],["spanked","V"]]}],ex:"Your mom has already spanked you.",x:["The cat has ate my cookies.","The cat has eaten my cookies."]},
  tn7:{f:[{l:"has → had",b:[["had","A"],C_("already"),["第三態","V"],C_("before school")]}],ex:"Your mom had already spanked you before school.",x:["I had already ate breakfast before school.","I had already eaten breakfast before school."]},
  tn8:{f:[{l:"will → would",b:[C_("said"),["would","A"],["原形","V"]]}],ex:"Yesterday, your mom said she would spank you today.",x:["Dad said he would bought me a cake.","Dad said he would buy me a cake."]},
- tnA:{f:[{l:"第一個字管時間",b:[["spanks / spanked / will","A"]]},{l:"正在",b:[["be","A"],["doing","V"]]},{l:"已經",b:[["have / has","A"],["done","V"]]}],ex:"Your mom is spanking you now.",x:["Your mom has already spanking you.","Your mom has already spanked you."]},
+ tnA:{f:[{l:"動詞的第一個字管時間",b:[["spanks / spanked / will","A"]]},{l:"正在",b:[["be","A"],["doing","V"]]},{l:"已經",b:[["have / has","A"],["done","V"]]}],ex:"Your mom is spanking you now.",x:["Your mom has already spanking you.","Your mom has already spanked you."]},
  tnB:{f:[{l:"換過去",b:[["is → was","A"],["has → had","A"],["will → would","A"]]},{l:"後面不動",b:[["doing / done / 原形","V"]]}],ex:"Your mom was spanking you at 9 last night.",x:["Your mom was spanked you at 9 last night.","Your mom was spanking you at 9 last night."]}
 });
 

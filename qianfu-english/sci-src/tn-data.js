@@ -19,7 +19,7 @@ const TA={
   run:{b:"run",s3:"runs",p:"ran",pp:"run",ing:"running",o:"in the park",zh:"在公園跑步",zhp:"在公園跑了步",zhd:"在公園跑完步",ic:"🏃"},
   swim:{b:"swim",s3:"swims",p:"swam",pp:"swum",ing:"swimming",o:"in the pool",zh:"在泳池游泳",zhp:"在泳池游了泳",zhd:"在泳池游完泳",ic:"🏊"},
   drink:{b:"drink",s3:"drinks",p:"drank",pp:"drunk",ing:"drinking",o:"my milk",zh:"喝我的牛奶",zhp:"喝了我的牛奶",zhd:"喝完我的牛奶",ic:"🥛"},
-  do:{b:"do",s3:"does",p:"did",pp:"done",ing:"doing",o:"homework",zh:"寫功課",zhp:"寫了功課",zhd:"寫完功課",ic:"📚"},
+  do:{b:"do",s3:"does",p:"did",pp:"done",ing:"doing",o:"my homework",zh:"寫功課",zhp:"寫了功課",zhd:"寫完功課",ic:"📚"},
   play:{b:"play",s3:"plays",p:"played",pp:"played",ing:"playing",o:"video games",zh:"打電動",zhp:"打了電動",zhd:"打完電動",ic:"🎮"},
   clean:{b:"clean",s3:"cleans",p:"cleaned",pp:"cleaned",ing:"cleaning",o:"the room",zh:"打掃房間",zhp:"打掃了房間",zhd:"打掃完房間",ic:"🧹"}
 };
@@ -37,7 +37,7 @@ const TN={
 const TN_KEYS=["tn1","tn2","tn3","tn4","tn5","tn6","tn7","tn8"];
 const TN_CORE=["tn1","tn2","tn3","tn4","tn6"];
 /* 時間 × 樣子 → 時態（變身機的兩個轉盤） */
-const TN_TIME=[["now","現在"],["past","過去"],["fut","未來"],["pfut","過去看未來"]];
+const TN_TIME=[["now","現在"],["past","過去"],["fut","未來"],["pfut","過去說的未來"]];
 const TN_ASP=[["plain","一般"],["ing","正在"],["done","已經"]];
 const TN_GRID={"now|plain":"tn1","past|plain":"tn2","fut|plain":"tn3","now|ing":"tn4","past|ing":"tn5","now|done":"tn6","past|done":"tn7","pfut|plain":"tn8"};
 const TN_POS={};Object.keys(TN_GRID).forEach(k=>{TN_POS[TN_GRID[k]]=k.split("|");});
@@ -64,7 +64,8 @@ function tnSent(sk,ak,tk){const t=tnBuild(sk,ak,tk).map(x=>x[0]).join(" ")+".";r
 /* 動詞那一段（填空題的答案） */
 function tnVP(sk,ak,tk){return tnBuild(sk,ak,tk).filter(x=>x[1]==="A"||x[1]==="V"||(x[0]==="already")).map(x=>x[0]).join(" ");}
 /* 中文：照卡片的說法，紅圈包起來 */
-function tnZh(sk,ak,tk,html){
+function tnZh(sk,ak,tk,html){return tnZh0(sk,ak,tk,html).replace(/正在<\/span>在/,"正在</span>").replace(/正在在/,"正在");}
+function tnZh0(sk,ak,tk,html){
   const S=TS[sk].zh,Z=tnObjZh(sk,ak,"zh"),P=tnObjZh(sk,ak,"zhp"),D=tnObjZh(sk,ak,"zhd");
   const c=w=>html?'<span class="tnc">'+w+"</span>":w;
   switch(tk){
@@ -88,7 +89,7 @@ function tnWrite(id,r,sk,ak,tk,adv){
   toks.forEach(x=>{const inVP=x[1]==="A"||x[1]==="V"||x[0]==="already";if(inVP){if(!put){q.push("___");put=true;}}else q.push(x[0]);});
   let qs=q.join(" ")+".";qs=qs.charAt(0).toUpperCase()+qs.slice(1);
   const hint=(tk==="tn6"||tk==="tn7")?"already / "+TA[ak].b:TA[ak].b;
-  return {id,s:"C",r,t:"time",mode:"write",adv:!!adv,sk,ak,tk,q:qs+" ("+hint+")",a:tnVP(sk,ak,tk),f:tnSent(sk,ak,tk),zh:tnZh(sk,ak,tk),w:tnWhy(tk)};
+  return {id,s:"C",r,t:"time",mode:"write",adv:!!adv,sk,ak,tk,q:qs+" ("+hint+")",a:tnVP(sk,ak,tk)+"||"+tnSent(sk,ak,tk),f:tnSent(sk,ak,tk),zh:tnZh(sk,ak,tk),w:tnWhy(tk)};
 }
 function tnBuildQ(id,r,sk,ak,tk,extra){
   const toks=tnBuild(sk,ak,tk);
@@ -97,6 +98,9 @@ function tnBuildQ(id,r,sk,ak,tk,extra){
   const s=tnSent(sk,ak,tk);
   let alt=[s];
   if(["tn1","tn2","tn3","tn4","tn5"].indexOf(tk)>-1){const tw=toks[toks.length-1][0];alt.push(tw+" "+s.replace(" "+tw+".","").replace(/^./,m=>m.toLowerCase()));}
+  if(tk==="tn6"||tk==="tn7"){const noAl=s.replace(" already ",' ');
+    if(tk==="tn6")alt.push(noAl.replace(/\.$/," already."));
+    else{alt.push(noAl.replace(" before school."," already before school."));alt.push("Before school "+s.replace(" before school.",".").replace(/^./,m=>m.toLowerCase()));}}
   return {id,s:"D",r,t:"build",sk,ak,tk,tiles,extra,q:tnZh(sk,ak,tk),a:alt.join("||"),f:s,zh:tnZh(sk,ak,tk),w:tnWhy(tk)};
 }
 /* 紅圈偵探：[題目, 時間線索, 正確, [錯1, 錯2], 時態, 中文] */
@@ -128,13 +132,13 @@ const TN_RULES={
   tn8:tnRule("tn8",{why:"站在過去（昨天）說「之後要做」的事用過去未來式：would ＋ 原形。把 will 換成 would，就是「過去說的未來」。常常跟 said、told 一起出現。",
     trap:["would 後面用原形：would spank（不是 would spanked）","紅圈：said / told … would"]})
 };
-const TN_SUM5={id:"tnA",name:"總表：第一個字管時間，後面管樣子",
-  formula:'<b>第一個字管時間</b>：spanks / is / has（現在）→ spanked（過去）→ will（未來）<br><b>後面管樣子</b>：doing＝正在、done＝已經',
+const TN_SUM5={id:"tnA",name:"總表：動詞的第一個字管時間，後面管樣子",
+  formula:'<b>動詞的第一個字管時間</b>：spanks / is / has（現在）→ spanked（過去）→ will（未來）<br><b>後面管樣子</b>：doing＝正在、done＝已經',
   why:"5 個時態不用死背。先問兩個問題：① 什麼時候？（現在、過去、未來）② 什麼樣子？（一般、正在、已經）。兩個答案拼起來就是時態。",
   ex:[["Your mom is spanking you now.","你媽正在揍你。"]],trap:["正在 → be ＋ doing","已經 → have / has ＋ done"],demo:[]};
 const TN_SUM8={id:"tnB",name:"8 大時態總表：is→was、have→had、will→would",
   formula:'把第一個字換成過去：<b>is → was</b>（正在）、<b>has → had</b>（已經）、<b>will → would</b>（要）<br>後面的 doing / done / 原形 都不用動',
-  why:"⑤⑦⑧ 都是把 ④⑥③ 的第一個字換成過去式：is spanking → was spanking、has spanked → had spanked、will spank → would spank。第一個字管時間，後面管樣子。",
+  why:"⑤⑦⑧ 都是把 ④⑥③ 的第一個字換成過去式：is spanking → was spanking、has spanked → had spanked、will spank → would spank。動詞的第一個字管時間，後面管樣子。",
   ex:[["Your mom was spanking you at 9 last night.","你媽昨晚 9 點正在揍你。"]],trap:["was / were 跟著主詞：I / he → was；you / they → were","had、would 誰都一樣"],demo:[]};
 
 /* ---------- 單元 u5：基本 5 個 ---------- */
@@ -170,7 +174,7 @@ items:[
    .map((x,i)=>tnBuildQ("g5-D"+(i+1),x[2],x[0],x[1],x[2],x[3])),
  tnMC("g5-X1","tnA","「正在」要用哪個公式？",["be + doing","have / has + done","will + do"],"Your mom is spanking you now.","你媽正在揍你。","正在 → be＋doing。"),
  tnMC("g5-X2","tnA","「已經」要用哪個公式？",["have / has + done","be + doing","did"],"Your mom has already spanked you.","你媽已經揍完你了。","已經 → have / has＋done（第三態）。"),
- tnMC("g5-X3","tnA","Your mom spanks you every day. 紅圈換成「昨天」，動詞要變成？",["spanked","spanks","is spanking"],"Your mom spanked you yesterday.","昨天你媽揍了你。","第一個字管時間：昨天 → 過去式 spanked。"),
+ tnMC("g5-X3","tnA","Your mom spanks you every day. 紅圈換成「昨天」，動詞要變成？",["spanked","spanks","is spanking"],"Your mom spanked you yesterday.","昨天你媽揍了你。","動詞的第一個字管時間：昨天 → 過去式 spanked。"),
  tnMC("g5-X4","tnA","I ___ already eaten my cookies.",["have","has","am"],"I have already eaten my cookies.","我已經吃完我的餅乾了。","已經＋I → have。"),
  tnMC("g5-X5","tnA","Your mom ___ spanking you now.",["is","are","has"],"Your mom is spanking you now.","你媽正在揍你。","正在＋你媽一個人 → is。"),
  tnMC("g5-X6","tnA","「你媽等一下要揍你」要用？",["will spank","spanks","has spanked"],"Your mom will spank you soon.","你媽等一下要揍你。","等一下要 → will＋原形。")
@@ -195,12 +199,12 @@ items:[
    .map((x,i)=>tnDetect("g6-B"+(i+1),x)),
  ...[["mom","spank","tn5"],["mom","spank","tn7"],["mom","spank","tn8"],["cat","eat","tn4"],["bro","swim","tn6"],["dad","sing","tn2"]].map((x,i)=>tnTap("g6-C"+(i+1),x[2],x[0],x[1],x[2],true)),
  ...[["bro","play","tn5"],["cat","drink","tn7"],["dad","clean","tn8"],["I","run","tn5"],["mom","write","tn7"]].map((x,i)=>tnWrite("g6-C"+(i+7),x[2],x[0],x[1],x[2],true)),
- ...[["mom","spank","tn5",["is","spanked"]],["mom","spank","tn7",["has","spank"]],["mom","spank","tn8",["will","spanked"]],["I","swim","tn5",["were","swam"]],["cat","eat","tn7",["ate","has"]],["dad","do","tn8",["will","did"]]]
+ ...[["mom","spank","tn5",["is","spanked"]],["mom","spank","tn7",["has","spank"]],["mom","spank","tn8",["wills","spanked"]],["I","swim","tn5",["were","swam"]],["cat","eat","tn7",["ate","has"]],["dad","do","tn8",["wills","did"]]]
    .map((x,i)=>tnBuildQ("g6-D"+(i+1),x[2],x[0],x[1],x[2],x[3])),
  tnMC("g6-X1","tnB","Your mom is spanking you. 把 is 換成 was，變成？",["你媽昨晚 9 點正在揍你","你媽正在揍你","你媽已經揍完你了"],"Your mom was spanking you at 9 last night.","你媽昨晚 9 點正在揍你。","is → was：⑤ 過去進行式。"),
  tnMC("g6-X2","tnB","Your mom has spanked you. 把 has 換成 had，變成？",["你媽上學前已經揍完你了","昨天你媽揍了你","你媽正在揍你"],"Your mom had already spanked you before school.","你媽上學前已經揍完你了。","has → had：⑦ 過去完成式。"),
  tnMC("g6-X3","tnB","Your mom will spank you. 把 will 換成 would，變成？",["你媽昨天說今天要揍你","你媽等一下要揍你","你媽天天揍你"],"Yesterday, your mom said she would spank you today.","你媽昨天說今天要揍你。","will → would：⑧ 過去未來式。"),
- tnMC("g6-X4","tnB","「第一個字」管什麼？",["時間（現在、過去、未來）","樣子（正在、已經）","主詞是誰"],"Your mom was spanking you at 9 last night.","你媽昨晚 9 點正在揍你。","第一個字管時間，後面管樣子。"),
+ tnMC("g6-X4","tnB","動詞的「第一個字」管什麼？",["時間（現在、過去、未來）","樣子（正在、已經）","主詞是誰"],"Your mom was spanking you at 9 last night.","你媽昨晚 9 點正在揍你。","動詞的第一個字管時間，後面管樣子。"),
  tnMC("g6-X5","tnB","doing 和 done 管什麼？",["樣子：doing 正在、done 已經","時間","人數"],"Your mom has already spanked you.","你媽已經揍完你了。","後面管樣子：doing＝正在，done＝已經。"),
  tnMC("g6-X6","tnB","Yesterday, Dad said he ___ take me to the zoo today.",["would","was","has"],"Yesterday, Dad said he would take me to the zoo today.","爸爸昨天說今天要帶我去動物園。","昨天說今天要 → would＋原形。")
 ]});

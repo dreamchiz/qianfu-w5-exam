@@ -11,7 +11,7 @@ function tlHTML(o){
   const who=o.who||"👩💥";
   if(k==="tn1")m=[10,30,50,74,94].map((x,i)=>mk(x,"💥",i===2?"天天":"","d"+i)).join("");
   else if(k==="tn6")m='<div class="tlrg" style="left:34%;width:28%"></div>'+mk(62,"✅"+who.slice(-2),"已經");
-  else if(k==="tn7")m='<div class="tlrg" style="left:4%;width:14%"></div>'+mk(17,"✅","上學前已經")+mk(33,"🏫","");
+  else if(k==="tn7")m='<div class="tlrg" style="left:4%;width:14%"></div>'+mk(15,"✅","上學前已經")+mk(38,"🏫","");
   else if(k==="tn8")m='<div class="tlarc" style="left:34%;width:28%"></div>'+mk(34,"💬","昨天說")+mk(62,who,"今天要","late");
   else if(k&&TN_X[k]!=null)m=mk(TN_X[k],(k==="tn5"?"🕘":"")+who,TN[k].c);
   return '<div class="tl'+(o.small?" sm":"")+'"><div class="tlln"></div><div class="tlnow"></div>'+m+
@@ -38,6 +38,7 @@ const TN_TYPES={
     const k=tm&&as?TN_GRID[tm+"|"+as]:null;
     if(!tm||!as){$("#tnpv").innerHTML='<div class="tnsent">'+tnTokHtml([[TS[it.sk].en,"S"],["("+TA[it.ak].b+")","V"],[tnObj(it.sk,it.ak),"O"]])+'</div><div class="tnhint">轉兩個轉盤，句子就會變身</div>';$("#tnok").disabled=true;return;}
     if(!k){$("#tnpv").innerHTML='<div class="tnhint" style="padding:14px 0">這一格要上國中才會學 🤫<br>換一個轉盤試試</div>';$("#tnok").disabled=true;return;}
+    if(!it.adv&&TN_CORE.indexOf(k)<0){$("#tnpv").innerHTML='<div class="tnhint" style="padding:14px 0">'+TN[k].no+" "+TN[k].name+' 是進階單元才會學的 🔒<br>這一題用不到它，換一個轉盤試試</div>';$("#tnok").disabled=true;return;}
     $("#tnpv").innerHTML='<div class="tnsent">'+tnTokHtml(tnBuild(it.sk,it.ak,k))+'</div><div class="tnlab">'+TN[k].no+" "+TN[k].name+"　<b>"+TN[k].f+"</b></div>";
     $("#tnok").disabled=false;
   };
@@ -72,7 +73,7 @@ const TN_TYPES={
     }else if(c.test){
       clueOk=false;tapped=b.textContent;b.classList.add("sel");box.querySelectorAll("[data-w]").forEach(x=>x.disabled=true);step2();
     }else{
-      if(clueOk===null){clueOk=false;tapped=b.textContent;}
+      tapped=b.textContent;
       b.classList.add("miss");b.disabled=true;
       $("#tnst2").innerHTML='<div class="ahint">💡 找跟「時間」有關的字：什麼時候發生的？</div>';
     }
@@ -110,7 +111,7 @@ const TN_TYPES={
   }else{
     box.innerHTML=c.head+'<div class="paper"><div class="qtype">⏳ 時光機停在這裡，寫出動詞那一段</div>'+tlHTML({mark:it.tk,who:tnWho(it.sk,it.ak)})+
       '<p class="qtext" style="font-size:18px;text-align:left;margin-top:6px">'+it.q.replace("___",'<span class="gap">______</span>')+"</p>"+
-      '<input class="bl gin" id="tnin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="寫動詞那一段" style="width:100%;font-size:18px;padding:10px;box-sizing:border-box"></div>'+
+      '<input class="bl gin" id="tnin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+(it.tk==="tn6"||it.tk==="tn7"?"already 放中間，例：has already eaten":"寫動詞那一段")+'" style="width:100%;font-size:18px;padding:10px;box-sizing:border-box"></div>'+
       '<div class="row"><button class="btn gold" id="tnok">'+(c.test?"下一題":"送出答案")+"</button></div><div id=\"gvd\"></div>";
     const inp=$("#tnin");setTimeout(()=>inp.focus(),60);
     inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#tnok").click();}});
@@ -141,13 +142,13 @@ function tnToy(){
   const st=tnToy.st||(tnToy.st={sk:"mom",ak:"spank",tm:"now",as:"plain"});
   setTop("🎛️ 時態變身機",true);window.scrollTo(0,0);
   const row=(lab,key,list)=>'<div class="tndial wrap"><span>'+lab+"</span>"+list.map(x=>'<button class="tnd'+(st[key]===x[0]?" on":"")+'" data-'+key+'="'+x[0]+'">'+x[1]+"</button>").join("")+"</div>";
-  app.innerHTML='<p class="muted" style="margin:14px 0 8px">自己轉轉看！口訣：<b style="color:#fff">第一個字管時間，後面管樣子</b></p>'+
+  app.innerHTML='<p class="muted" style="margin:14px 0 8px">自己轉轉看！口訣：<b style="color:#fff">動詞的第一個字管時間，後面管樣子</b></p>'+
     '<div class="paper tnmach"><div id="tnpv"></div></div>'+
     '<div class="paper">'+row("⏰ 時間","tm",TN_TIME)+row("🎭 樣子","as",TN_ASP)+
     row("🙋 誰","sk",Object.keys(TS).map(k=>[k,TS[k].zh]))+row("🎬 做什麼","ak",Object.keys(TA).map(k=>[k,TA[k].ic+" "+TA[k].zh]))+"</div>"+
     '<h3 style="margin-top:16px">📋 8 大時態總表</h3><div class="paper"><table class="tngrid"><tr><th></th><th>現在</th><th>過去</th><th>未來</th></tr>'+
     TN_ASP.map(a=>"<tr><th>"+a[1]+"</th>"+["now","past","fut"].map(t=>{const k=TN_GRID[t+"|"+a[0]];return "<td>"+(k?'<button class="tncell" data-cell="'+t+"|"+a[0]+'"><b>'+TN[k].no+"</b> "+TN[k].f+"<i>"+TN[k].c+"</i></button>":"<span class=\"muted\">—</span>")+"</td>";}).join("")+"</tr>").join("")+
-    '</table><p style="font-size:13px;color:var(--soft);margin:8px 0 0">⑧ 過去看未來：<b>would do</b>（昨天說今天要）</p></div>';
+    '</table><p style="font-size:13px;color:var(--soft);margin:8px 0 0">⑧ 過去說的未來：<b>would do</b>（昨天說今天要）</p></div>';
   const draw=()=>{
     app.querySelectorAll(".tnd").forEach(b=>{const k=Object.keys(b.dataset)[0];b.classList.toggle("on",st[k]===b.dataset[k]);});
     const k=TN_GRID[st.tm+"|"+st.as];
