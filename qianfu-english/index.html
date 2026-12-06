@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="qf-build" content="sci-20261206-062512">
+<meta name="qf-build" content="sci-20261206-064920">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>English Talent Season · 千賦的英文闖關</title>
 <style>
@@ -517,6 +517,67 @@ details.sci-wi summary{cursor:pointer;list-style:none}
 details.sci-wi summary::-webkit-details-marker{display:none}
 details.sci-wi[open] summary .muted{display:none}
 .item.sci-wi .sci-exp{box-shadow:none;margin-top:8px}
+
+/* ===== 動詞三態（考試版） ===== */
+.vbhead .vbtitle,.vbintro .vbtitle{font-size:20px;font-weight:800;color:var(--ink)}
+.vbtitle small{display:block;font-size:13px;font-weight:600;color:var(--soft);margin-top:2px}
+.vbhow{font-size:15px;line-height:1.6;color:var(--ink);margin:8px 0}
+.vbrule{font-size:13px;line-height:1.6;color:var(--soft);margin:8px 0 0}
+.vbpass{margin-top:8px;padding:10px 12px;border-radius:10px;background:#FFF1C9;color:#5B3B00;font-weight:800;font-size:15px}
+.vbstat{display:flex;gap:8px;margin-top:6px}
+.vbstat div{flex:1;background:rgba(36,28,26,.05);border-radius:10px;padding:8px 4px;text-align:center}
+.vbstat b{display:block;font-size:19px;color:var(--ink)}
+.vbstat span{font-size:12px;color:var(--soft)}
+.vbgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vbg{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:10px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;font-size:14px;cursor:pointer;min-height:76px}
+.vbg .ic{font-size:20px;line-height:1}
+.vbg b{font-size:14px;line-height:1.35}
+.vbg i{font-style:normal;font-size:12px;opacity:.7}
+.vbg.done{background:rgba(63,191,143,.18);border-color:rgba(63,191,143,.55)}
+.vbg.now{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,194,67,.25)}
+.vbtab{background:var(--paper);border-radius:12px;overflow:hidden}
+.vbtr{display:grid;grid-template-columns:30px 1fr 1fr 1fr;gap:4px;width:100%;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);padding:9px 10px;font-size:15px;font-weight:700;cursor:pointer}
+.vbtr:last-child{border-bottom:0}
+.vbtr .no{font-size:13px;color:var(--soft);font-weight:600}
+.vbtr em{grid-column:2 / 5;font-style:normal;font-weight:400;font-size:12px;color:var(--soft);margin-top:-2px}
+.vbchg{color:#D2401F}
+.vbanim{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 2px;flex-wrap:nowrap}
+.vbanim .ch{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:21px;font-weight:800;color:var(--ink);opacity:0}
+.vbanim .ar{font-size:20px;color:var(--soft);opacity:0}
+.vbanim.go .c1{animation:vbin .5s .2s forwards}
+.vbanim.go .a1{animation:vbin .3s 1.1s forwards}
+.vbanim.go .c2{animation:vbin .5s 1.4s forwards}
+.vbanim.go .a2{animation:vbin .3s 2.3s forwards}
+.vbanim.go .c3{animation:vbin .5s 2.6s forwards}
+@keyframes vbin{0%{opacity:0;transform:translateY(14px) scale(.7)}70%{opacity:1;transform:translateY(-3px) scale(1.08)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.vbanim .ch,.vbanim .ar{opacity:1!important;animation:none!important}}
+.vblabels{display:flex;justify-content:center;gap:22px;font-size:12px;color:var(--soft)}
+.vbtipbig{font-size:16px;font-weight:700;line-height:1.55;color:var(--ink);margin:12px 0 4px;text-align:center}
+.vbnote{font-size:14px;line-height:1.6;color:#5B3B00;background:#FFF1C9;border-radius:10px;padding:8px 10px;margin:8px 0 0}
+.vbq .vbhelp{display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.vbq .vbpic{font-size:30px}
+.vbask{text-align:center;font-size:15px;color:var(--soft);margin:2px 0 10px}
+.vb3row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.vbc{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 5px 8px;text-align:center;min-width:0}
+.vbc.given{background:#FFF1C9;border-color:#E8B93A}
+.vbc .lb{font-size:12px;color:var(--soft);margin-bottom:4px;font-weight:700}
+.vbc .gv{font-size:19px;font-weight:800;color:#5B3B00;padding:6px 0;word-break:break-word;line-height:1.25}
+.vbin{width:100%;box-sizing:border-box;font-size:17px;padding:9px 4px;border:2px solid var(--line);border-radius:8px;text-align:center;font-family:inherit;color:var(--ink);background:#fff}
+.vbin:focus{outline:none;border-color:var(--sky)}
+.vbin.right{border-color:var(--mint);background:rgba(63,191,143,.12)}
+.vbin.wrong{border-color:var(--coral);background:rgba(242,96,76,.1);text-decoration:line-through}
+.vbfix{font-size:15px;font-weight:800;color:#0B6B47;margin-top:4px;word-break:break-word}
+.vbfix:empty{display:none}
+.vbans{font-size:17px;font-weight:800}
+.vbtip{margin-top:6px;font-size:14px}
+.vbwrong{background:var(--paper);border-radius:12px;padding:10px;margin-bottom:8px;color:var(--ink)}
+.vbwt{font-size:15px;margin-bottom:6px}
+.vbwt i{font-style:normal;font-size:12px;color:var(--soft)}
+.vb3row.small .gv{font-size:16px;padding:2px 0}
+.vb3row.small .okv{font-size:15px;font-weight:800;color:#0B6B47;word-break:break-word}
+.vb3row.small .badv{font-size:14px;color:#B3261E;text-decoration:line-through;word-break:break-word}
+@media (max-width:360px){.vbin{font-size:15px}.vbc .gv{font-size:16px}.vbanim .ch{font-size:18px;padding:6px 7px}}
+.verdict .spk{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px}
 </style>
 </head>
 <body>
@@ -2854,7 +2915,7 @@ function syncMerge(a,b,bNewer,path){
   if(typeof a==="number"&&typeof b==="number")return Math.max(a,b);
   return bNewer?b:a;
 }
-const SYNC_SAFE={vscore:1,home:1,map:1,gram:1,miss:1,book:1,badge:1,ghist:1,set:1,sci:1};
+const SYNC_SAFE={vscore:1,home:1,map:1,gram:1,miss:1,book:1,badge:1,ghist:1,set:1,sci:1,verbs:1};
 function syncSafe(){return SYNC_SAFE[V.n]&&!V.run;}
 function syncDot(state){
   const d=document.getElementById("syncdot");if(!d)return;
@@ -3091,6 +3152,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go({n:b.dataset
 $("#back").onclick=()=>{
   $("#pop").classList.add("hide");
   if(V.n==="sci"){sciBack();return;}
+  if(V.n==="verbs"&&V.run){go({n:"verbs"});return;}
   if(V.n==="gunit"&&gIsFlow(GUN(V.u))&&(V.run||V.tab!=="path")){go({n:"gunit",u:V.u,tab:(V.run&&(V.tab==="type"||V.tab==="test"))?V.tab:"path"});return;}
   if(V.n==="gunit"&&V.run){go({n:"gunit",u:V.u,tab:V.tab});return;}
   if(V.n==="gram"&&V.run){go({n:"gram"});return;}
@@ -3139,7 +3201,7 @@ function renderMap(){
         stops+='<div class="stop '+(vp.done?"done":"")+'"><div class="dot">'+(vp.done?"🔤":"")+'</div>'+
           '<button class="tile match" data-verbs="1"><div class="h"><b>動詞三態總複習</b>'+
           "<span>"+(vp.done?"🔤 已完成":pct(vp.all)+"%")+"</span></div>"+
-          '<div class="sub">全學期 '+verbPool().length+" 個動詞的三態學習、複習與測驗（獨立計分）</div>"+
+          '<div class="sub">老師的 '+verbPool().length+" 個不規則動詞：給一個寫另外兩個 · 測驗 50 題 100 分過關</div>"+
           '<div class="bar"><i style="width:'+pct(vp.all)+'%"></i></div></button></div>';
       }
     }
@@ -3524,7 +3586,14 @@ function renderMiss(){
   const mt=V.mt||"v",gw=gActiveWrong().length;
   const mtabs='<div class="tabs2"><button data-mt="v" aria-pressed="'+(mt==="v")+'">單字（'+Object.keys(S.miss).length+'）</button>'+
     '<button data-mt="g" aria-pressed="'+(mt==="g")+'">文法（'+gw+"）</button>"+
-    '<button data-mt="s" aria-pressed="'+(mt==="s")+'">自然（'+sciActiveWrong().length+"）</button></div>";
+    '<button data-mt="s" aria-pressed="'+(mt==="s")+'">自然（'+sciActiveWrong().length+"）</button>"+
+    '<button data-mt="vb" aria-pressed="'+(mt==="vb")+'">動詞（'+vbActiveMiss().length+"）</button></div>";
+  if(mt==="vb"){
+    app.innerHTML="<h2>錯題本</h2>"+mtabs+vbMissHtml();
+    app.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>go({n:"miss",mt:b.dataset.mt}));
+    if($("#vbdall"))$("#vbdall").onclick=()=>vbDrill(vbActiveMiss());
+    return;
+  }
   if(mt==="s"){
     app.innerHTML="<h2>錯題本</h2>"+mtabs+sciMissHtml();
     app.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>go({n:"miss",mt:b.dataset.mt}));
@@ -3611,7 +3680,7 @@ function renderBadge(){
     '<div class="nm">全部 '+SEMESTER_WEEKS.length+" 課混合<br>"+(b.finalGot?"已通過":"未解鎖")+"</div></div></div>"+
     '<h3 style="margin-top:22px">動詞三態</h3><div class="bgrid">'+
     '<div class="bcell '+(b.vb?"got":"")+'"><div class="ic">🔤</div>'+
-    '<div class="nm">全學期動詞三態<br>'+(b.vb?"已通過":"未解鎖")+"</div></div></div>"+
+    '<div class="nm">動詞三態 115 個<br>'+(b.vb?"已通過":"未解鎖")+"</div></div></div>"+
     '<h3 style="margin-top:22px">學期總冠軍</h3><div class="bgrid">'+
     '<div class="bcell champ '+(b.champ?"got":"")+'"><div class="ic">🏅</div>'+
     '<div class="nm">SEASON CHAMPION<br>'+(b.champ?"全學期完全通關！":"集滿全部 "+TOTAL_BADGES+" 個榮譽解鎖")+"</div></div></div>"+
@@ -3662,155 +3731,470 @@ function renderSet(){
     S={prog:{},book:[],miss:{}};save();toast("已清除");go({n:"home"});}};
 }
 
-/* ==================== 動詞三態總複習（獨立於課程，橫跨全學期） ==================== */
-function verbPool(){
-  return LESSONS.flatMap(l=>l.words)
-    .filter(w=>w.pos==="verb"&&w.forms&&w.forms.includes("·"))
-    .map(w=>{
-      const parts=w.forms.split("·").map(s=>s.trim());
-      return {w:parts[0],zh:w.zh,def:w.def,defZh:w.defZh,base:parts[0],past:parts[1]||parts[0]};
-    });
+/* ==================== 動詞三態（老師的 Irregular Verbs 表 1–115） ====================
+   每行：編號|原形|過去式|過去分詞|中文|圖|組別
+   「/」＝兩個都對（例：was/were、beat/beaten、sewed/sewn、do/does）
+   原形欄的括號只是顯示用，不用寫（be (is/am/are) 只要寫 be） */
+const VB_RAW=`
+1|be (is/am/are)|was/were|been|是；在|🙋|15
+2|beat|beat|beat/beaten|打敗；打|🥊|2
+3|become|became|become|變成|🐛🦋|2
+4|begin|began|begun|開始|🏁|3
+5|bend|bent|bent|彎曲|🥄|7
+6|bite|bit|bitten|咬|🦷|12
+7|blow|blew|blown|吹|🌬️|6
+8|break|broke|broken|打破|💔|13
+9|bring|brought|brought|帶來|🎁|5
+10|build|built|built|建造|🏗️|7
+11|burn|burnt|burnt|燃燒；燒傷|🔥|7
+12|buy|bought|bought|買|🛒|5
+13|catch|caught|caught|接住；抓到|⚾|5
+14|choose|chose|chosen|選擇|👉|13
+15|come|came|come|來|🚶|2
+16|cost|cost|cost|花費（錢）|💰|1
+17|cut|cut|cut|切；剪|✂️|1
+18|dig|dug|dug|挖|⛏️|4
+19|do/does|did|done|做|✅|15
+20|draw|drew|drawn|畫|✏️|6
+21|drink|drank|drunk|喝|🥤|3
+22|drive|drove|driven|開車|🚗|12
+23|eat|ate|eaten|吃|🍔|14
+24|fall|fell|fallen|掉落；跌倒|🍂|14
+25|feed|fed|fed|餵|🐟|9
+26|feel|felt|felt|感覺|🤗|8
+27|fight|fought|fought|打架；奮鬥|🤺|5
+28|find|found|found|找到|🔍|10
+29|fly|flew|flown|飛|✈️|6
+30|forget|forgot|forgotten|忘記|🤔|13
+31|forgive|forgave|forgiven|原諒|🤝|12
+32|get|got|got|得到|📦|10
+33|give|gave|given|給|🎁|12
+34|go/goes|went|gone|去|🏃|15
+35|grow|grew|grown|長大；種植|🌱|6
+36|hang|hung|hung|掛|🖼️|4
+37|have/has|had|had|有；吃|🎒|11
+38|hear|heard|heard|聽到|👂|11
+39|hide|hid|hidden|躲藏|🙈|12
+40|hit|hit|hit|打；撞|🏏|1
+41|hold|held|held|拿著；握|✊|10
+42|hurt|hurt|hurt|受傷；弄痛|🤕|1
+43|keep|kept|kept|保持；保存|🔒|8
+44|know|knew|known|知道|💡|6
+45|lay|laid|laid|放置；下（蛋）|🥚|11
+46|leave|left|left|離開；留下|🚪|8
+47|lend|lent|lent|借出|📚|7
+48|let|let|let|讓|🙆|1
+49|lie|lay|lain|躺|🛌|14
+50|lose|lost|lost|遺失；輸|😢|8
+51|make|made|made|做；製造|🧁|11
+52|meet|met|met|遇見；見面|👋|9
+53|mistake|mistook|mistaken|弄錯；誤認|❌|14
+54|pay|paid|paid|付錢|💳|11
+55|put|put|put|放|📥|1
+56|quit|quit|quit|放棄；停止|🛑|1
+57|read|read|read|讀|📖|1
+58|ride|rode|ridden|騎|🚲|12
+59|ring|rang|rung|（鈴）響；打電話|🔔|3
+60|rise|rose|risen|上升；升起|🌅|12
+61|run|ran|run|跑|🏃‍♂️|2
+62|say|said|said|說|💬|11
+63|see|saw|seen|看見|👀|14
+64|seek|sought|sought|尋找|🧭|5
+65|sell|sold|sold|賣|🏷️|11
+66|send|sent|sent|寄；送|📮|7
+67|set|set|set|設定；放置|⏰|1
+68|sew|sewed|sewed/sewn|縫|🧵|6
+69|shake|shook|shaken|搖動|🤝|14
+70|shine|shone|shone|發光；照耀|☀️|9
+71|shoot|shot|shot|射擊；射門|🎯|9
+72|show|showed|shown|給…看；展示|📺|6
+73|shrink|shrank|shrunk|縮小|👕|3
+74|shut|shut|shut|關上|🚪|1
+75|sing|sang|sung|唱歌|🎤|3
+76|sink|sank|sunk|下沉|⚓|3
+77|sit|sat|sat|坐|💺|10
+78|sleep|slept|slept|睡覺|😴|8
+79|smell|smelt|smelt|聞；有…氣味|👃|7
+80|speak|spoke|spoken|說（話）|🗣️|13
+81|spell|spelt|spelt|拼字|🔤|7
+82|spend|spent|spent|花（時間、錢）|⌛|7
+83|spill|spilt|spilt|灑出|🥛|7
+84|stand|stood|stood|站|🗽|10
+85|steal|stole|stolen|偷|🦹|13
+86|stick|stuck|stuck|黏；卡住|📌|4
+87|strike|struck|struck|打；敲擊|⚡|4
+88|sweep|swept|swept|掃|🧹|8
+89|swim|swam|swum|游泳|🏊|3
+90|swing|swung|swung|搖擺；盪|🐒|4
+91|take|took|taken|拿；帶走|🤲|14
+92|teach|taught|taught|教|👩‍🏫|5
+93|tear|tore|torn|撕破|📄|13
+94|tell|told|told|告訴|🗨️|11
+95|think|thought|thought|想；認為|💭|5
+96|throw|threw|thrown|丟；投|🏀|6
+97|understand|understood|understood|了解；懂|👍|10
+98|wake|woke|woken|醒來；叫醒|⏰|13
+99|wear|wore|worn|穿；戴|🧥|13
+100|win|won|won|贏|🏆|4
+101|wind|wound|wound|上發條；纏繞|🧶|10
+102|write|wrote|written|寫|✍️|12
+103|deal|dealt|dealt|處理；發（牌）|🃏|8
+104|bleed|bled|bled|流血|🔴|9
+105|flee|fled|fled|逃走|🏃‍♀️|9
+106|lead|led|led|帶領|🚩|9
+107|mean|meant|meant|意思是|❓|8
+108|sting|stung|stung|（蜂）螫；刺痛|🐝|4
+109|spin|spun|spun|旋轉|🌀|4
+110|bind|bound|bound|綁；捆|🎀|10
+111|grind|ground|ground|磨碎|☕|10
+112|ground|grounded|grounded|禁足；（飛機）停飛|🚫|15
+113|spring|sprang|sprung|跳；彈起|🐸|3
+114|wound|wounded|wounded|使受傷|🏥|15
+115|weep|wept|wept|哭泣|😭|8
+`;
+/* 15 組：依「怎麼變」分組，同一組的變法一樣，比較好記
+   f = 動畫示範的字；tip = 一句話口訣 */
+const VB_GROUPS=[
+ null,
+ {t:"三態都一樣",ic:"🟰",f:["cut","cut","cut"],tip:"三個長得一模一樣！表上打 ＊ 的字都是這種。",note:"read 拼法一樣，但過去式、過去分詞唸成「red」。"},
+ {t:"頭尾一樣",ic:"🔁",f:["come","came","come"],tip:"原形和過去分詞一樣，只有中間的過去式不同。",note:"beat 比較特別：beat · beat · beat 或 beaten 都可以。"},
+ {t:"i → a → u",ic:"🎵",f:["sing","sang","sung"],tip:"像唱歌一樣：i、a、u。sing · sang · sung",note:"swim → swam → swum 也是喔。"},
+ {t:"變成 u、u",ic:"🐝",f:["sting","stung","stung"],tip:"過去式和過去分詞都變成 u。",note:"win 比較特別：win · won · won（是 o）。hang → hung。"},
+ {t:"-ought / -aught",ic:"💭",f:["think","thought","thought"],tip:"後面兩個都是 -ought 或 -aught，唸起來都是「ɔt」。",note:"有 a 的只有 catch → caught、teach → taught，其他都是 -ought。"},
+ {t:"-ew → -own",ic:"🌬️",f:["blow","blew","blown"],tip:"過去式 -ew，過去分詞 -own（或 -awn）。",note:"show、sew 比較特別：過去式是 showed、sewed。draw → drew → drawn。"},
+ {t:"最後變成 t",ic:"🔨",f:["send","sent","sent"],tip:"字尾的 d 變成 t，或直接加 t，後兩個一樣。",note:"burn、smell、spell、spill 照老師的表寫 burnt、smelt、spelt、spilt。"},
+ {t:"變短再加 t",ic:"😴",f:["sleep","slept","slept"],tip:"長長的 ee / ea 變短成 e，再加 t。",note:"leave → left、lose → lost 也是加 t。mean → meant、deal → dealt 拼法只多一個 t。"},
+ {t:"變短短",ic:"🐟",f:["feed","fed","fed"],tip:"兩個 e 變一個 e（或 ea → e），後兩個一樣。",note:"shoot → shot、shine → shone 也是變短。lead → led。"},
+ {t:"換母音",ic:"🔍",f:["find","found","found"],tip:"中間的母音換掉，後兩個一樣。",note:"-ind 都變 -ound：find、bind、grind、wind。stand / understand → stood / understood。"},
+ {t:"變 -aid / -ade / -old",ic:"💬",f:["say","said","said"],tip:"後兩個一樣，字尾換成 d：said、paid、made、had、told、sold。",note:"lay（放）→ laid，不要跟 lie（躺）搞混。"},
+ {t:"過去分詞 -en（i 的字）",ic:"✍️",f:["write","wrote","written"],tip:"三個都不一樣，過去分詞加 -en。",note:"bite、hide 是 bit、hid → bitten、hidden（兩個 t、兩個 d）。give → gave → given。"},
+ {t:"-o- 再加 -en",ic:"💔",f:["break","broke","broken"],tip:"過去式變成 o，過去分詞是 o 再加 -en（或 -n）。",note:"wear → wore → worn、tear → tore → torn 沒有 e。forget → forgot → forgotten。"},
+ {t:"-en 結尾（其他）",ic:"🍔",f:["eat","ate","eaten"],tip:"過去分詞是原形加 -en（或 -n）。",note:"take、shake、mistake → took、shook、mistook。lie（躺）→ lay → lain。"},
+ {t:"超特別＋易混淆",ic:"⭐",f:["go","went","gone"],tip:"長得完全不一樣，要特別記！",note:"ground（禁足）→ grounded；wound（使受傷）→ wounded。小心不要跟 grind → ground、wind → wound 搞混。"}
+];
+const VB=[];const VBI={};
+VB_RAW.trim().split("\n").forEach(l=>{
+  const a=l.split("|");
+  const d={id:"v"+a[0],no:+a[0],f:[a[1],a[2],a[3]],zh:a[4],pic:a[5],g:+a[6]};
+  VB.push(d);VBI[d.id]=d;
+});
+const VB_POS=["原形","過去式","過去分詞"];
+
+/* ==================== 動詞三態（考試版）：老師給一個字，寫出另外兩個 ====================
+   紀錄放在 S.vb3（跟單字、文法同一份雲端紀錄），測驗分數放在 S.vhist（lid:"vb3"）
+   S.vb3 = {rv:{組:true}, ok:{字:答對次數}, at:{字:最後考的時間}, lp:{字:上次給第幾態},
+            miss:{字:{w:錯幾次,fx:訂正時的錯次數,st:連續答對}}, lastWrong:[上次測驗錯的字], best:最高分, passed:true/false}
+   舊版動詞三態（S.prog.verbforms）完全不動 */
+const VB_TEST_N=50;
+function VB3(){
+  if(!S.vb3)S.vb3={};
+  const v=S.vb3;
+  v.rv=v.rv||{};v.ok=v.ok||{};v.at=v.at||{};v.lp=v.lp||{};v.miss=v.miss||{};
+  v.lastWrong=v.lastWrong||[];v.best=v.best||0;v.passed=!!v.passed;
+  return v;
 }
-function VP(){
-  const id="verbforms";
-  if(!S.prog[id])S.prog[id]={seen:{},queue:null,queueTotal:0,mixedDone:false,testBest:0};
-  const p=S.prog[id];
-  p.seen=p.seen||{};
-  if(p.queue===undefined)p.queue=null;
-  if(p.queueTotal===undefined)p.queueTotal=0;
-  if(p.mixedDone===undefined)p.mixedDone=false;
-  p.testBest=p.testBest||0;
-  return p;
+function verbPool(){return VB;}
+function vbOldDone(){
+  const p=S.prog&&S.prog.verbforms;if(!p)return false;
+  const n=LESSONS.flatMap(l=>l.words).filter(w=>w.pos==="verb"&&w.forms&&w.forms.includes("·")).length;
+  return n>0&&Object.keys(p.seen||{}).length>=n&&!!p.mixedDone&&(p.testBest||0)>=n;
 }
+function vbGroupsDone(){const v=VB3();let n=0;for(let g=1;g<VB_GROUPS.length;g++)if(v.rv[g])n++;return n;}
+function vbCovered(){const v=VB3();return VB.filter(d=>v.ok[d.id]>0).length;}
+function vbActiveMiss(){const v=VB3();return VB.filter(d=>{const m=v.miss[d.id];return m&&m.w>(m.fx||0);}).map(d=>d.id);}
 function verbProg(){
-  const pool=verbPool(),n=pool.length,p=VP();
-  const c=n?Object.keys(p.seen).length/n:0;
-  const st=p.mixedDone?1:0;
-  const t=(n&&p.testBest>=n)?1:0;
-  const all=.3*Math.min(1,c)+.4*st+.3*t;
-  return {c:Math.min(1,c),st,t,all,done:c>=1&&st>=1&&t>=1,n};
+  const v=VB3(),G=VB_GROUPS.length-1;
+  const c=vbGroupsDone()/G,cov=vbCovered()/VB.length,t=v.passed?1:0;
+  return {c,st:cov,t,all:.5*c+.2*cov+.3*t,done:v.passed,n:VB.length};
 }
-function verbDone(){return verbProg().done;}
-function verbQ(d){
-  return {label:"中翻英默寫（過去式）",
-    body:'<p class="qtext">'+d.zh+" → <b>"+d.base+"</b> 的過去式？</p>",
-    input:true,ans:d.past,type:"verbform"};
+function verbDone(){return VB3().passed||vbOldDone();}
+
+/* ---------- 顯示與判分 ---------- */
+function vbShow(s){return String(s).replace(/\//g," / ");}
+function vbSayText(d){return d.f.map(x=>x.replace(/\s*\(.*\)/,"").split("/")[0]).join(", ");}
+function vbAccept(field){return String(field).replace(/\s*\(.*\)/,"").split("/").map(x=>x.trim().toLowerCase()).filter(Boolean);}
+function vbNorm(s){return String(s||"").toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?。！？;；]/g," ").trim();}
+function vbCheck(field,input){
+  const acc=vbAccept(field);
+  const parts=vbNorm(input).split(/\s*(?:\/|,|，|、|\bor\b|\s)\s*/).filter(Boolean);
+  return parts.length>0&&parts.every(p=>acc.indexOf(p)>-1);
+}
+function vbPickPos(id){const lp=VB3().lp[id];const c=[0,1,2].filter(p=>p!==lp);return c[Math.random()*c.length|0];}
+/* 有變的地方標紅色：從第一個不一樣的字母開始 */
+function vbMark(base,form){
+  const b=base.replace(/\s*\(.*\)/,"").split("/")[0],f=form.split("/")[0];
+  let i=0;while(i<b.length&&i<f.length&&b[i]===f[i])i++;
+  if(i===b.length&&i===f.length)return esc3(vbShow(form));
+  return esc3(f.slice(0,i))+'<span class="vbchg">'+esc3(f.slice(i))+"</span>"+(form.indexOf("/")>-1?esc3(vbShow(form.slice(form.indexOf("/")))):"");
+}
+function esc3(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+/* ---------- 一題：三格（給一格，寫兩格） ---------- */
+function vbQuestion(box,d,pos,opt,onDone){
+  /* opt: {help:顯示中文和圖, feedback:答完馬上看對錯, label:上方說明} */
+  const cells=[0,1,2].map(k=>'<div class="vbc'+(k===pos?" given":"")+'"><div class="lb">'+VB_POS[k]+"</div>"+
+    (k===pos?'<div class="gv">'+esc3(vbShow(d.f[k]))+"</div>"
+      :'<input class="vbin" data-k="'+k+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="寫這裡" aria-label="寫'+VB_POS[k]+'">')+
+    '<div class="vbfix"></div></div>').join("");
+  box.innerHTML='<div class="paper vbq">'+(opt.label?'<p class="qtype">'+opt.label+"</p>":"")+
+    (opt.help?'<div class="vbhelp"><span class="vbpic">'+d.pic+"</span><span>"+d.zh+"</span></div>":"")+
+    '<p class="vbask">老師給的是「'+VB_POS[pos]+'」，寫出另外兩個</p>'+
+    '<div class="vb3row">'+cells+"</div></div>"+
+    '<div class="row"><button class="btn gold" id="vbgo">'+(opt.feedback?"送出答案":"下一題 →")+"</button></div>"+
+    '<div id="vbvd"></div>';
+  const ins=[...box.querySelectorAll(".vbin")];
+  ins.forEach((el,i)=>el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(i<ins.length-1)ins[i+1].focus();else $("#vbgo").click();}}));
+  setTimeout(()=>{if(ins[0])ins[0].focus();},60);
+  let locked=false;
+  $("#vbgo").onclick=()=>{
+    if(locked)return;
+    if(ins.some(el=>!el.value.trim())){
+      if(!confirm("還有空格沒寫，確定要送出嗎？")){const e=ins.find(el=>!el.value.trim());if(e)e.focus();return;}
+    }
+    locked=true;
+    const ans={},res={};
+    ins.forEach(el=>{const k=+el.dataset.k;ans[k]=el.value.trim();res[k]=vbCheck(d.f[k],el.value);});
+    const ok=ins.every(el=>res[+el.dataset.k]);
+    if(!opt.feedback){onDone(ok,ans);return;}
+    ins.forEach(el=>{const k=+el.dataset.k;el.disabled=true;el.classList.add(res[k]?"right":"wrong");
+      if(!res[k])el.parentNode.querySelector(".vbfix").innerHTML="✓ "+esc3(vbShow(d.f[k]));});
+    say(vbSayText(d));
+    const gtip=VB_GROUPS[d.g];
+    $("#vbvd").innerHTML='<div class="verdict '+(ok?"ok":"no")+'"><strong>'+(ok?"答對了！":"再記一次：")+"</strong>"+
+      '<span class="vbans">'+d.f.map(vbShow).map(esc3).join(" · ")+"</span>（"+d.zh+"）"+
+      (ok?"":'<div class="vbtip">💡 '+gtip.t+"："+gtip.tip+"</div>")+
+      '<div style="margin-top:6px"><button class="spk" id="vbsay">🔊 再聽一次</button></div></div>'+
+      '<div class="row"><button class="btn gold" id="vbnx">繼續</button></div>';
+    $("#vbgo").parentNode.classList.add("hide");
+    $("#vbsay").onclick=()=>say(vbSayText(d));
+    $("#vbnx").onclick=()=>onDone(ok,ans);$("#vbnx").focus();
+  };
+}
+function vbAddMiss(id){const v=VB3();const m=v.miss[id]||{w:0,fx:0,st:0};
+  if(m.w<=(m.fx||0))m.st=0;m.w=(m.w||0)+1;m.st=0;v.miss[id]=m;}
+function vbHitMiss(id,ok){const v=VB3(),m=v.miss[id];if(!m||m.w<=(m.fx||0))return false;
+  if(!ok){m.st=0;return false;}
+  m.st=(m.st||0)+1;if(m.st>=2){m.fx=m.w;m.st=0;return true;}return false;}
+
+/* ---------- 主頁 ---------- */
+function vbNext(){
+  for(let g=1;g<VB_GROUPS.length;g++)if(!VB3().rv[g])return {k:"g",g};
+  return {k:"test"};
 }
 function renderVerbs(){
-  if(!V.vtab)V.vtab="study";
-  const p=verbProg();
-  setTop("動詞三態總複習",true);
-  const tabs='<div class="tabs2">'+
-    ["study","review","test"].map(t=>'<button data-t="'+t+'" aria-pressed="'+(V.vtab===t)+'">'+
-      ({study:"學習",review:"複習",test:"測驗"})[t]+"</button>").join("")+"</div>"+
-    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:4px">'+
-    '<div class="bar"><i style="width:'+pct(p.c)+'%"></i></div>'+
-    '<div class="bar mint"><i style="width:'+pct(p.st)+'%"></i></div>'+
-    '<div class="bar sky"><i style="width:'+pct(p.t)+'%"></i></div></div>'+
-    '<p class="muted" style="font-size:12px;margin:0 0 4px">學習 '+pct(p.c)+"% ｜ 複習 "+pct(p.st)+"% ｜ 測驗 "+pct(p.t)+"%</p>";
-  app.innerHTML=tabs+'<div id="pane"></div>';
-  app.querySelectorAll(".tabs2 button").forEach(b=>b.onclick=()=>go({...V,vtab:b.dataset.t,vi:0}));
-  ({study:paneVerbStudy,review:paneVerbReview,test:paneVerbTest})[V.vtab]();
-}
-function paneVerbStudy(){
-  const pool=verbPool(),p=VP(),i=V.vi||0,d=pool[i];
-  const seen=!!p.seen[i];
-  $("#pane").innerHTML=
-    '<div class="bulbs">'+pool.map((_,k)=>'<span class="bulb '+(k===i?"now":p.seen[k]?"seen":"")+'"></span>').join("")+"</div>"+
-    '<div class="fc"><div class="word">'+d.base+"</div>"+
-    '<div class="metarow"><span class="zh">'+d.zh+'</span><button class="spk" data-say="'+d.base+'">🔊</button></div>'+
-    '<div class="forms" style="font-size:19px;margin-top:10px;color:var(--ink)">'+d.base+" → <b>"+d.past+"</b></div>"+
-    '<button class="spk" style="margin-top:8px" data-say="'+d.past+'">🔊 過去式發音</button>'+
-    '<div class="blk"><div class="lab">DEFINITION</div><div class="en">'+d.def+"</div><div class=\"zhtr\">"+d.defZh+"</div></div>"+
+  setTop("動詞三態",true);
+  const v=VB3(),G=VB_GROUPS.length-1,gd=vbGroupsDone(),cov=vbCovered(),miss=vbActiveMiss(),nx=vbNext();
+  const ready=gd>=G;
+  const tests=(S.vhist||[]).filter(x=>x.lid==="vb3");
+  const nxLabel=nx.k==="g"?"▶ 繼續複習：第 "+nx.g+" 組 "+VB_GROUPS[nx.g].t:(v.passed?"▶ 再考一次 50 題（保持 100 分）":"▶ 開始測驗 50 題");
+  app.innerHTML=
+    '<div class="paper vbhead"><div class="vbtitle">🔤 動詞三態 <small>老師的 Irregular Verbs 表 · 115 個</small></div>'+
+    '<p class="vbhow">考試方式：老師給一個字（可能是<b>原形</b>、<b>過去式</b>或<b>過去分詞</b>），寫出另外兩個。</p>'+
+    '<div class="vbstat"><div><b>'+gd+"/"+G+"</b><span>複習組</span></div><div><b>"+cov+"/"+VB.length+"</b><span>測驗答對過</span></div><div><b>"+(tests.length?v.best:"—")+"</b><span>最高分</span></div></div>"+
+    (v.passed?'<div class="vbpass">🏅 已經通過！考前每天再考一次，保持 100 分。</div>':
+      '<p class="vbrule">通過條件：測驗每次 50 題，115 個字都要在測驗裡答對過，而且考到 <b>100 分</b>。錯的字下一次測驗會先考。</p>')+
     "</div>"+
-    '<div class="row"><button class="btn slim" id="prev">‹</button>'+
-    '<button class="btn '+(seen?"":"gold")+'" id="seen">'+(seen?"✓ 已看懂":"我看懂了")+"</button>"+
-    '<button class="btn slim" id="next">›</button></div>'+
-    '<p class="muted" style="margin-top:12px;font-size:13px">全學期共 '+pool.length+' 個動詞，看完後可以進「複習」做中翻英默寫練習。</p>';
-  $("#pane").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say));
-  $("#prev").onclick=()=>go({...V,vi:(i-1+pool.length)%pool.length});
-  $("#next").onclick=()=>go({...V,vi:(i+1)%pool.length});
-  $("#seen").onclick=()=>{p.seen[i]=true;save();
-    if(i<pool.length-1)go({...V,vi:i+1});else{toast("動詞三態全部看完了 🎉");go({...V,vtab:"review",vi:0});}};
+    '<div class="row"><button class="btn gold" id="vbnext">'+nxLabel+"</button></div>"+
+    (miss.length?'<button class="tile" id="vbmiss" style="margin-top:12px;background:#FFE3DE"><div class="h"><b>🔁 錯題 '+miss.length+" 個</b><span>去訂正</span></div>"+
+      '<div class="sub" style="margin-bottom:0">'+miss.slice(0,8).map(id=>VBI[id].f[0].replace(/\s*\(.*\)/,"")).join("、")+(miss.length>8?"…":"")+"</div></button>":"")+
+    '<h3 style="margin-top:20px">① 複習（15 組，照變化規則分好了）</h3>'+
+    '<div class="vbgrid">'+VB_GROUPS.slice(1).map((gr,i)=>{const g=i+1,n=VB.filter(d=>d.g===g).length;
+      return '<button class="vbg'+(v.rv[g]?" done":"")+(nx.k==="g"&&nx.g===g?" now":"")+'" data-g="'+g+'"><span class="ic">'+(v.rv[g]?"✅":gr.ic)+"</span>"+
+        "<b>"+g+". "+gr.t+"</b><i>"+n+" 個字</i></button>";}).join("")+"</div>"+
+    '<h3 style="margin-top:20px">② 測驗（50 題 · 每題 2 分）</h3>'+
+    (ready?'<button class="tile" id="vbtest"><div class="h"><b>📝 動詞三態測驗</b><span>'+(v.passed?"🏅 已通過":"目標 100 分")+"</span></div>"+
+      '<div class="sub" style="margin-bottom:0">'+(v.lastWrong.length?"上次錯 "+v.lastWrong.length+" 個字，這次會先考":"每次 50 題，沒考過的字會優先出")+"</div></button>"
+      :'<div class="tile lock"><div class="h"><b>📝 動詞三態測驗</b><span>🔒</span></div><div class="sub" style="margin-bottom:0">15 組複習做完就打開（還有 '+(G-gd)+" 組）</div></div>")+
+    '<div class="row"><button class="btn" id="vblist">📋 115 個動詞總表</button></div>'+
+    vHistFor("vb3");
+  $("#vbnext").onclick=()=>{if(nx.k==="g")vbGroup(nx.g);else vbTest();};
+  if($("#vbmiss"))$("#vbmiss").onclick=()=>vbDrill(vbActiveMiss());
+  if($("#vbtest"))$("#vbtest").onclick=vbTest;
+  $("#vblist").onclick=vbList;
+  app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>vbGroup(+b.dataset.g));
 }
-function paneVerbReview(){
-  const pool=verbPool(),p=VP();
-  if(!p.mixedDone){
-    if(!p.queue||!p.queue.length){p.queue=shuffle(pool.map((_,i)=>({i})));p.queueTotal=p.queue.length;save();}
-    step();
-  }else{
-    freePractice();
-  }
-  function step(){
-    if(!p.queue.length){
-      p.mixedDone=true;p.queue=[];save();
-      $("#pane").innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">🔤</div>'+
-        '<div style="font-size:21px;font-weight:800">動詞三態複習全部答對！</div>'+
-        '<p class="muted" style="color:var(--soft);margin-top:6px">全學期動詞過去式已經熟悉了。</p></div>'+
-        '<div class="row"><button class="btn gold" id="bk">回到列表</button></div>';
-      $("#bk").onclick=()=>go({...V});
-      toast("動詞三態複習完成 🎉");
-      return;
-    }
-    const item=p.queue[0],d=pool[item.i],remain=p.queue.length,cleared=p.queueTotal-remain;
-    $("#pane").innerHTML='<div class="qhead"><span>複習 · 還剩 '+remain+' 題</span><span>已過 '+cleared+" / "+p.queueTotal+"</span></div>"+
-      '<div class="bar" style="margin-bottom:12px"><i style="width:'+(cleared/p.queueTotal*100)+'%"></i></div><div id="qbox"></div>';
-    renderQ(verbQ(d),d,ok=>{
-      p.queue.shift();
-      if(!ok){p.queue.push(item);toast("答錯了，這題排回去優先再考");}
-      save();step();
-    });
-  }
-  function freePractice(){
-    const queue=shuffle(pool.map((_,i)=>({i}))),total=queue.length;let i=0,score=0;
-    fstep();
-    function fstep(){
-      if(i>=queue.length)return ffinish();
-      const item=queue[i],d=pool[item.i];
-      $("#pane").innerHTML='<div class="qhead"><span>複習（複習用）· 第 '+(i+1)+" / "+total+' 題</span><span>答對 <b>'+score+"</b></span></div>"+
-        '<div class="bar" style="margin-bottom:12px"><i style="width:'+(i/total*100)+'%"></i></div><div id="qbox"></div>';
-      renderQ(verbQ(d),d,ok=>{if(ok)score++;i++;fstep();});
-    }
-    function ffinish(){
-      $("#pane").innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">🔤</div>'+
-        '<div class="score">'+score+"<span>/"+total+"</span></div>"+
-        '<p style="color:var(--soft);font-size:14px;margin-top:8px">已經完全掌握過動詞三態複習了，這是額外練習，不影響進度。</p></div>'+
-        '<div class="row"><button class="btn gold" id="bk">回到列表</button></div>';
-      $("#bk").onclick=()=>go({...V});
-    }
-  }
+function vbRun(title){V={n:"verbs",run:true};setTop(title,true);window.scrollTo(0,0);
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="map"));}
+
+/* ---------- 總表 ---------- */
+function vbList(){
+  vbRun("115 個動詞總表");
+  app.innerHTML='<h2>動詞總表</h2><p class="muted">點一列聽三態發音。紅色是變化的地方。</p>'+
+    VB_GROUPS.slice(1).map((gr,i)=>'<h3 style="margin-top:16px">'+gr.ic+" "+(i+1)+". "+gr.t+"</h3>"+
+      '<div class="vbtab">'+VB.filter(d=>d.g===i+1).map(d=>'<button class="vbtr" data-s="'+d.id+'"><span class="no">'+d.no+"</span>"+
+        "<span>"+esc3(vbShow(d.f[0]))+"</span><span>"+vbMark(d.f[0],d.f[1])+"</span><span>"+vbMark(d.f[0],d.f[2])+"</span><em>"+d.zh+"</em></button>").join("")+"</div>").join("");
+  app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>say(vbSayText(VBI[b.dataset.s])));
 }
-function paneVerbTest(){
-  const pool=verbPool(),p=VP();
-  $("#pane").innerHTML='<p class="muted" style="margin:14px 0 10px">全部 '+pool.length+' 個動詞的過去式默寫測驗，答錯的題目會重新排進考試，直到全對為止。</p>'+
-    '<div class="row"><button class="btn gold" id="go">'+(p.testBest>=pool.length?"✓ 已通過，再測一次":"開始測驗")+"</button></div>";
-  $("#go").onclick=()=>runVerbTest(pool,p);
+
+/* ---------- 複習：先看規則動畫和這組的字，再練到全對 ---------- */
+function vbGroup(g){
+  const gr=VB_GROUPS[g],list=VB.filter(d=>d.g===g);
+  vbRun("複習 第 "+g+" 組");
+  const f=gr.f;
+  app.innerHTML='<div class="paper vbintro"><p class="qtype">第 '+g+" 組 · "+list.length+" 個字</p>"+
+    '<div class="vbtitle" style="text-align:center">'+gr.ic+" "+gr.t+"</div>"+
+    '<div class="vbanim" id="vbanim">'+
+      '<span class="ch c1">'+esc3(f[0])+'</span><span class="ar a1">→</span>'+
+      '<span class="ch c2">'+vbMark(f[0],f[1])+'</span><span class="ar a2">→</span>'+
+      '<span class="ch c3">'+vbMark(f[0],f[2])+"</span></div>"+
+    '<div class="vblabels"><span>原形</span><span>過去式</span><span>過去分詞</span></div>'+
+    '<p class="vbtipbig">'+gr.tip+"</p>"+(gr.note?'<p class="vbnote">📌 '+gr.note+"</p>":"")+
+    '<div class="row" style="margin-top:6px"><button class="btn" id="vbreplay">🔁 再看一次</button></div></div>'+
+    '<h3 style="margin-top:16px">這一組的字（點一下聽發音）</h3>'+
+    '<div class="vbtab">'+list.map(d=>'<button class="vbtr" data-s="'+d.id+'"><span class="no">'+d.pic+"</span>"+
+      "<span>"+esc3(vbShow(d.f[0]))+"</span><span>"+vbMark(d.f[0],d.f[1])+"</span><span>"+vbMark(d.f[0],d.f[2])+"</span><em>"+d.zh+"</em></button>").join("")+"</div>"+
+    '<div class="row"><button class="btn gold" id="vbstart">開始練習（'+list.length+" 題，錯的會再出現）</button></div>";
+  const sayForms=()=>{try{speechSynthesis.cancel();}catch(e){}setTimeout(()=>say(f.join(", ")),900);};
+  sayForms();
+  $("#vbreplay").onclick=()=>{const a=$("#vbanim");a.classList.remove("go");void a.offsetWidth;a.classList.add("go");sayForms();};
+  $("#vbanim").classList.add("go");
+  app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>say(vbSayText(VBI[b.dataset.s])));
+  $("#vbstart").onclick=()=>vbPractice(g);
 }
-function runVerbTest(pool,p){
-  let queue=shuffle(pool.map((_,i)=>({i})));
-  const total=queue.length,seenFirst=new Set();let firstCorrect=0;
+function vbPractice(g){
+  const list=VB.filter(d=>d.g===g),v=VB3();
+  let queue=shuffle(list).map(d=>({id:d.id,pos:vbPickPos(d.id)}));
+  const total=queue.length,first={};let firstOk=0,cleared=0;
+  vbRun("複習 第 "+g+" 組");
   step();
   function step(){
     if(!queue.length)return finish();
-    const item=queue.shift(),d=pool[item.i];
-    const firstTime=!seenFirst.has(item.i);seenFirst.add(item.i);
-    $("#pane").innerHTML='<div class="qhead"><span>動詞三態測驗 · 剩餘 '+(queue.length+1)+' 題</span><span>已答對 <b>'+firstCorrect+"</b></span></div><div id=\"qbox\"></div>";
-    renderQ(verbQ(d),d,ok=>{
-      if(ok){if(firstTime)firstCorrect++;}
-      else{queue.push(item);toast("答錯了，這題會再考一次");}
-      step();
+    const it=queue[0],d=VBI[it.id];
+    app.innerHTML='<div class="qhead"><span>第 '+g+" 組 · 還剩 "+queue.length+" 題</span><span>已過 "+cleared+" / "+total+"</span></div>"+
+      '<div class="bar" style="margin-bottom:12px"><i style="width:'+(cleared/total*100)+'%"></i></div><div id="qbox"></div>';
+    vbQuestion($("#qbox"),d,it.pos,{help:true,feedback:true,label:"複習"},ok=>{
+      queue.shift();
+      const isFirst=!first[it.id];first[it.id]=1;
+      v.lp[it.id]=it.pos;
+      if(ok){cleared++;if(isFirst)firstOk++;if(vbHitMiss(it.id,true))toast(d.f[0]+" 訂正完成 ✓");}
+      else{vbAddMiss(it.id);const np=[0,1,2].filter(p=>p!==it.pos);queue.splice(Math.min(queue.length,2),0,{id:it.id,pos:np[Math.random()*2|0]});toast("這個字等一下會再出現");}
+      save();step();
     });
   }
   function finish(){
-    p.testBest=total;save();
-    const first=Math.round(firstCorrect/total*100);
-    $("#pane").innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">🏅</div>'+
-      '<div style="font-size:21px;font-weight:800">動詞三態測驗全部通過！</div>'+
-      '<p style="color:var(--soft);font-size:14px;margin-top:8px">'+total+" 題全部答對了（第一次就答對 "+first+"%）。</p></div>"+
-      '<div class="row"><button class="btn gold" id="bk">回到列表</button></div>';
-    $("#bk").onclick=()=>go({...V});
-    toast("動詞三態測驗通過 🎉");
+    v.rv[g]=true;save();
+    const sc=Math.round(firstOk/total*100),nx=vbNext();
+    app.innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">'+VB_GROUPS[g].ic+"</div>"+
+      '<div style="font-size:20px;font-weight:800">第 '+g+" 組複習完成！</div>"+
+      '<div class="score">'+sc+"<span> 分</span></div>"+
+      '<p style="color:var(--soft);font-size:14px;margin-top:6px">第一次就答對 '+firstOk+" / "+total+" 題</p></div>"+
+      '<div class="row"><button class="btn" id="vbhome">回動詞三態</button><button class="btn gold" id="vbgo2">'+
+      (nx.k==="g"?"下一組：第 "+nx.g+" 組":"開始測驗 50 題")+"</button></div>";
+    $("#vbhome").onclick=()=>go({n:"verbs"});
+    $("#vbgo2").onclick=()=>{if(nx.k==="g")vbGroup(nx.g);else vbTest();};
   }
+}
+
+/* ---------- 測驗：50 題，上次錯的先考，再來是錯題本、沒考過的、最久沒考的 ---------- */
+function vbBuildTest(){
+  const v=VB3(),pick=[],used={};
+  const add=id=>{if(!used[id]&&VBI[id]&&pick.length<VB_TEST_N){used[id]=1;pick.push(id);}};
+  shuffle(v.lastWrong).forEach(add);
+  const head=pick.length;
+  shuffle(vbActiveMiss()).forEach(add);
+  shuffle(VB.filter(d=>!(v.ok[d.id]>0)).map(d=>d.id)).forEach(add);
+  VB.map(d=>d.id).sort((a,b)=>(v.at[a]||0)-(v.at[b]||0)||Math.random()-.5).forEach(add);
+  const ids=pick.slice(0,head).concat(shuffle(pick.slice(head)));
+  return ids.map(id=>({id,pos:vbPickPos(id)}));
+}
+function vbTest(){
+  if(vbGroupsDone()<VB_GROUPS.length-1){toast("先把 15 組複習做完");go({n:"verbs"});return;}
+  const v=VB3(),Q=vbBuildTest(),res=[],t0=Date.now(),lastN=v.lastWrong.length;
+  let i=0;
+  vbRun("動詞三態測驗");TEST_LOCK=true;
+  step();
+  function step(){
+    if(i>=Q.length)return finish();
+    const it=Q[i],d=VBI[it.id];
+    app.innerHTML='<div class="qhead"><span>測驗 · 第 '+(i+1)+" / "+Q.length+" 題</span><span>"+(i<lastN?"🔁 上次錯的":"每題 2 分")+"</span></div>"+
+      '<div class="bar" style="margin-bottom:12px"><i style="width:'+(i/Q.length*100)+'%"></i></div><div id="qbox"></div>'+
+      '<p class="muted" style="font-size:13px;margin-top:10px">考完才會告訴你對錯。兩個寫法都可以的字（例如 was / were），寫一個就好。</p>';
+    vbQuestion($("#qbox"),d,it.pos,{help:false,feedback:false,label:"老師給一個字，寫出另外兩個"},(ok,ans)=>{
+      res.push({id:it.id,pos:it.pos,ok,ans});i++;step();
+    });
+  }
+  function finish(){
+    TEST_LOCK=false;
+    const n=res.length,c=res.filter(r=>r.ok).length,score=Math.round(c/n*100),sec=Math.round((Date.now()-t0)/1000);
+    const wrong=res.filter(r=>!r.ok);
+    res.forEach(r=>{v.at[r.id]=Date.now();v.lp[r.id]=r.pos;
+      if(r.ok){v.ok[r.id]=(v.ok[r.id]||0)+1;if(vbHitMiss(r.id,true))toast(VBI[r.id].f[0]+" 訂正完成 ✓");}
+      else vbAddMiss(r.id);});
+    v.lastWrong=wrong.map(r=>r.id);
+    v.best=Math.max(v.best||0,score);
+    const cov=vbCovered(),passNow=score===100&&cov>=VB.length;
+    if(passNow)v.passed=true;
+    vRecord("測驗 50 題","vb3",score,n,wrong.map(r=>VBI[r.id].f[0].replace(/\s*\(.*\)/,"")),sec);
+    save();
+    const msg=passNow?"🏅 100 分，而且 115 個字都考過了：動詞三態通過！":
+      score===100?"💯 100 分！還有 "+(VB.length-cov)+" 個字沒在測驗裡考過，下次會考它們，再拿一次 100 分就通過。":
+      "錯的 "+wrong.length+" 個字已經放進錯題本，下次測驗會先考。";
+    app.innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">'+(score===100?"💯":"📝")+"</div>"+
+      '<div class="score">'+score+"<span> 分</span></div>"+
+      '<p style="color:var(--soft);font-size:14px;margin-top:6px">答對 '+c+" / "+n+" 題 ｜ 用時 "+Math.floor(sec/60)+" 分 "+(sec%60)+" 秒</p>"+
+      '<p style="font-size:15px;font-weight:700;margin-top:8px;color:var(--ink)">'+msg+"</p>"+
+      '<p style="color:var(--soft);font-size:13px">測驗答對過 '+cov+" / "+VB.length+" 個字</p></div>"+
+      (wrong.length?'<h3 style="margin-top:16px">❌ 錯的 '+wrong.length+" 個字</h3>"+wrong.map(r=>{const d=VBI[r.id];
+        return '<div class="vbwrong"><div class="vbwt"><span>'+d.pic+"</span> <b>"+d.zh+"</b> <i>（老師給"+VB_POS[r.pos]+"）</i></div>"+
+          '<div class="vb3row small">'+[0,1,2].map(k=>'<div class="vbc'+(k===r.pos?" given":"")+'"><div class="lb">'+VB_POS[k]+"</div>"+
+            (k===r.pos?'<div class="gv">'+esc3(vbShow(d.f[k]))+"</div>":
+              (vbCheck(d.f[k],r.ans[k])?'<div class="okv">'+esc3(vbShow(d.f[k]))+" ✓</div>":
+                '<div class="badv">'+(r.ans[k]?esc3(r.ans[k]):"（沒寫）")+'</div><div class="okv">'+esc3(vbShow(d.f[k]))+"</div>"))+"</div>").join("")+"</div></div>";}).join(""):"")+
+      '<div class="row">'+(wrong.length?'<button class="btn gold" id="vbfix">🔁 馬上訂正錯的 '+wrong.length+" 個</button>":"")+
+      '<button class="btn" id="vbagain">再考一次</button></div>'+
+      '<div class="row"><button class="btn" id="vbhome">回動詞三態</button></div>';
+    if($("#vbfix"))$("#vbfix").onclick=()=>vbDrill(wrong.map(r=>r.id));
+    $("#vbagain").onclick=vbTest;
+    $("#vbhome").onclick=()=>go({n:"verbs"});
+    if(score===100)toast(passNow?"動詞三態通過 🏅":"100 分 💯");
+  }
+}
+
+/* ---------- 錯題訂正：每個字要用兩種不同的給法各答對一次 ---------- */
+function vbDrill(ids){
+  ids=ids.filter(id=>VBI[id]);
+  if(!ids.length){go({n:"verbs"});return;}
+  let queue=[];
+  shuffle(ids).forEach(id=>{queue.push({id,pos:vbPickPos(id),r:1});});
+  shuffle(ids).forEach(id=>{queue.push({id,pos:-1,r:2});});
+  const v=VB3(),done={};let cleared=0;const total=queue.length;
+  vbRun("動詞三態錯題");
+  step();
+  function step(){
+    if(!queue.length)return finish();
+    const it=queue[0],d=VBI[it.id];
+    if(it.pos<0){const c=[0,1,2].filter(p=>p!==v.lp[it.id]);it.pos=c[Math.random()*c.length|0];}
+    app.innerHTML='<div class="qhead"><span>錯題訂正 · 還剩 '+queue.length+" 題</span><span>已過 "+cleared+" / "+total+"</span></div>"+
+      '<div class="bar" style="margin-bottom:12px"><i style="width:'+(cleared/total*100)+'%"></i></div><div id="qbox"></div>';
+    vbQuestion($("#qbox"),d,it.pos,{help:true,feedback:true,label:"錯題訂正（每個字要換兩種給法都答對）"},ok=>{
+      queue.shift();v.lp[it.id]=it.pos;
+      if(ok){cleared++;if(vbHitMiss(it.id,true)){done[it.id]=1;toast(d.f[0].replace(/\s*\(.*\)/,"")+" 訂正完成 ✓");}}
+      else{vbHitMiss(it.id,false);vbAddMiss(it.id);
+        queue=queue.filter(x=>x.id!==it.id);
+        const np=[0,1,2].filter(p=>p!==it.pos);
+        queue.splice(Math.min(queue.length,2),0,{id:it.id,pos:np[0],r:1});queue.push({id:it.id,pos:-1,r:2});}
+      save();step();
+    });
+  }
+  function finish(){
+    const left=vbActiveMiss().length;
+    app.innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">🔁</div>'+
+      '<div style="font-size:20px;font-weight:800">這一輪訂正完了</div>'+
+      '<p style="color:var(--soft);font-size:14px;margin-top:8px">'+(left?"錯題本還有 "+left+" 個字":"錯題本清空了 👏")+"</p></div>"+
+      '<div class="row">'+(left?'<button class="btn gold" id="vbmore">繼續訂正</button>':"")+'<button class="btn" id="vbhome">回動詞三態</button></div>';
+    if($("#vbmore"))$("#vbmore").onclick=()=>vbDrill(vbActiveMiss());
+    $("#vbhome").onclick=()=>go({n:"verbs"});
+  }
+}
+/* 錯題本的「動詞」分頁 */
+function vbMissHtml(){
+  const ids=vbActiveMiss(),v=VB3();
+  return '<p class="muted">動詞三態複習、測驗寫錯的字都在這裡，換兩種給法都答對才會移除。</p>'+
+    (ids.length?'<div class="row"><button class="btn gold" id="vbdall">開始訂正（'+ids.length+" 個字）</button></div>"+
+      "<div style='margin-top:14px'>"+ids.map(id=>{const d=VBI[id],m=v.miss[id];
+        return '<div class="item"><div class="top"><b>'+esc3(vbShow(d.f[0]))+"</b><i>"+d.pic+"</i><em>"+d.zh+"</em></div>"+
+          "<p>"+d.f.map(vbShow).map(esc3).join(" · ")+" ｜ 錯過 "+(m.w-(m.fx||0))+" 次 ｜ 連續答對 "+(m.st||0)+" / 2</p></div>";}).join("")+"</div>"
+    :'<div class="empty" style="margin-top:16px">動詞三態目前沒有錯題 👏</div>');
 }
 
 /* ==================== 背誦模式（definition 與例句整句背誦，先懂再背） ====================
@@ -5481,6 +5865,8 @@ function renderHome(){
     ((vw+gw+sw)?'<button class="tile" id="hmiss" style="margin:14px 0 4px;background:#FFE3DE"><div class="h"><b>🔁 錯題本還有 '+(vw+gw+sw)+" 題</b><span>去訂正</span></div>"+
       '<div class="sub" style="margin-bottom:0">單字 '+vw+" ｜ 文法 "+gw+(sw?" ｜ 自然 "+sw:"")+"</div></button>":"")+
     (gDueRules().length?'<button class="tile" id="hwarm" style="margin:10px 0 4px;background:#FFF1C9"><div class="h"><b>☀️ 今日文法暖身</b><span>3 分鐘</span></div><div class="sub" style="margin-bottom:0">複習之前學過的文法觀念</div></button>':"")+
+    (()=>{const vp=verbProg(),vm=vbActiveMiss().length;return '<button class="tile" id="hverb" style="margin:12px 0 4px;background:#E7F0FF"><div class="h"><b>🔤 動詞三態（考試範圍 115 個）</b><span>'+(vp.done?"🏅 已通過":pct(vp.all)+"%")+"</span></div>"+
+      '<div class="sub" style="margin-bottom:6px">老師給一個字，寫出另外兩個'+(vm?" ｜ 錯題 "+vm+" 個":"")+'</div><div class="bar"><i style="width:'+pct(vp.all)+'%"></i></div></button>';})()+
     '<div class="cats">'+CATS.map(c=>{
       const p=c.k==="vocab"?pv:c.k==="gram"?pg:c.k==="sci"?sciPct():null;
       return c.go?'<button class="tile cat" data-go="'+c.go+'"><div class="cic">'+c.ic+'</div><div class="h"><b>'+c.name+"</b><span>"+pct(p)+"%</span></div>"+
@@ -5488,6 +5874,7 @@ function renderHome(){
         :'<div class="tile lock cat"><div class="cic">'+c.ic+'</div><div class="h"><b>'+c.name+"</b><span>🔒</span></div><div class=\"sub\" style=\"margin-bottom:0\">"+c.sub+"</div></div>";
     }).join("")+"</div>";
   app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go({n:b.dataset.go}));
+  $("#hverb").onclick=()=>go({n:"verbs"});
   if(vw+gw+sw)$("#hmiss").onclick=()=>go({n:"miss",mt:vw?"v":gw?"g":"s"});
   if($("#hwarm"))$("#hwarm").onclick=()=>{V={n:"gram",run:true};document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="gram"));setTop("文法 Grammar",true);gWarmup();};
 }
@@ -6645,6 +7032,7 @@ function vRecord(kind,lid,score,total,wrong,sec){
   save();
 }
 function vLessonName(lid){
+  if(lid==="vb3")return "動詞三態";
   if(lid==="final")return "學期總模考";
   if(/^term/.test(lid))return "段考 "+(+lid.slice(4)+1);
   const l=LESSONS.find(x=>x.id===lid);return l?"Week "+l.week:lid;

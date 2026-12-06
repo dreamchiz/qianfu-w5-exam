@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把自然 Science 模組合併進千賦英文網站（qianfu-english）。
+"""把自然 Science 模組、動詞三態（考試版）合併進千賦英文網站（qianfu-english）。
 來源：repo 裡的 qianfu-english/index.html（Netlify 上線版存檔）＋ sci-data.js / sci-app.js / sci.css
 輸出：/home/claude/sci/out/index.html"""
 import re, sys, os
@@ -63,6 +63,37 @@ rep("""    '<button data-mt="g" aria-pressed="'+(mt==="g")+'">文法（'+gw+"）
     return;
   }
   if(mt==="g"){""")
+
+# 3) 動詞三態（考試版）：換掉舊的動詞三態模組，舊紀錄 S.prog.verbforms 不動
+a = h.index("/* ==================== 動詞三態總複習（獨立於課程，橫跨全學期） ==================== */")
+b = h.index("/* ==================== 背誦模式")
+vbjs = open(D + "vb-data.js", encoding="utf-8").read() + "\n" + open(D + "vb-app.js", encoding="utf-8").read() + "\n"
+h = h[:a] + vbjs + h[b:]
+rep("</style>", open(D + "vb.css", encoding="utf-8").read() + "</style>")
+rep("""'<div class="sub">全學期 '+verbPool().length+" 個動詞的三態學習、複習與測驗（獨立計分）</div>\"""",
+    """'<div class="sub">老師的 '+verbPool().length+" 個不規則動詞：給一個寫另外兩個 · 測驗 50 題 100 分過關</div>\"""")
+rep("function vLessonName(lid){", 'function vLessonName(lid){\n  if(lid==="vb3")return "動詞三態";')
+rep('  if(V.n==="sci"){sciBack();return;}\n', '  if(V.n==="sci"){sciBack();return;}\n  if(V.n==="verbs"&&V.run){go({n:"verbs"});return;}\n')
+rep('const SYNC_SAFE={vscore:1,home:1,map:1,gram:1,miss:1,book:1,badge:1,ghist:1,set:1,sci:1};',
+    'const SYNC_SAFE={vscore:1,home:1,map:1,gram:1,miss:1,book:1,badge:1,ghist:1,set:1,sci:1,verbs:1};')
+rep("""'<button data-mt="s" aria-pressed="'+(mt==="s")+'">自然（'+sciActiveWrong().length+"）</button></div>";
+  if(mt==="s"){""",
+    """'<button data-mt="s" aria-pressed="'+(mt==="s")+'">自然（'+sciActiveWrong().length+"）</button>"+
+    '<button data-mt="vb" aria-pressed="'+(mt==="vb")+'">動詞（'+vbActiveMiss().length+"）</button></div>";
+  if(mt==="vb"){
+    app.innerHTML="<h2>錯題本</h2>"+mtabs+vbMissHtml();
+    app.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>go({n:"miss",mt:b.dataset.mt}));
+    if($("#vbdall"))$("#vbdall").onclick=()=>vbDrill(vbActiveMiss());
+    return;
+  }
+  if(mt==="s"){""")
+rep("""'<div class="cats">'+CATS.map(c=>{""",
+    """(()=>{const vp=verbProg(),vm=vbActiveMiss().length;return '<button class="tile" id="hverb" style="margin:12px 0 4px;background:#E7F0FF"><div class="h"><b>🔤 動詞三態（考試範圍 115 個）</b><span>'+(vp.done?"🏅 已通過":pct(vp.all)+"%")+"</span></div>"+
+      '<div class="sub" style="margin-bottom:6px">老師給一個字，寫出另外兩個'+(vm?" ｜ 錯題 "+vm+" 個":"")+'</div><div class="bar"><i style="width:'+pct(vp.all)+'%"></i></div></button>';})()+
+    '<div class="cats">'+CATS.map(c=>{""")
+rep('app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go({n:b.dataset.go}));',
+    'app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go({n:b.dataset.go}));\n  $("#hverb").onclick=()=>go({n:"verbs"});')
+rep("全學期動詞三態<br>", "動詞三態 115 個<br>")
 
 import time
 BUILD = time.strftime("sci-%Y%m%d-%H%M%S")
