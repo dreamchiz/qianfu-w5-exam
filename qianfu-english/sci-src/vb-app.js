@@ -4,6 +4,17 @@
             miss:{字:{w:錯幾次,fx:訂正時的錯次數,st:連續答對}}, lastWrong:[上次測驗錯的字], best:最高分, passed:true/false}
    舊版動詞三態（S.prog.verbforms）完全不動 */
 const VB_TEST_N=50;
+/* 只看字會分不清的（lie/lay、wind/wound、grind/ground），測驗時也顯示中文 */
+const VB_AMBI={v45:1,v49:1,v101:1,v111:1,v112:1,v114:1};
+const VB_HEAD='<div class="vbtr vbth"><span></span><span>原形</span><span>過去式</span><span>過去分詞</span></div>';
+function vbNoteFor(d){const n=VB_GROUPS[d.g].note||"";const b=d.f[0].replace(/\s*\(.*\)/,"").split("/")[0];
+  return new RegExp("(^|[^a-z])"+b+"([^a-z]|$)").test(n)?n:"";}
+window.addEventListener("popstate",()=>{
+  if(!(V.n==="verbs"&&V.run))return;
+  go({n:"verbs"});
+  if(V.run){try{history.pushState({vb:1},"");}catch(e){}}
+  else document.body.classList.remove("vbtesting");
+});
 function VB3(){
   if(!S.vb3)S.vb3={};
   const v=S.vb3;
@@ -30,8 +41,8 @@ function verbDone(){return VB3().passed||vbOldDone();}
 /* ---------- 顯示與判分 ---------- */
 function vbShow(s){return String(s).replace(/\//g," / ");}
 function vbSayText(d){return d.f.map(x=>x.replace(/\s*\(.*\)/,"").split("/")[0]).join(", ");}
-function vbAccept(field){return String(field).replace(/\s*\(.*\)/,"").split("/").map(x=>x.trim().toLowerCase()).filter(Boolean);}
-function vbNorm(s){return String(s||"").toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?。！？;；]/g," ").trim();}
+function vbAccept(field){return String(field).replace(/[()]/g,"/").split("/").map(x=>x.trim().toLowerCase()).filter(Boolean);}
+function vbNorm(s){return String(s||"").normalize("NFKC").toLowerCase().replace(/[()]/g," ").replace(/[’‘]/g,"'").replace(/[.!?。！？;；]/g," ").trim();}
 function vbCheck(field,input){
   const acc=vbAccept(field);
   const parts=vbNorm(input).split(/\s*(?:\/|,|，|、|\bor\b|\s)\s*/).filter(Boolean);
@@ -52,20 +63,21 @@ function vbQuestion(box,d,pos,opt,onDone){
   /* opt: {help:顯示中文和圖, feedback:答完馬上看對錯, label:上方說明} */
   const cells=[0,1,2].map(k=>'<div class="vbc'+(k===pos?" given":"")+'"><div class="lb">'+VB_POS[k]+"</div>"+
     (k===pos?'<div class="gv">'+esc3(vbShow(d.f[k]))+"</div>"
-      :'<input class="vbin" data-k="'+k+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="寫這裡" aria-label="寫'+VB_POS[k]+'">')+
+      :'<input class="vbin" data-k="'+k+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="寫這裡" aria-label="寫'+VB_POS[k]+'" enterkeyhint="'+(k===(pos===2?1:2)?"done":"next")+'">')+
     '<div class="vbfix"></div></div>').join("");
   box.innerHTML='<div class="paper vbq">'+(opt.label?'<p class="qtype">'+opt.label+"</p>":"")+
-    (opt.help?'<div class="vbhelp"><span class="vbpic">'+d.pic+"</span><span>"+d.zh+"</span></div>":"")+
-    '<p class="vbask">老師給的是「'+VB_POS[pos]+'」，寫出另外兩個</p>'+
+    (opt.help?'<div class="vbhelp"><span class="vbpic">'+d.pic+"</span><span>"+d.zh+"</span></div>":(VB_AMBI[d.id]?'<div class="vbhelp"><span>（'+d.zh+'）</span></div>':""))+
+    '<p class="vbask">👉 老師給的是「'+VB_POS[pos]+'」，寫出另外兩個</p>'+
     '<div class="vb3row">'+cells+"</div></div>"+
-    '<div class="row"><button class="btn gold" id="vbgo">'+(opt.feedback?"送出答案":"下一題 →")+"</button></div>"+
+    '<div class="row"><button class="btn gold" id="vbgo">'+(opt.feedback?"送出答案":(opt.last?"交卷 ✓":"下一題 →"))+"</button></div>"+
     '<div id="vbvd"></div>';
   const ins=[...box.querySelectorAll(".vbin")];
-  ins.forEach((el,i)=>el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(i<ins.length-1)ins[i+1].focus();else $("#vbgo").click();}}));
+  const t0=Date.now();
+  ins.forEach((el,i)=>el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(e.repeat)return;if(i<ins.length-1)ins[i+1].focus();else $("#vbgo").click();}}));
   setTimeout(()=>{if(ins[0])ins[0].focus();},60);
   let locked=false;
   $("#vbgo").onclick=()=>{
-    if(locked)return;
+    if(locked||Date.now()-t0<450)return;
     if(ins.some(el=>!el.value.trim())){
       if(!confirm("還有空格沒寫，確定要送出嗎？")){const e=ins.find(el=>!el.value.trim());if(e)e.focus();return;}
     }
@@ -80,12 +92,13 @@ function vbQuestion(box,d,pos,opt,onDone){
     const gtip=VB_GROUPS[d.g];
     $("#vbvd").innerHTML='<div class="verdict '+(ok?"ok":"no")+'"><strong>'+(ok?"答對了！":"再記一次：")+"</strong>"+
       '<span class="vbans">'+d.f.map(vbShow).map(esc3).join(" · ")+"</span>（"+d.zh+"）"+
-      (ok?"":'<div class="vbtip">💡 '+gtip.t+"："+gtip.tip+"</div>")+
+      (ok?"":'<div class="vbtip">💡 '+gtip.t+"："+gtip.tip+"</div>"+(vbNoteFor(d)?'<div class="vbtip">📌 '+vbNoteFor(d)+"</div>":""))+
       '<div style="margin-top:6px"><button class="spk" id="vbsay">🔊 再聽一次</button></div></div>'+
       '<div class="row"><button class="btn gold" id="vbnx">繼續</button></div>';
     $("#vbgo").parentNode.classList.add("hide");
     $("#vbsay").onclick=()=>say(vbSayText(d));
-    $("#vbnx").onclick=()=>onDone(ok,ans);$("#vbnx").focus();
+    const t1=Date.now();
+    $("#vbnx").onclick=()=>{if(Date.now()-t1<450)return;onDone(ok,ans);};$("#vbnx").focus();
   };
 }
 function vbAddMiss(id){const v=VB3();const m=v.miss[id]||{w:0,fx:0,st:0};
@@ -108,9 +121,9 @@ function renderVerbs(){
   app.innerHTML=
     '<div class="paper vbhead"><div class="vbtitle">🔤 動詞三態 <small>老師的 Irregular Verbs 表 · 115 個</small></div>'+
     '<p class="vbhow">考試方式：老師給一個字（可能是<b>原形</b>、<b>過去式</b>或<b>過去分詞</b>），寫出另外兩個。</p>'+
-    '<div class="vbstat"><div><b>'+gd+"/"+G+"</b><span>複習組</span></div><div><b>"+cov+"/"+VB.length+"</b><span>測驗答對過</span></div><div><b>"+(tests.length?v.best:"—")+"</b><span>最高分</span></div></div>"+
+    '<div class="vbstat"><div><b>'+gd+"/"+G+"</b><span>複習組</span></div><div><b>"+cov+"/"+VB.length+"</b><span>已經會的字</span></div><div><b>"+(tests.length?v.best:"—")+"</b><span>最高分</span></div></div>"+
     (v.passed?'<div class="vbpass">🏅 已經通過！考前每天再考一次，保持 100 分。</div>':
-      '<p class="vbrule">通過條件：測驗每次 50 題，115 個字都要在測驗裡答對過，而且考到 <b>100 分</b>。錯的字下一次測驗會先考。</p>')+
+      '<p class="vbrule">🎯 目標：測驗考到 <b>100 分</b>，而且 115 個字每個都答對過一次。</p>')+
     "</div>"+
     '<div class="row"><button class="btn gold" id="vbnext">'+nxLabel+"</button></div>"+
     (miss.length?'<button class="tile" id="vbmiss" style="margin-top:12px;background:#FFE3DE"><div class="h"><b>🔁 錯題 '+miss.length+" 個</b><span>去訂正</span></div>"+
@@ -131,7 +144,7 @@ function renderVerbs(){
   $("#vblist").onclick=vbList;
   app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>vbGroup(+b.dataset.g));
 }
-function vbRun(title){V={n:"verbs",run:true};setTop(title,true);window.scrollTo(0,0);
+function vbRun(title){if(!(V.n==="verbs"&&V.run)){try{history.pushState({vb:1},"");}catch(e){}}document.body.classList.remove("vbtesting");V={n:"verbs",run:true};setTop(title,true);window.scrollTo(0,0);
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="map"));}
 
 /* ---------- 總表 ---------- */
@@ -139,7 +152,7 @@ function vbList(){
   vbRun("115 個動詞總表");
   app.innerHTML='<h2>動詞總表</h2><p class="muted">點一列聽三態發音。紅色是變化的地方。</p>'+
     VB_GROUPS.slice(1).map((gr,i)=>'<h3 style="margin-top:16px">'+gr.ic+" "+(i+1)+". "+gr.t+"</h3>"+
-      '<div class="vbtab">'+VB.filter(d=>d.g===i+1).map(d=>'<button class="vbtr" data-s="'+d.id+'"><span class="no">'+d.no+"</span>"+
+      '<div class="vbtab">'+VB_HEAD+VB.filter(d=>d.g===i+1).map(d=>'<button class="vbtr" data-s="'+d.id+'"><span class="no">'+d.no+"</span>"+
         "<span>"+esc3(vbShow(d.f[0]))+"</span><span>"+vbMark(d.f[0],d.f[1])+"</span><span>"+vbMark(d.f[0],d.f[2])+"</span><em>"+d.zh+"</em></button>").join("")+"</div>").join("");
   app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>say(vbSayText(VBI[b.dataset.s])));
 }
@@ -152,14 +165,13 @@ function vbGroup(g){
   app.innerHTML='<div class="paper vbintro"><p class="qtype">第 '+g+" 組 · "+list.length+" 個字</p>"+
     '<div class="vbtitle" style="text-align:center">'+gr.ic+" "+gr.t+"</div>"+
     '<div class="vbanim" id="vbanim">'+
-      '<span class="ch c1">'+esc3(f[0])+'</span><span class="ar a1">→</span>'+
-      '<span class="ch c2">'+vbMark(f[0],f[1])+'</span><span class="ar a2">→</span>'+
-      '<span class="ch c3">'+vbMark(f[0],f[2])+"</span></div>"+
-    '<div class="vblabels"><span>原形</span><span>過去式</span><span>過去分詞</span></div>'+
+      '<span class="ch c1">'+esc3(f[0])+'<small>原形</small></span><span class="ar a1">→</span>'+
+      '<span class="ch c2">'+vbMark(f[0],f[1])+'<small>過去式</small></span><span class="ar a2">→</span>'+
+      '<span class="ch c3">'+vbMark(f[0],f[2])+"<small>過去分詞</small></span></div>"+
     '<p class="vbtipbig">'+gr.tip+"</p>"+(gr.note?'<p class="vbnote">📌 '+gr.note+"</p>":"")+
-    '<div class="row" style="margin-top:6px"><button class="btn" id="vbreplay">🔁 再看一次</button></div></div>'+
+    '<div class="row" style="margin-top:6px"><button class="btn" id="vbreplay">🔁 再看一次</button><button class="btn gold" id="vbstart1">開始練習 ▶</button></div></div>'+
     '<h3 style="margin-top:16px">這一組的字（點一下聽發音）</h3>'+
-    '<div class="vbtab">'+list.map(d=>'<button class="vbtr" data-s="'+d.id+'"><span class="no">'+d.pic+"</span>"+
+    '<div class="vbtab">'+VB_HEAD+list.map(d=>'<button class="vbtr" data-s="'+d.id+'"><span class="no">'+d.pic+"</span>"+
       "<span>"+esc3(vbShow(d.f[0]))+"</span><span>"+vbMark(d.f[0],d.f[1])+"</span><span>"+vbMark(d.f[0],d.f[2])+"</span><em>"+d.zh+"</em></button>").join("")+"</div>"+
     '<div class="row"><button class="btn gold" id="vbstart">開始練習（'+list.length+" 題，錯的會再出現）</button></div>";
   const sayForms=()=>{try{speechSynthesis.cancel();}catch(e){}setTimeout(()=>say(f.join(", ")),900);};
@@ -167,12 +179,12 @@ function vbGroup(g){
   $("#vbreplay").onclick=()=>{const a=$("#vbanim");a.classList.remove("go");void a.offsetWidth;a.classList.add("go");sayForms();};
   $("#vbanim").classList.add("go");
   app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>say(vbSayText(VBI[b.dataset.s])));
-  $("#vbstart").onclick=()=>vbPractice(g);
+  $("#vbstart").onclick=$("#vbstart1").onclick=()=>vbPractice(g);
 }
 function vbPractice(g){
   const list=VB.filter(d=>d.g===g),v=VB3();
   let queue=shuffle(list).map(d=>({id:d.id,pos:vbPickPos(d.id)}));
-  const total=queue.length,first={};let firstOk=0,cleared=0;
+  let total=queue.length;const first={};let firstOk=0,cleared=0;
   vbRun("複習 第 "+g+" 組");
   step();
   function step(){
@@ -185,7 +197,7 @@ function vbPractice(g){
       const isFirst=!first[it.id];first[it.id]=1;
       v.lp[it.id]=it.pos;
       if(ok){cleared++;if(isFirst)firstOk++;if(vbHitMiss(it.id,true))toast(d.f[0]+" 訂正完成 ✓");}
-      else{vbAddMiss(it.id);const np=[0,1,2].filter(p=>p!==it.pos);queue.splice(Math.min(queue.length,2),0,{id:it.id,pos:np[Math.random()*2|0]});toast("這個字等一下會再出現");}
+      else{vbAddMiss(it.id);const np=[0,1,2].filter(p=>p!==it.pos);queue.splice(Math.min(queue.length,2),0,{id:it.id,pos:np[Math.random()*2|0]});total++;toast("這個字等一下會再出現");}
       save();step();
     });
   }
@@ -219,7 +231,7 @@ function vbTest(){
   if(vbGroupsDone()<VB_GROUPS.length-1){toast("先把 15 組複習做完");go({n:"verbs"});return;}
   const v=VB3(),Q=vbBuildTest(),res=[],t0=Date.now(),lastN=v.lastWrong.length;
   let i=0;
-  vbRun("動詞三態測驗");TEST_LOCK=true;
+  vbRun("動詞三態測驗");TEST_LOCK=true;document.body.classList.add("vbtesting");
   step();
   function step(){
     if(i>=Q.length)return finish();
@@ -227,12 +239,12 @@ function vbTest(){
     app.innerHTML='<div class="qhead"><span>測驗 · 第 '+(i+1)+" / "+Q.length+" 題</span><span>"+(i<lastN?"🔁 上次錯的":"每題 2 分")+"</span></div>"+
       '<div class="bar" style="margin-bottom:12px"><i style="width:'+(i/Q.length*100)+'%"></i></div><div id="qbox"></div>'+
       '<p class="muted" style="font-size:13px;margin-top:10px">考完才會告訴你對錯。兩個寫法都可以的字（例如 was / were），寫一個就好。</p>';
-    vbQuestion($("#qbox"),d,it.pos,{help:false,feedback:false,label:"老師給一個字，寫出另外兩個"},(ok,ans)=>{
+    vbQuestion($("#qbox"),d,it.pos,{help:false,feedback:false,last:i===Q.length-1},(ok,ans)=>{
       res.push({id:it.id,pos:it.pos,ok,ans});i++;step();
     });
   }
   function finish(){
-    TEST_LOCK=false;
+    TEST_LOCK=false;document.body.classList.remove("vbtesting");
     const n=res.length,c=res.filter(r=>r.ok).length,score=Math.round(c/n*100),sec=Math.round((Date.now()-t0)/1000);
     const wrong=res.filter(r=>!r.ok);
     res.forEach(r=>{v.at[r.id]=Date.now();v.lp[r.id]=r.pos;
@@ -275,7 +287,7 @@ function vbDrill(ids){
   let queue=[];
   shuffle(ids).forEach(id=>{queue.push({id,pos:vbPickPos(id),r:1});});
   shuffle(ids).forEach(id=>{queue.push({id,pos:-1,r:2});});
-  const v=VB3(),done={};let cleared=0;const total=queue.length;
+  const v=VB3(),done={};let cleared=0;
   vbRun("動詞三態錯題");
   step();
   function step(){
@@ -284,13 +296,13 @@ function vbDrill(ids){
     if(it.pos<0){const c=[0,1,2].filter(p=>p!==v.lp[it.id]);it.pos=c[Math.random()*c.length|0];}
     app.innerHTML='<div class="qhead"><span>錯題訂正 · 還剩 '+queue.length+" 題</span><span>已過 "+cleared+" / "+total+"</span></div>"+
       '<div class="bar" style="margin-bottom:12px"><i style="width:'+(cleared/total*100)+'%"></i></div><div id="qbox"></div>';
-    vbQuestion($("#qbox"),d,it.pos,{help:true,feedback:true,label:"錯題訂正（每個字要換兩種給法都答對）"},ok=>{
+    vbQuestion($("#qbox"),d,it.pos,{help:true,feedback:true,label:"錯題訂正（每個字要答對 2 次）"},ok=>{
       queue.shift();v.lp[it.id]=it.pos;
       if(ok){cleared++;if(vbHitMiss(it.id,true)){done[it.id]=1;toast(d.f[0].replace(/\s*\(.*\)/,"")+" 訂正完成 ✓");}}
       else{vbHitMiss(it.id,false);vbAddMiss(it.id);
-        queue=queue.filter(x=>x.id!==it.id);
+        const before=queue.length;queue=queue.filter(x=>x.id!==it.id);
         const np=[0,1,2].filter(p=>p!==it.pos);
-        queue.splice(Math.min(queue.length,2),0,{id:it.id,pos:np[0],r:1});queue.push({id:it.id,pos:-1,r:2});}
+        queue.splice(Math.min(queue.length,2),0,{id:it.id,pos:np[0],r:1});queue.push({id:it.id,pos:-1,r:2});total+=queue.length-before;}
       save();step();
     });
   }
@@ -307,7 +319,7 @@ function vbDrill(ids){
 /* 錯題本的「動詞」分頁 */
 function vbMissHtml(){
   const ids=vbActiveMiss(),v=VB3();
-  return '<p class="muted">動詞三態複習、測驗寫錯的字都在這裡，換兩種給法都答對才會移除。</p>'+
+  return '<p class="muted">動詞三態寫錯的字都在這裡，每個字要答對 2 次（老師給的字會換）才會移除。</p>'+
     (ids.length?'<div class="row"><button class="btn gold" id="vbdall">開始訂正（'+ids.length+" 個字）</button></div>"+
       "<div style='margin-top:14px'>"+ids.map(id=>{const d=VBI[id],m=v.miss[id];
         return '<div class="item"><div class="top"><b>'+esc3(vbShow(d.f[0]))+"</b><i>"+d.pic+"</i><em>"+d.zh+"</em></div>"+

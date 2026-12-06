@@ -49,9 +49,11 @@ def answer(page, correct=True, feedback=True):
         k = int(el.get_attribute("data-k"))
         right = q["f"][k].split(" (")[0].split("/")[0]
         el.fill(right if correct else "zzz")
+    page.wait_for_timeout(470)
     page.click("#vbgo")
     if feedback:
         page.wait_for_selector("#vbnx")
+        page.wait_for_timeout(470)
         page.click("#vbnx")
     return q
 
@@ -75,9 +77,9 @@ with sync_playwright() as p:
     # 第一題故意錯
     q = cur(page)
     for el in page.locator("#qbox .vbin").all(): el.fill("zzz")
-    page.click("#vbgo"); page.wait_for_selector("#vbnx")
+    page.wait_for_timeout(470); page.click("#vbgo"); page.wait_for_selector("#vbnx")
     page.screenshot(path=SHOT + "05_wrong.png", full_page=True)
-    page.click("#vbnx")
+    page.wait_for_timeout(470); page.click("#vbnx")
     assert page.evaluate("id=>vbActiveMiss().includes(id)", q["id"]), "wrong word not in miss"
     n = 0
     while page.locator("#vbgo2").count() == 0:
@@ -155,5 +157,16 @@ with sync_playwright() as p:
     page.screenshot(path=SHOT + "14_g5_360.png", full_page=True)
     page.click("#vbstart"); page.wait_for_timeout(200)
     page.screenshot(path=SHOT + "15_q_360.png")
+    chk = page.evaluate("""[vbCheck('be (is/am/are)','is'),vbCheck('be (is/am/are)','be (is/am/are)'),vbCheck('been','ｂｅｅｎ'),vbCheck('got','gotten')]""")
+    print("be/is, copy-paren, fullwidth, gotten:", chk); assert chk == [True, True, True, False]
+    # 測驗中按兩下「下一題」不會跳題；瀏覽器上一頁會先問、不會離開網站
+    page.evaluate("vbTest()"); page.wait_for_timeout(100)
+    for el in page.locator("#qbox .vbin").all(): el.fill("x")
+    page.wait_for_timeout(470); page.dblclick("#vbgo"); page.wait_for_timeout(200)
+    t = page.inner_text(".qhead"); print("after dblclick:", t); assert "第 2 / 50" in t
+    assert page.evaluate("document.body.classList.contains('vbtesting')")
+    page.go_back(); page.wait_for_timeout(400)
+    print("after back:", page.url, page.evaluate("V.n"), page.evaluate("!!V.run"))
+    assert page.url.startswith(URL) and page.evaluate("V.n") == "verbs"
     print("errors", errors)
     b.close()
