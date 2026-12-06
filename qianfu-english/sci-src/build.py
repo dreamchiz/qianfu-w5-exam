@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把自然 Science 模組、動詞三態（考試版）合併進千賦英文網站（qianfu-english）。
+"""把自然 Science 模組、動詞三態（考試版）、8 大時態合併進千賦英文網站（qianfu-english）。
 來源：repo 裡的 qianfu-english/index.html（Netlify 上線版存檔）＋ sci-data.js / sci-app.js / sci.css
 輸出：/home/claude/sci/out/index.html"""
 import re, sys, os
@@ -94,6 +94,29 @@ rep("""'<div class="cats">'+CATS.map(c=>{""",
 rep('app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go({n:b.dataset.go}));',
     'app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go({n:b.dataset.go}));\n  $("#hverb").onclick=()=>go({n:"verbs"});')
 rep("全學期動詞三態<br>", "動詞三態 115 個<br>")
+
+# 4) 秒懂 8 大時態（文法 u5 基本 5 個、u6 進階 3 個）
+rd = lambda f: open(D + f, encoding="utf-8").read()
+rep("/* ==================== 文法 Grammar 模組 ==================== */", rd("tn-data.js") + "\n/* ==================== 文法 Grammar 模組 ==================== */")
+rep("const GSTEPS=[", rd("tn-flow.js") + "\n" + rd("tn-app.js") + "\nconst GSTEPS=[")
+rep("</style>", rd("tn.css") + "</style>")
+rep('  if(it.t==="mc"){', '  if(TN_TYPES[it.t]){TN_TYPES[it.t](box,it,{head,ins,test,finish});return;}\n  if(it.t==="mc"){')
+rep("const g=G(),allPassed=GU.every(u=>GUp(u.id).testPassed);", "const g=G(),allPassed=GU.filter(u=>!u.tn).every(u=>GUp(u.id).testPassed);")
+rep("  GU.slice().sort((a,b)=>(b.exam?1:0)-(a.exam?1:0)).forEach(u=>{",
+    "  GU.slice().sort((a,b)=>(b.exam?1:0)-(a.exam?1:0)).forEach(u=>{\n    if(u.lockBy&&!GUp(u.lockBy).testPassed){h+='<div class=\"stop\"><div class=\"dot\"></div><div class=\"tile lock\"><div class=\"h\"><b>'+u.icon+\" \"+u.title+'</b><span>🔒</span></div><div class=\"sub\" style=\"margin-bottom:0\">'+GUN(u.lockBy).title+' 單元測驗 100 分後打開</div></div></div>';return;}")
+rep("（金框的兩個單元）</div></div>';",
+    "（金框的兩個單元）</div></div>';\n  h+='<button class=\"tile tntile\" id=\"gtn\"><div class=\"h\"><b>🕰️ 秒懂英語 8 大時態</b><span>'+(GUp(\"u5\").testPassed?\"✓ 基本過關\":\"🆕\")+'</span></div><div class=\"sub\" style=\"margin-bottom:6px\">你媽<span class=\"tnc\">天天</span>揍你、<span class=\"tnc\">昨天</span>揍了你、<span class=\"tnc\">正在</span>揍你…</div><div class=\"sub\" style=\"margin-bottom:0\">第一個字管時間，後面管樣子 ▶</div></button>'+\n    '<div class=\"row\" style=\"margin-top:-4px\"><button class=\"btn\" id=\"gtoy\">🎛️ 時態變身機（自由玩）</button></div>';")
+rep('if($("#gwarm"))$("#gwarm").onclick=()=>gWarmup();',
+    'if($("#gwarm"))$("#gwarm").onclick=()=>gWarmup();\n  $("#gtn").onclick=()=>go({n:"gunit",u:GUp("u5").testPassed?"u6":"u5",tab:"path"});\n  $("#gtoy").onclick=()=>tnToyFrom({n:"gram"});')
+rep('nodes.push({ic:"📘",name:"課本 "+u.secs[k].name,', 'nodes.push({ic:u.tn?"🎮":"📘",name:(u.tn?"":"課本 ")+u.secs[k].name,')
+rep("const pool=GU.flatMap(u=>u.items);", "const pool=GU.filter(u=>!u.tn).flatMap(u=>u.items);")
+rep("const a=GU.reduce((x,u)=>x+gUnitProg(u.id).all,0)/GU.length;", "const GT=GU.filter(u=>!u.tn),a=GT.reduce((x,u)=>x+gUnitProg(u.id).all,0)/GT.length;")
+rep("  h+='<div class=\"stops\" style=\"margin-top:14px\">';",
+    "  if(u.tn)h+='<div class=\"row\" style=\"margin-top:8px\"><button class=\"btn\" id=\"gtoy2\">🎛️ 時態變身機（自由玩）</button></div>';\n  h+='<div class=\"stops\" style=\"margin-top:14px\">';")
+rep('$("#gdeck").onclick=()=>go({n:"gunit",u:u.id,tab:"memo"});',
+    '$("#gdeck").onclick=()=>go({n:"gunit",u:u.id,tab:"memo"});\n  if($("#gtoy2"))$("#gtoy2").onclick=()=>tnToyFrom({n:"gunit",u:u.id,tab:"path"});')
+rep("'<div class=\"paper\" id=\"cbox\"></div>'+",
+    "(r.tl&&st[0]===\"anim\"?'<div class=\"paper\" style=\"padding:8px 10px\">'+tlHTML({mark:r.tl})+'</div>':'')+'<div class=\"paper\" id=\"cbox\"></div>'+")
 
 import time
 BUILD = time.strftime("sci-%Y%m%d-%H%M%S")
