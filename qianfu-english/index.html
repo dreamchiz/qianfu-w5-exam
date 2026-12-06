@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="qf-build" content="sci-20261129-120329">
+<meta name="qf-build" content="sci-20261206-062512">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>English Talent Season · 千賦的英文闖關</title>
 <style>
@@ -3394,7 +3394,7 @@ const TIER_NAME=["基本測驗","中級測驗","最終測驗"];
 const TIER_DESC=[
   "中翻英默寫 ＋ 英翻中選擇 · 20 題",
   "中翻英默寫 ＋ definition 翻譯選擇 ＋ definition 填空 · 30 題",
-  "中翻英默寫、英翻中選擇、definition 選擇與填空、兩句造句填空全部混合 · 60 題，全對才算完全通關"
+  "中翻英默寫、英翻中選擇、definition 選擇與填空、兩句造句填空全部混合 · 60 題，96 分以上才通過"
 ];
 function tierQuestions(l,t){
   const list=[];
@@ -3409,20 +3409,32 @@ function tierQuestions(l,t){
 }
 function paneTest(){
   const l=L(V.lid),p=P(l.id);
-  let html='<p class="muted" style="margin:14px 0 10px">三關由易到難，每一關都要全部答對才能過關；答錯的題目會重新排進本場考試，直到全對為止。最終測驗全對，本課才算完全通關。</p>';
+  let html='<p class="muted" style="margin:14px 0 10px">三關由易到難，每一關都要全部答對才能過關；答錯的題目會重新排進本場考試，直到全對為止。最終測驗要 <b>96 分以上</b>才算通過，本課才算完全通關；沒過的話，下次會先考上次錯的題目。</p>';
   for(let t=0;t<3;t++){
     const locked=t>0&&!p.tier[t-1],done=p.tier[t];
     html+='<button class="wrow '+(done?"done":"")+'"'+(locked?" disabled":"")+
       ' style="'+(locked?"opacity:.45;cursor:default":"")+'" data-t="'+t+'"><b>'+TIER_NAME[t]+"</b> <i>"+TIER_DESC[t]+"</i>"+
-      (done?' <span class="star">🏅</span>':locked?' <span>🔒</span>':"")+"</button>";
+      (done?' <span class="star">🏅</span>':locked?' <span>🔒</span>':"")+
+      (t===2&&!done&&!locked&&(p.finWrong||[]).length?'<br><i style="color:#FFB4A8">上次最終測驗 '+(p.finLast||0)+" 分，錯 "+p.finWrong.length+" 題，這次會先考</i>":"")+"</button>";
   }
   html=html.replace("三關由易到難，","三關由易到難，每次考試都會算分數並記錄；");
   $("#pane").innerHTML=html+vHistFor(l.id);
   $("#pane").querySelectorAll("[data-t]:not([disabled])").forEach(b=>b.onclick=()=>runTier(+b.dataset.t));
 }
+const FINAL_PASS=96;
+function qKey(q){return q.d.w+"|"+q.type+"|"+(q.sIdx||0);}
+/* 最終測驗：上次錯的題目先考，再考同一個字的其他題型，最後才是其他題目 */
+function finalOrder(list,wrongKeys){
+  if(!wrongKeys||!wrongKeys.length)return list;
+  const wk=new Set(wrongKeys),ww=new Set(wrongKeys.map(k=>k.split("|")[0]));
+  const a=shuffle(list.filter(q=>wk.has(qKey(q)))),b=shuffle(list.filter(q=>!wk.has(qKey(q))&&ww.has(q.d.w))),c=list.filter(q=>!ww.has(q.d.w));
+  return a.concat(b,c);
+}
 function runTier(t){
   const l=L(V.lid),p=P(l.id);
   let queue=tierQuestions(l,t);
+  if(t===2)queue=finalOrder(queue,p.finWrong);
+  const firstWrong=new Set();
   const total=queue.length,seenFirst=new Set(),wrongWords=new Set();
   let firstCorrect=0;const t0=Date.now();
   TEST_LOCK=true;
@@ -3434,23 +3446,27 @@ function runTier(t){
     $("#pane").innerHTML='<div class="qhead"><span>'+TIER_NAME[t]+" · 剩餘 "+(queue.length+1)+' 題</span><span>已答對 <b>'+firstCorrect+"</b></span></div><div id=\"qbox\"></div>";
     renderQ(Object.assign(buildQ(q.d,q.type,l.words,q.sIdx),{nohint:1}),q.d,ok=>{
       if(ok){if(firstTime)firstCorrect++;}
-      else{queue.push(q);addMiss(q.d);wrongWords.add(q.d.w);toast("答錯了，這題會再考一次");}
+      else{if(firstTime)firstWrong.add(key);queue.push(q);addMiss(q.d);wrongWords.add(q.d.w);toast("答錯了，這題會再考一次");}
       step();
     });
   }
   function finish(){
     TEST_LOCK=false;
-    p.tier[t]=true;save();
     const first=Math.round(firstCorrect/total*100);
+    const pass=t<2||first>=FINAL_PASS;
+    if(t===2){p.finWrong=[...firstWrong];p.finLast=first;}
+    if(pass)p.tier[t]=true;
+    save();
     vRecord(TIER_NAME[t],l.id,first,total,[...wrongWords],Math.round((Date.now()-t0)/1000));
-    $("#pane").innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">'+(first===100?"🏆":"🏅")+"</div>"+
-      '<div style="font-size:18px;font-weight:800">'+TIER_NAME[t]+"</div>"+
+    const msg=t<2?"錯的題目重考到全對，本關已通過。":pass?"達到 "+FINAL_PASS+" 分，最終測驗通過！":"還沒到 "+FINAL_PASS+" 分，最終測驗還沒通過。錯的 "+firstWrong.size+" 題下次會先考，練好再挑戰！";
+    $("#pane").innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">'+(first===100?"🏆":pass?"🏅":"💪")+"</div>"+
+      '<div style="font-size:18px;font-weight:800">'+TIER_NAME[t]+(t===2?"（"+FINAL_PASS+" 分及格）":"")+"</div>"+
       '<div class="score">'+first+'<span> 分</span></div>'+
-      '<p style="color:var(--soft);font-size:14px;margin-top:8px">'+total+" 題，第一次就答對 "+firstCorrect+" 題。錯的題目重考到全對，本關已通過。</p>"+
+      '<p style="color:var(--soft);font-size:14px;margin-top:8px">'+total+" 題，第一次就答對 "+firstCorrect+" 題。"+msg+"</p>"+
       (wrongWords.size?'<p style="color:var(--soft);font-size:13px;margin-top:6px">這幾個字重考過，已收進錯題本：'+[...wrongWords].join("、")+"</p>":"")+
       "</div>"+'<div class="row"><button class="btn gold" id="bk">回到測驗列表</button></div>';
     $("#bk").onclick=()=>go({...V});
-    toast(TIER_NAME[t]+" 通過 🎉");
+    if(pass)toast(TIER_NAME[t]+" 通過 🎉");
   }
 }
 
