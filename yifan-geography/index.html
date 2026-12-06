@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="意帆地理">
 <meta name="theme-color" content="#F6F8FB">
-<title>意帆地理衝刺｜第二次段考</title>
+<title>意帆地理衝刺｜期末考</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>:root{padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}[hidden]{display:none!important}
@@ -210,17 +210,32 @@ textarea{width:100%;min-height:90px;font-family:var(--mono);font-size:.78rem;bor
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .noanim *{transition:none!important;animation:none!important}
 
-/* 地理：地圖、等高線 */
+/* 地理：地圖、等高線、互動圖 */
 .wsvg.dim .pt.done{opacity:.8}
 .walk .stage svg{max-width:460px}
 .fig svg{max-width:460px}
 .opt svg{max-width:130px}
 .opts .opt span:last-child svg{display:block}
 .passage{background:var(--paper);border-left:4px solid var(--blue);padding:10px 12px;border-radius:0 8px 8px 0;margin-bottom:10px;font-weight:400;font-size:.97rem;line-height:1.75}
+svg.wq .pt{opacity:1!important}svg.wq .lb{opacity:0!important}
+table.kt.mini{width:auto;margin:8px 0;font-size:.88rem}table.kt.mini th,table.kt.mini td{padding:4px 7px;text-align:center}
+.qtext table.kt.mini{display:block;overflow-x:auto;max-width:100%}
+.ix .stage svg{width:100%;max-width:420px;display:block;margin:0 auto}
+.ix .chips{margin:8px 0}
+.ix .readout{margin-top:8px}
+.ix input[type=range]{accent-color:var(--red);min-height:28px}
+svg.anim .drop{animation:yfdrop 1s linear infinite}
+@keyframes yfdrop{0%{transform:translateY(-10px);opacity:0}30%{opacity:1}100%{transform:translateY(18px);opacity:0}}
+svg.anim .pdn{animation:yfdn 2s linear infinite}@keyframes yfdn{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(110px);opacity:0}}
+svg.anim .pup{animation:yfup 2s linear infinite}@keyframes yfup{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-110px);opacity:0}}
+svg.anim .prt{animation:yfrt 2s linear infinite}@keyframes yfrt{0%{transform:translateX(0);opacity:0}20%{opacity:1}100%{transform:translateX(110px);opacity:0}}
+svg.anim .spin{animation:yfspin 6s linear infinite}svg.anim .spin.ccw{animation-direction:reverse}@keyframes yfspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){svg.anim *{animation:none!important}}
+.city text{paint-order:stroke;stroke:var(--sheet);stroke-width:3px}
 </style>
 </head><body>
 <div class="wrap" id="app">
-  <header class="top"><h1>意帆的地理衝刺<small id="unitSub">第二次段考</small></h1><div class="count" id="count"></div><div class="sync gray" id="sync"></div></header>
+  <header class="top"><h1>意帆的地理衝刺<small id="unitSub">期末考（第三次段考）</small></h1><div class="count" id="count"></div><div class="sync gray" id="sync"></div></header>
   <div class="units" id="units"></div>
   <main id="view"></main>
 </div>
@@ -416,6 +431,7 @@ textarea{width:100%;min-height:90px;font-family:var(--mono);font-size:.78rem;bor
       <ellipse cx="170" cy="110" rx="64" ry="40" style="fill:${LAND};stroke:${INK2};stroke-width:1.5"/>${T(170, 115, "島嶼", { a: "middle" })}
       ${T(170, 66, "領海 12 浬", { a: "middle", f: 12, c: RED, b: 1 })}${T(170, 30, "經濟海域 到 200 浬", { a: "middle", f: 12, c: BLUE, b: 1 })}${T(330, 210, "公海", { a: "end", f: 13, b: 1 })}</svg>`;
   }
+  window.GEO_BASE = { MT, mtShape, OUT, P1, P2, smooth, island, T, VB1, SEA, LAND, INK, INK2, RED, BLUE, mark, parseMarks, grid };
   window.GFIG = spec => {
     const i = spec.indexOf(":"), k = i < 0 ? spec : spec.slice(0, i), a = i < 0 ? "" : spec.slice(i + 1);
     if (k === "tw") return tw(a, {});
@@ -574,6 +590,253 @@ textarea{width:100%;min-height:90px;font-family:var(--mono);font-size:.78rem;bor
     gdanger: { vb: "0 0 360 224", svg: dangerFig }, gpark: { vb: VB1, svg: parkMap },
     gcoast: { vb: VB1, svg: coastMap }, glag: { vb: "0 0 360 230", svg: lagoonFig }, gcape: { vb: "0 0 360 230", svg: capeFig },
     gzone: { vb: "0 0 360 230", svg: zoneFig }, gisl: { vb: VB2, svg: islMap }
+  });
+})();
+
+</script>
+<script>
+/* 意帆 地理 期末版：第 5 課氣候、第 6 課水文、第 1～2 課的圖（全部 SVG，不用外部圖片）
+   GFIG 新增：clim: 氣候圖、wmap: 地面天氣圖、rain: 降水類型、vane: 風向標、sock: 風向袋、mtw: 迎風背風、riv: 水系、flow: 流量、twr: 臺灣河川水庫、lat: 經緯線、tz: 時區 */
+(function () {
+  const G = window.GEO_BASE, { P1, island, T, SEA, LAND, INK, INK2, RED, BLUE, smooth, parseMarks } = G;
+  const GREEN = "#1F8A4C", BROWN = "#8A6A3E";
+  const pt = (p, inner) => `<g class="pt" data-p="${p}">${inner}</g>`;
+  const lb = (p, x, y, s, o) => `<g class="lb" data-p="${p}">${T(x, y, s, Object.assign({ b: 1, f: 14 }, o || {}))}</g>`;
+  const svg = (vb, body, lab, mw) => `<svg viewBox="${vb}" role="img" aria-label="${lab}" style="max-width:${mw || 420}px">${body}</svg>`;
+
+  /* ---------- 氣候資料（月均溫 ℃、月降水量 mm；中央氣象署 1991～2020 年平均的近似值；高雄用講義數據） ---------- */
+  const CLIM = {
+    kl: ["基隆", [16.4, 16.5, 18.2, 21.4, 24.6, 27.3, 29.2, 28.8, 27.1, 24.4, 21.6, 18.1], [331, 397, 320, 233, 276, 290, 138, 214, 358, 412, 393, 322]],
+    tp: ["臺北", [16.1, 16.6, 18.6, 22.0, 25.2, 27.6, 29.6, 29.2, 27.4, 24.8, 21.8, 17.9], [95, 172, 181, 180, 252, 322, 248, 323, 360, 148, 84, 73]],
+    tc: ["臺中", [16.6, 17.4, 19.9, 23.4, 26.2, 27.9, 28.9, 28.6, 27.9, 25.8, 22.5, 18.4], [33, 74, 108, 143, 250, 375, 281, 331, 113, 17, 22, 26]],
+    kh: ["高雄", [19.7, 20.7, 23.0, 25.7, 27.8, 28.9, 29.4, 28.9, 28.5, 26.9, 24.5, 21.2], [19.1, 17.7, 32.3, 68.4, 202.2, 416.2, 377.2, 512.4, 224.5, 53.4, 25.6, 19.2]],
+    hc: ["恆春", [20.8, 21.6, 23.3, 25.3, 27.0, 28.0, 28.4, 28.1, 27.6, 26.3, 24.4, 21.9], [24, 24, 19, 41, 186, 452, 421, 489, 370, 182, 51, 25]],
+    hl: ["花蓮", [18.0, 18.6, 20.4, 23.0, 25.5, 27.4, 28.7, 28.5, 27.2, 25.0, 22.6, 19.6], [64, 107, 82, 95, 193, 191, 138, 244, 333, 354, 203, 72]],
+    tt: ["臺東", [19.3, 20.1, 21.8, 24.0, 26.2, 27.8, 28.8, 28.5, 27.5, 25.6, 23.3, 20.6], [37, 47, 40, 72, 176, 218, 262, 346, 346, 225, 89, 38]],
+    ph: ["澎湖", [17.0, 17.2, 19.3, 22.8, 25.7, 27.8, 28.8, 28.6, 27.8, 25.6, 22.6, 18.9], [22, 46, 54, 82, 117, 165, 150, 205, 87, 21, 16, 18]]
+  };
+  window.CLIM = CLIM;
+  function climSVG(k, o) {
+    const d = CLIM[k]; if (!d) return "";
+    o = o || {};
+    const W = 300, H = 210, x0 = 40, x1 = 260, y0 = 178, y1 = 24, bw = (x1 - x0) / 12;
+    const yT = t => y0 - (t - 0) / 35 * (y0 - y1), yR = r => y0 - Math.min(r, 600) / 600 * (y0 - y1);
+    let s = `<rect width="${W}" height="${H}" style="fill:var(--sheet)"/>`;
+    for (let t = 0; t <= 35; t += 10) s += `<line x1="${x0}" y1="${yT(t)}" x2="${x1}" y2="${yT(t)}" style="stroke:var(--rule);stroke-width:.6"/>` + T(x0 - 4, yT(t) + 4, t, { a: "end", f: 10, c: RED });
+    for (let r = 0; r <= 600; r += 200) s += T(x1 + 4, yR(r) + 4, r, { f: 10, c: BLUE });
+    d[2].forEach((r, i) => s += `<rect x="${(x0 + i * bw + 2).toFixed(1)}" y="${yR(r).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${(y0 - yR(r)).toFixed(1)}" style="fill:color-mix(in srgb,${BLUE} 55%,var(--sheet))"/>`);
+    const pts = d[1].map((t, i) => [x0 + (i + .5) * bw, yT(t)]);
+    s += `<path d="${smooth(pts, false)}" style="fill:none;stroke:${RED};stroke-width:2.4"/>` + pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.4" style="fill:${RED}"/>`).join("");
+    for (let i = 0; i < 12; i++) s += T(x0 + (i + .5) * bw, y0 + 14, i + 1, { a: "middle", f: 10, c: INK2 });
+    s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" style="stroke:${INK2}"/>`;
+    s += T(x0 - 4, 14, "℃", { a: "end", f: 11, c: RED }) + T(x1 + 4, 14, "mm", { f: 11, c: BLUE }) + T(x1, y0 + 28, "(月)", { a: "end", f: 10, c: INK2 });
+    if (!o.hide) s += T(150, 14, d[0], { a: "middle", b: 1, f: 14 });
+    else if (o.lab) s += T(150, 14, o.lab, { a: "middle", b: 1, f: 14, c: RED });
+    return svg(`0 0 ${W} ${H}`, s, "氣候圖", 320);
+  }
+
+  /* ---------- 地面天氣圖（東亞示意圖） ---------- */
+  const ASIA = "M0 0H150C146 30 160 52 176 66C190 78 186 96 196 112C204 128 198 146 186 160C174 176 170 196 160 214C150 232 140 250 120 262C96 276 60 282 0 286Z";
+  const KOREA = "M196 70C206 66 214 74 212 88C210 102 204 112 198 106C192 100 192 80 196 70Z";
+  const JAPAN = "M250 40C262 46 266 60 258 78C250 96 236 110 226 124C218 134 208 140 204 132C214 120 230 104 240 86C248 70 246 52 250 40Z";
+  const TWN = "M200 208C206 204 210 210 208 222C206 232 202 240 198 236C194 226 196 214 200 208Z";
+  const front = (pts, kind) => { // kind: cold / warm / stat
+    let s = `<path d="${smooth(pts, false)}" style="fill:none;stroke:${kind === "warm" ? RED : kind === "cold" ? BLUE : INK};stroke-width:2.2"/>`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[i + 1], mx = (ax + bx) / 2, my = (ay + by) / 2, ang = Math.atan2(by - ay, bx - ax), nx = Math.sin(ang), ny = -Math.cos(ang);
+      const k = kind === "stat" ? (i % 2 ? "warm" : "cold") : kind, side = kind === "stat" && i % 2 ? -1 : 1;
+      if (k === "cold") s += `<path d="M${mx - 6 * Math.cos(ang)} ${my - 6 * Math.sin(ang)}L${mx + 6 * Math.cos(ang)} ${my + 6 * Math.sin(ang)}L${mx + 9 * nx * side} ${my + 9 * ny * side}Z" style="fill:${BLUE}"/>`;
+      else s += `<path d="M${mx - 6 * Math.cos(ang)} ${my - 6 * Math.sin(ang)}A6 6 0 0 ${side > 0 ? 1 : 0} ${mx + 6 * Math.cos(ang)} ${my + 6 * Math.sin(ang)}Z" style="fill:${RED}"/>`;
+    }
+    return s;
+  };
+  const rings = (cx, cy, rs, vals, o) => rs.map((r, i) => `<ellipse cx="${cx}" cy="${cy}" rx="${r * ((o && o.sx) || 1.3)}" ry="${r}" style="fill:none;stroke:${INK2};stroke-width:1"/>` + (vals && (i === rs.length - 1 || i % 2 === 1) ? T(cx, cy - r - 2, vals[i], { f: 9, c: INK2, a: "middle" }) : "")).join("");
+  const center = (x, y, c, lab, val) => T(x, y + 6, c, { a: "middle", b: 1, f: 18, c: c === "H" ? BLUE : RED }) + (val ? T(x, y + 20, val, { a: "middle", f: 9, c: INK2 }) : "") + (lab ? T(x, y - 12, lab, { a: "middle", f: 11, b: 1 }) : "");
+  const typh = (x, y) => `<circle cx="${x}" cy="${y}" r="6" style="fill:none;stroke:${RED};stroke-width:2.5"/><path d="M${x} ${y - 6}C${x + 10} ${y - 12} ${x + 12} ${y - 4} ${x + 10} ${y}M${x} ${y + 6}C${x - 10} ${y + 12} ${x - 12} ${y + 4} ${x - 10} ${y}" style="fill:none;stroke:${RED};stroke-width:2.5"/>`;
+  const arrow = (x1, y1, x2, y2, c, w) => { const a = Math.atan2(y2 - y1, x2 - x1); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${c};stroke-width:${w || 2.5}"/><path d="M${x2} ${y2}L${x2 - 9 * Math.cos(a - .45)} ${y2 - 9 * Math.sin(a - .45)}L${x2 - 9 * Math.cos(a + .45)} ${y2 - 9 * Math.sin(a + .45)}Z" style="fill:${c}"/>`; };
+  window.GEO_ARROW = arrow;
+  function wmap(k, o) {
+    o = o || {};
+    let s = `<rect width="300" height="290" style="fill:${SEA}"/><path d="${ASIA}" style="fill:${LAND};stroke:${INK2}"/><path d="${KOREA}" style="fill:${LAND};stroke:${INK2}"/><path d="${JAPAN}" style="fill:${LAND};stroke:${INK2}"/><path d="${TWN}" style="fill:${LAND};stroke:${INK};stroke-width:1.6"/>`;
+    if (o.tw !== false) s += T(214, 228, "臺灣", { f: 10, c: INK2 });
+    if (k === "cold") { s += rings(70, 60, [22, 46, 72, 100, 130], [1040, 1036, 1032, 1028, 1024]) + center(70, 60, "H") + front([[150, 236], [190, 248], [232, 250], [280, 236]], "cold") + arrow(200, 150, 186, 186, BLUE) + arrow(236, 170, 222, 200, BLUE); }
+    if (k === "meiyu") { s += center(150, 70, "H", "", "1012") + center(270, 170, "H", "", "1010") + front([[120, 200], [160, 212], [200, 216], [240, 206], [290, 190]], "stat") + center(110, 236, "L", "", "1004"); }
+    if (k === "typhoon") { s += rings(250, 236, [8, 18, 30, 44], [980, 990, 1000, 1004], { sx: 1 }) + typh(250, 236) + center(120, 80, "L", "", "1004") + center(260, 70, "H", "", "1012"); }
+    if (k === "summer") { s += rings(262, 170, [24, 46, 70], [1016, 1012, 1008], { sx: 1.1 }) + center(262, 170, "H", "太平洋高壓") + center(90, 120, "L", "", "1000") + arrow(170, 262, 196, 230, RED) + arrow(140, 250, 166, 220, RED); }
+    if (k === "winterNE") { s += rings(60, 60, [24, 50, 80], [1036, 1030, 1024]) + center(60, 60, "H", "蒙古高壓") + arrow(232, 160, 212, 196, BLUE) + arrow(252, 182, 230, 214, BLUE); }
+    if (k === "lowhigh") { s += rings(84, 112, [12, 26, 42, 60], [995, 1000, 1005, 1010]) + center(84, 112, "L", "甲") + rings(240, 96, [12, 28], [1033, 1028]) + center(240, 96, "H", "乙") + front([[150, 226], [186, 236], [222, 236]], "cold") + front([[222, 236], [262, 226]], "warm"); }
+    if (o.marks) parseMarks(o.marks).forEach(m => s += `<circle cx="${m.lo}" cy="${m.la}" r="4" style="fill:${RED}"/>` + T(m.lo + 6, m.la + 5, m.lab, { b: 1, c: RED, f: 14 }));
+    return svg("0 0 300 290", s, "地面天氣圖", 300);
+  }
+
+  /* ---------- 降水類型 ---------- */
+  function rainFig(k) {
+    let s = `<rect width="300" height="180" style="fill:color-mix(in srgb,${BLUE} 6%,var(--sheet))"/><rect y="160" width="300" height="20" style="fill:#CDBB92"/>`;
+    const cloud = (x, y, w) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w * .45}" style="fill:#fff;stroke:${INK2}"/><ellipse cx="${x - w * .5}" cy="${y + 4}" rx="${w * .55}" ry="${w * .35}" style="fill:#fff;stroke:${INK2}"/><ellipse cx="${x + w * .5}" cy="${y + 4}" rx="${w * .55}" ry="${w * .35}" style="fill:#fff;stroke:${INK2}"/>`;
+    const drops = (x, y, n, w) => { let d = ""; for (let i = 0; i < n; i++) d += `<line x1="${x + (i - n / 2) * w}" y1="${y + (i % 2) * 8}" x2="${x + (i - n / 2) * w - 3}" y2="${y + 14 + (i % 2) * 8}" style="stroke:${BLUE};stroke-width:2"/>`; return d; };
+    if (k === "oro") s += `<path d="M120 160L190 60L270 160Z" style="fill:#8FBF6A;stroke:${INK2}"/>` + arrow(20, 150, 120, 140, BLUE) + arrow(130, 132, 176, 74, BLUE) + cloud(165, 50, 26) + drops(160, 80, 6, 7) + arrow(204, 80, 252, 150, RED) + T(70, 128, "潮溼氣流", { a: "middle", f: 11 }) + T(138, 120, "迎風坡", { f: 11, a: "end" }) + T(240, 108, "背風坡", { f: 11 });
+    if (k === "front") s += `<path d="M30 160L260 70" style="stroke:${INK};stroke-width:2;stroke-dasharray:6 4"/>` + T(60, 120, "冷", { b: 1, c: BLUE, f: 16 }) + T(240, 140, "暖", { b: 1, c: RED, f: 16 }) + arrow(20, 150, 70, 150, BLUE) + arrow(290, 150, 200, 110, RED) + cloud(170, 66, 30) + drops(170, 96, 8, 8);
+    if (k === "conv") s += arrow(150, 150, 150, 70, RED) + arrow(120, 150, 128, 80, RED) + arrow(180, 150, 172, 80, RED) + cloud(150, 52, 34) + drops(150, 82, 5, 7) + `<circle cx="268" cy="28" r="14" style="fill:#F2B01E"/>` + T(150, 172, "地面受熱、空氣上升", { a: "middle", f: 11 });
+    return svg("0 0 300 180", s, "降水示意圖", 300);
+  }
+  /* ---------- 風向標、風向袋 ---------- */
+  const DIRS = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 };
+  function compass(body) { return `<rect width="200" height="200" style="fill:var(--sheet)"/><circle cx="100" cy="100" r="80" style="fill:none;stroke:var(--rule)"/>` + T(100, 14, "北", { a: "middle", b: 1 }) + T(100, 196, "南", { a: "middle", b: 1 }) + T(8, 105, "西", { b: 1 }) + T(178, 105, "東", { b: 1 }) + body; }
+  function vane(d) { // 風向標：箭頭指向風的來向
+    return svg("0 0 200 200", compass(`<g transform="rotate(${DIRS[d]} 100 100)">${arrow(100, 150, 100, 36, RED, 4)}<path d="M100 150L86 172L100 166L114 172Z" style="fill:#E8A33A;stroke:${INK2}"/></g><circle cx="100" cy="100" r="4" style="fill:${INK}"/>`), "風向標", 200);
+  }
+  function sock(d) { // 風向袋：開口朝向風的來向（袋子被吹向下風處）
+    const a = (DIRS[d] - 90) * Math.PI / 180, bx = 100 - 70 * Math.cos(a), by = 100 - 70 * Math.sin(a);
+    const nx = -Math.sin(a), ny = Math.cos(a);
+    return svg("0 0 200 200", compass(`<path d="M${100 + 14 * nx} ${100 + 14 * ny}L${bx + 6 * nx} ${by + 6 * ny}L${bx - 6 * nx} ${by - 6 * ny}L${100 - 14 * nx} ${100 - 14 * ny}Z" style="fill:#E85C4A;stroke:${INK2}"/><ellipse cx="100" cy="100" rx="4" ry="14" transform="rotate(${DIRS[d]} 100 100)" style="fill:#fff;stroke:${INK}"/>`), "風向袋", 200);
+  }
+  /* ---------- 迎風坡、背風坡（甲乙丙丁） ---------- */
+  function mtw(a) {
+    const lab = (a || "甲,乙,丙,丁").split(",");
+    let s = `<rect width="320" height="190" style="fill:color-mix(in srgb,${BLUE} 6%,var(--sheet))"/><rect y="150" width="70" height="40" style="fill:color-mix(in srgb,${BLUE} 30%,var(--sheet))"/>` + T(20, 176, "海", { f: 13, c: BLUE, b: 1 });
+    s += `<path d="M70 160L110 150L180 40L250 150L320 165L320 190L70 190Z" style="fill:#CDBB92;stroke:${BROWN}"/>` + arrow(10, 120, 60, 120, BLUE) + T(10, 110, "風", { b: 1, c: BLUE });
+    const P = [[100, 152], [146, 98], [214, 98], [290, 160]];
+    P.forEach(([x, y], i) => s += `<circle cx="${x}" cy="${y}" r="4.5" style="fill:${RED}"/>` + T(x + (i < 2 ? -8 : 8), y - 6, lab[i], { b: 1, c: RED, f: 15, a: i < 2 ? "end" : "start" }));
+    s += T(180, 32, "山頂", { a: "middle", f: 11 });
+    return svg("0 0 320 190", s, "迎風坡與背風坡", 340);
+  }
+  /* ---------- 水系（集水區、上下游） ---------- */
+  const RIVS = {
+    1: { main: [[20, 120], [90, 110], [160, 118], [230, 112], [300, 120], [340, 116]], tribs: [[[60, 40], [80, 80], [90, 110]], [[150, 30], [160, 70], [160, 118]], [[140, 200], [150, 160], [160, 118]], [[290, 200], [300, 160], [300, 120]], [[40, 190], [70, 150], [90, 110]]],
+      pts: { 甲: [70, 70], 乙: [158, 60], 丙: [148, 170], 丁: [296, 170], A: [232, 112] }, arrowEnd: 1 },
+    2: { main: [[20, 60], [90, 90], [170, 110], [250, 140], [340, 150]], tribs: [[[40, 160], [80, 130], [90, 90]], [[150, 20], [160, 70], [170, 110]], [[200, 210], [220, 170], [250, 140]], [[300, 40], [280, 100], [250, 140]]],
+      pts: { 甲: [40, 68], 乙: [130, 100], 丙: [210, 125], 丁: [320, 148] }, arrowEnd: 1 }
+  };
+  function riv(k, a) {
+    const R = RIVS[k] || RIVS[1];
+    let s = `<rect width="360" height="220" style="fill:#F3EEDD"/>`;
+    R.tribs.forEach(t => s += `<path d="${smooth(t, false)}" style="fill:none;stroke:${BLUE};stroke-width:2"/>`);
+    s += `<path d="${smooth(R.main, false)}" style="fill:none;stroke:${BLUE};stroke-width:3.4"/>`;
+    const e = R.main[R.main.length - 1], f = R.main[R.main.length - 2]; s += arrow(f[0], f[1], e[0] + 8, e[1], BLUE, 3);
+    const show = a ? a.split(",") : Object.keys(R.pts);
+    show.forEach(n => { const p = R.pts[n]; if (!p) return; s += n === "A" ? `<rect x="${p[0] - 6}" y="${p[1] - 6}" width="12" height="12" style="fill:var(--sheet);stroke:${INK};stroke-width:2"/>` + T(p[0], p[1] - 10, "A 水庫", { a: "middle", b: 1, f: 13 }) : `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" style="fill:${RED}"/>` + T(p[0] + 7, p[1] - 6, n, { b: 1, c: RED, f: 15 }); });
+    return svg("0 0 360 220", s, "河川水系圖", 360);
+  }
+  /* ---------- 河川流量（全年變化） ---------- */
+  const FLOW = { dsh: [180, 220, 230, 230, 260, 300, 230, 260, 280, 220, 190, 170], zs: [40, 45, 55, 80, 220, 330, 300, 350, 230, 90, 50, 40], gp: [20, 20, 25, 40, 150, 350, 520, 600, 400, 160, 50, 25] };
+  window.FLOWDATA = FLOW;
+  function flow(k, lab) {
+    const d = FLOW[k] || FLOW.dsh, x0 = 40, x1 = 280, y0 = 140, y1 = 18, bw = (x1 - x0) / 11;
+    let s = `<rect width="300" height="170" style="fill:var(--sheet)"/>`;
+    for (let v = 0; v <= 600; v += 200) s += `<line x1="${x0}" y1="${y0 - v / 600 * (y0 - y1)}" x2="${x1}" y2="${y0 - v / 600 * (y0 - y1)}" style="stroke:var(--rule);stroke-width:.6"/>` + T(x0 - 4, y0 - v / 600 * (y0 - y1) + 4, v, { a: "end", f: 10, c: INK2 });
+    const pts = d.map((v, i) => [x0 + i * bw, y0 - v / 600 * (y0 - y1)]);
+    s += `<path d="M${pts.map(p => p.join(" ")).join("L")}" style="fill:none;stroke:${BLUE};stroke-width:2.6"/>`;
+    for (let i = 0; i < 12; i++) s += T(x0 + i * bw, y0 + 14, i + 1, { a: "middle", f: 10, c: INK2 });
+    s += T(x0 - 4, 12, "流量（立方公尺／秒）", { f: 10, c: INK2 }) + T(x1, y0 + 28, "(月)", { a: "end", f: 10, c: INK2 });
+    if (lab) s += T(200, 12, lab, { b: 1, f: 13, c: RED });
+    return svg("0 0 300 172", s, "河川流量圖", 300);
+  }
+  /* ---------- 臺灣河川與水庫 ---------- */
+  const RIVERS = {
+    dsh: ["淡水河", [[121.41, 25.18], [121.47, 25.06], [121.40, 24.97], [121.33, 24.86], [121.28, 24.74], [121.25, 24.62]]],
+    ly: ["蘭陽溪", [[121.83, 24.71], [121.72, 24.68], [121.60, 24.58], [121.48, 24.47], [121.38, 24.40]]],
+    dj: ["大甲溪", [[120.57, 24.32], [120.72, 24.26], [120.90, 24.22], [121.07, 24.23], [121.22, 24.27], [121.32, 24.32]]],
+    zs: ["濁水溪", [[120.24, 23.86], [120.45, 23.84], [120.66, 23.82], [120.82, 23.82], [120.98, 23.86], [121.12, 23.98], [121.22, 24.10]]],
+    cw: ["曾文溪", [[120.08, 23.05], [120.25, 23.12], [120.42, 23.20], [120.55, 23.26], [120.70, 23.38]]],
+    gp: ["高屏溪", [[120.43, 22.50], [120.49, 22.66], [120.56, 22.86], [120.64, 23.06], [120.74, 23.24], [120.88, 23.38]]],
+    lw: ["立霧溪", [[121.62, 24.14], [121.50, 24.17], [121.38, 24.20], [121.28, 24.22]]],
+    xg: ["秀姑巒溪", [[121.51, 23.47], [121.42, 23.47], [121.36, 23.40], [121.30, 23.28], [121.24, 23.16]]],
+    bn: ["卑南溪", [[121.16, 22.77], [121.12, 22.90], [121.14, 23.05], [121.20, 23.18]]]
+  };
+  const RES = { fc: ["翡翠水庫", 121.58, 24.90], sm: ["石門水庫", 121.24, 24.81], dk: ["德基水庫", 121.17, 24.26], ry: ["日月潭水庫", 120.92, 23.86], cwr: ["曾文水庫", 120.54, 23.25], jj: ["集集攔河堰", 120.80, 23.82] };
+  window.GEO_RIV = { RIVERS, RES };
+  function riverPath(k, P, w, c) { const r = RIVERS[k]; return `<path d="${smooth(r[1].map(p => P(p[0], p[1])), false)}" style="fill:none;stroke:${c || BLUE};stroke-width:${w || 3};stroke-linecap:round"/>`; }
+  function twr(a) { // a: "dsh=A;ly=B;fc=甲" 指定代號；沒指定的河川只畫線
+    const P = P1, lab = {}; (a || "").split(";").filter(Boolean).forEach(x => { const [k, v] = x.split("="); lab[k] = v; });
+    let s = `<rect x="-40" width="340" height="490" style="fill:${SEA}"/>` + island(P);
+    Object.keys(RIVERS).forEach(k => s += riverPath(k, P, lab[k] ? 3.4 : 2));
+    Object.keys(lab).forEach(k => {
+      if (RIVERS[k]) { const m = RIVERS[k][1][0], [x, y] = P(m[0], m[1]), west = m[0] < 121; s += `<rect x="${west ? x - 30 : x + 6}" y="${y - 13}" width="24" height="24" rx="5" style="fill:var(--sheet);stroke:${INK};stroke-width:2"/>` + T(west ? x - 18 : x + 18, y + 5, lab[k], { a: "middle", b: 1, c: INK, f: 15 }); }
+      if (RES[k]) { const [x, y] = P(RES[k][1], RES[k][2]), L = k === "jj" || k === "sm"; s += `<circle cx="${x}" cy="${y}" r="5" style="fill:${RED};stroke:var(--sheet);stroke-width:1.5"/>` + T(L ? x - 8 : x + 8, y + (k === "jj" ? 16 : 5), lab[k], { b: 1, c: RED, f: 15, a: L ? "end" : "start" }); }
+    });
+    return svg("-40 0 340 490", s, "臺灣河川與水庫", 330);
+  }
+  /* ---------- 經緯線（第 1 課） ---------- */
+  function lat() {
+    let s = `<rect width="300" height="300" style="fill:var(--sheet)"/><circle cx="150" cy="150" r="120" style="fill:${SEA};stroke:${INK}"/>`;
+    [[0, "赤道 0°", 2.4, RED], [23.5, "北回歸線 23.5°N", 1, INK2], [-23.5, "南回歸線 23.5°S", 1, INK2], [66.5, "北極圈 66.5°N", 1, INK2], [-66.5, "南極圈", 1, INK2]].forEach(([d, n, w, c]) => {
+      const y = 150 - 120 * Math.sin(d * Math.PI / 180), hw = 120 * Math.cos(d * Math.PI / 180);
+      s += `<line x1="${150 - hw}" y1="${y}" x2="${150 + hw}" y2="${y}" style="stroke:${c};stroke-width:${w};${w < 2 ? "stroke-dasharray:5 4" : ""}"/>` + T(150 + hw + 4, y + 4, n, { f: 10, c });
+    });
+    s += `<ellipse cx="150" cy="150" rx="60" ry="120" style="fill:none;stroke:${INK2}"/><line x1="150" y1="30" x2="150" y2="270" style="stroke:${INK};stroke-width:1.6"/>` + T(150, 22, "北極", { a: "middle", f: 11 }) + T(150, 290, "南極", { a: "middle", f: 11 });
+    return svg("0 0 300 300", s, "經緯線", 300);
+  }
+
+  const old = window.GFIG;
+  window.GFIG = spec => {
+    const i = spec.indexOf(":"), k = i < 0 ? spec : spec.slice(0, i), a = i < 0 ? "" : spec.slice(i + 1);
+    if (k === "clim") { const [c, h] = a.split(","); return climSVG(c, h ? { hide: 1, lab: h } : {}); }
+    if (k === "wmap") { const [m, mk] = a.split("|"); return wmap(m, { marks: mk }); }
+    if (k === "rain") return rainFig(a);
+    if (k === "vane") return vane(a);
+    if (k === "sock") return sock(a);
+    if (k === "mtw") return mtw(a);
+    if (k === "riv") { const [r, p] = a.split("|"); return riv(r, p); }
+    if (k === "flow") { const [f, l] = a.split(","); return flow(f, l); }
+    if (k === "twr") return twr(a);
+    if (k === "lat") return lat();
+    return old ? old(spec) : "";
+  };
+  window.GEO56 = { climSVG, wmap, rainFig, vane, sock, mtw, riv, flow, twr, riverPath, RIVS, cloudless: 1 };
+
+  /* ================= 逐步圖解用的圖 ================= */
+  function wcycleFig() {
+    let s = `<rect width="360" height="260" style="fill:color-mix(in srgb,${BLUE} 8%,var(--sheet))"/>`;
+    s += `<path d="M0 170L60 120L120 60L170 110L230 150L250 170L250 260L0 260Z" style="fill:#9CCB6B;stroke:${INK2}"/><rect x="250" y="170" width="110" height="90" style="fill:color-mix(in srgb,${BLUE} 45%,var(--sheet))"/>` + T(300, 250, "海洋", { a: "middle", f: 12, c: "#fff", b: 1 });
+    s += `<path d="M0 230L250 220L250 260L0 260Z" style="fill:#7A6A5A;opacity:.35"/>`;
+    s += `<circle cx="330" cy="30" r="16" style="fill:#F2B01E"/>`;
+    s += pt("evap", arrow(300, 168, 300, 96, RED, 3) + arrow(330, 168, 330, 110, RED, 3)) + lb("evap", 296, 140, "蒸發", { a: "end", c: RED });
+    s += pt("transp", `<path d="M190 128l8-22l8 22z M210 134l8-22l8 22z" style="fill:${GREEN}"/>` + arrow(206, 104, 206, 70, GREEN, 2.5)) + lb("transp", 214, 92, "蒸散", { c: GREEN });
+    s += pt("cond", `<ellipse cx="200" cy="40" rx="46" ry="16" style="fill:#fff;stroke:${INK2}"/><ellipse cx="120" cy="34" rx="40" ry="14" style="fill:#fff;stroke:${INK2}"/>` + arrow(250, 44, 166, 38, INK2, 2)) + lb("cond", 160, 22, "凝結（成雲）", { a: "middle" });
+    s += pt("prec", [100, 112, 124, 136].map((x, i) => `<line x1="${x}" y1="${54 + i % 2 * 6}" x2="${x - 4}" y2="${74 + i % 2 * 6}" style="stroke:${BLUE};stroke-width:2.4"/>`).join("")) + lb("prec", 76, 72, "降水", { a: "end", c: BLUE });
+    s += pt("runoff", `<path d="M124 70C140 110 170 140 200 160C220 172 240 176 256 178" style="fill:none;stroke:${BLUE};stroke-width:4"/>`) + lb("runoff", 166, 186, "地表逕流（河川）", { c: BLUE, f: 13 });
+    s += pt("infil", arrow(70, 150, 70, 210, BROWN, 3) + arrow(40, 176, 40, 220, BROWN, 3)) + lb("infil", 80, 196, "入滲", { c: BROWN });
+    s += pt("gw", `<path d="M0 222L250 214L250 236L0 244Z" style="fill:color-mix(in srgb,${BLUE} 40%,var(--sheet));opacity:.8"/>` + arrow(150, 228, 240, 226, BLUE, 2)) + lb("gw", 20, 256, "地下水（流向海洋）", { c: BLUE, f: 12 });
+    return s;
+  }
+  function riversFig() {
+    const P = P1; let s = `<rect x="-40" width="340" height="490" style="fill:${SEA}"/>` + island(P);
+    const LBR = { dsh: [-8, -6, "end"], ly: [10, 4], dj: [-8, 4, "end"], zs: [-8, 6, "end"], cw: [-8, 6, "end"], gp: [-8, 8, "end"], lw: [10, 4], xg: [10, 4], bn: [10, 8] };
+    Object.keys(RIVERS).forEach(k => { const m = RIVERS[k][1][0], [x, y] = P(m[0], m[1]), o = LBR[k]; s += pt(k, `<path d="${smooth(RIVERS[k][1].map(p => P(p[0], p[1])), false)}" style="fill:none;stroke:transparent;stroke-width:14"/>` + riverPath(k, P, 3)) + lb(k, x + o[0], y + o[1], RIVERS[k][0], { f: 13, c: BLUE, a: o[2] }); });
+    const LBS = { fc: [8, -4], sm: [-8, 12, "end"], dk: [8, 12], ry: [8, 14], cwr: [8, 12], jj: [-8, -8, "end"] };
+    Object.keys(RES).forEach(k => { const [x, y] = P(RES[k][1], RES[k][2]), o = LBS[k]; s += pt(k, k === "jj" ? `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" style="fill:#5B3FA0;stroke:var(--sheet)"/>` : `<circle cx="${x}" cy="${y}" r="6" style="fill:${RED};stroke:var(--sheet);stroke-width:1.5"/>`) + lb(k, x + o[0], y + o[1], RES[k][0], { f: 12, c: k === "jj" ? "#5B3FA0" : RED, a: o[2] }); });
+    return s;
+  }
+  function wxsymFig() {
+    const box = (p, x, y, w, inner, name) => pt(p, `<rect x="${x}" y="${y}" width="${w}" height="64" rx="8" style="fill:var(--sheet);stroke:var(--rule);stroke-width:1.5"/>${inner}`) + lb(p, x + w / 2, y + 84, name, { a: "middle", f: 13 });
+    let s = `<rect width="360" height="200" style="fill:var(--paper)"/>`;
+    s += box("warm", 6, 6, 110, front([[16, 40], [56, 40], [106, 40]], "warm"), "暖鋒：氣溫上升");
+    s += box("cold", 125, 6, 110, front([[135, 40], [175, 40], [225, 40]], "cold"), "冷鋒：氣溫下降");
+    s += box("stat", 244, 6, 110, front([[254, 40], [280, 40], [306, 40], [332, 40], [348, 40]], "stat"), "滯留鋒：陰雨");
+    s += box("H", 6, 106, 110, T(61, 148, "H", { a: "middle", b: 1, f: 28, c: BLUE }), "高氣壓：晴朗");
+    s += box("L", 125, 106, 110, T(180, 148, "L", { a: "middle", b: 1, f: 28, c: RED }), "低氣壓：陰雨");
+    s += box("ty", 244, 106, 110, typh(299, 138), "颱風：強烈低氣壓");
+    return s;
+  }
+  function disFig() {
+    const x0 = 40, w = 26; let s = `<rect width="360" height="250" style="fill:var(--sheet)"/>`;
+    for (let m = 1; m <= 12; m++) s += `<rect x="${x0 + (m - 1) * w}" y="6" width="${w - 2}" height="20" style="fill:var(--paper)"/>` + T(x0 + (m - .5) * w, 21, m, { a: "middle", f: 11 });
+    const bar = (p, y, ms, c, name) => pt(p, ms.map(([a, b]) => `<rect x="${x0 + (a - 1) * w}" y="${y}" width="${(b - a + 1) * w - 2}" height="26" rx="6" style="fill:${c};opacity:.85"/>`).join("")) + lb(p, 4, y + 18, name, { f: 12 });
+    s += bar("cold", 40, [[12, 12], [1, 2]], "#5B8FD9", "寒流") + bar("dry", 80, [[2, 4]], "#D9A21B", "旱災") + bar("mei", 120, [[5, 6]], "#7B5BC6", "梅雨") + bar("thun", 160, [[7, 8]], "#E07B39", "雷陣雨") + bar("typ", 200, [[7, 9]], RED, "颱風");
+    return s;
+  }
+  function pressFig() {
+    let s = `<rect width="360" height="220" style="fill:color-mix(in srgb,${BLUE} 6%,var(--sheet))"/><rect y="190" width="360" height="30" style="fill:#CDBB92"/>`;
+    s += pt("cool", arrow(70, 40, 70, 150, BLUE, 3) + arrow(100, 40, 100, 150, BLUE, 3)) + lb("cool", 86, 30, "冷：空氣收縮下沉", { a: "middle", c: BLUE, f: 12 });
+    s += pt("hi", T(86, 182, "高氣壓 H", { a: "middle", b: 1, c: BLUE, f: 15 })) + lb("hi", 86, 212, "晴朗穩定", { a: "middle", f: 12 });
+    s += pt("hot", arrow(260, 150, 260, 40, RED, 3) + arrow(290, 150, 290, 40, RED, 3) + `<circle cx="336" cy="26" r="13" style="fill:#F2B01E"/>`) + lb("hot", 276, 30, "熱：空氣膨脹上升", { a: "middle", c: RED, f: 12 });
+    s += pt("lo", T(276, 182, "低氣壓 L", { a: "middle", b: 1, c: RED, f: 15 })) + lb("lo", 276, 212, "多雲下雨", { a: "middle", f: 12 });
+    s += pt("wind", arrow(130, 166, 236, 166, INK, 4)) + lb("wind", 183, 154, "風：高壓吹向低壓", { a: "middle", f: 12 });
+    return s;
+  }
+  window.WALKFIG = Object.assign(window.WALKFIG || {}, {
+    gwcycle: { vb: "0 0 360 260", svg: wcycleFig }, grivers: { vb: "-40 0 340 490", svg: riversFig },
+    gwxsym: { vb: "0 0 360 200", svg: wxsymFig }, gdis: { vb: "0 0 360 250", svg: disFig }, gpress: { vb: "0 0 360 220", svg: pressFig }
   });
 })();
 
@@ -1383,6 +1646,643 @@ window.BANKW = B;
 
 </script>
 <script>
+/* 意帆 地理 第5課 臺灣的氣候：題型與題庫。正確答案一律放 o[0]，畫面上會打亂。題目 ID 永久不變。
+   k: orig 講義題 / key 重點題 / ext 延伸題 / adapt 會考改編；lv: b 基礎、a 進階 */
+(function () {
+const B = [];
+function q(id, t, s, k, src, text, o, e, x) { B.push(Object.assign({ id, u: "5", t, s, k, src, q: text, o, a: 0, e, lv: (k === "ext" || k === "adapt") ? "a" : "b" }, x || {})); }
+const F = f => ({ fig: "G:" + f });
+const tb = (h, rows) => `<table class="kt mini"><tr>${h.map(x => `<th>${x}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+
+window.TYPES5 = [
+  { id: "G5T1", main: 0, name: "天氣、氣候與天氣因子", ask: "「哪一句是在說天氣？」「高山為什麼比較冷？」「1032 後面的單位是？」", key: "天氣＝短時間的大氣狀況；氣候＝長期統計。氣溫：緯度愈高、高度愈高→愈低。氣壓：高度愈高→愈低（空氣稀薄）。單位：氣溫 ℃、降水 mm、氣壓 hPa、風速 m/s。", trap: "高山冷是因為離「地表輻射」遠，不是離太陽近；高山氣壓低，餅乾包裝會膨脹。" },
+  { id: "G5T2", main: 1, name: "降水類型", ask: "「夏日午後短時間大雨是哪種雨？」「梅雨屬於哪種雨？」「哪一點降水最多？」", key: "地形雨：潮溼氣流順著山坡上升（迎風坡多雨、背風坡乾）。鋒面雨：冷暖氣團相遇，雨區大、雨時長（梅雨）。對流雨：日照強、空氣上升，雨區小、雨時短、雨勢強（午後雷陣雨）。", trap: "看到「時間短、範圍小、午後」→對流雨；「連續好幾天」→鋒面雨；「基隆冬雨、迎風坡」→地形雨。" },
+  { id: "G5T3", main: 1, name: "氣壓與風（風向判讀）", ask: "「風向標箭頭指東是什麼風？」「旗子往西北飄，吹什麼風？」「風會從哪裡吹到哪裡？」", key: "風從高氣壓吹向低氣壓。風向＝風的「來向」：風向標箭頭指向來向、風向袋開口朝來向；旗子、煙飄往的方向是「下風處」，來向在反方向。冷→下沉→高壓；熱→上升→低壓。", trap: "旗子往西北飄＝風從東南來＝東南風。冬季東北季風，下風處在西南。" },
+  { id: "G5T4", main: 1, name: "天氣圖與衛星雲圖判讀", ask: "「哪一點是低氣壓中心？」「圖中是哪一種鋒面？」「衛星雲圖表示什麼天氣？」", key: "地面天氣圖＝等壓線圖（單位 hPa）。H 高壓晴朗、L 低壓陰雨、颱風＝強烈低氣壓。暖鋒半圓、冷鋒三角、滯留鋒半圓三角交錯（梅雨）。衛星雲圖白色＝雲，愈白愈厚雨愈強；颱風呈螺旋狀。", trap: "數字最小的同心圓中心＝低壓；帶狀長雲＋5、6 月＝滯留鋒梅雨；冷鋒通過後氣溫下降。" },
+  { id: "G5T5", main: 1, name: "氣候圖與氣候統計計算", ask: "「年溫差是多少？」「這張氣候圖是哪個城市？」「甲欄代表什麼？」", key: "年均溫＝12 個月月均溫加總÷12。年溫差＝最暖月均溫－最冷月均溫。年降水量＝12 個月降水量總和。柱狀＝降水、曲線＝氣溫。臺灣最暖 7 月、最冷 1 月。", trap: "年溫差不是「最高日溫－最低日溫」；北部冬雨多（基隆、全年有雨），南部夏雨冬乾（高雄、恆春）。" },
+  { id: "G5T6", main: 1, name: "臺灣氣溫與降水的分布（緯度、地形、季風）", ask: "「南部冬溫比北部高的原因？」「為什麼北部除溼機賣得好？」「哪裡年雨量最多？」", key: "冬溫南高北低（緯度）、山地冬寒冷；夏溫全島平地都高，盆地悶熱（臺北）、山地涼爽。降水：本島＞離島（澎湖低平）、北＞南（冬季迎東北季風）、東＞西（颱風）、山地＞平地；東北部山區年雨量最多。南部夏雨冬乾，冬季位東北季風背風側。", trap: "影響冬溫差異＝緯度；影響臺北夏季高溫＝地形（盆地）；澎湖少雨＝地勢低平。" },
+  { id: "G5T7", main: 1, name: "臺灣的氣象災害", ask: "「寒流發生在何時？」「梅雨遲遲不來會怎樣？」「7～9 月的預警是哪種災害？」", key: "梅雨 5～6 月鋒面滯留；雷陣雨夏季午後；颱風夏秋之際（熱帶性低氣壓，中心風速每秒 17.2 公尺以上）；寒流冬季（大陸冷氣團南下，臺北日最低溫 ≤10℃）；旱災冬末春初、南部最嚴重。", trap: "寒流＝蒙古、西伯利亞的冷高壓南下；颱風＝海洋的熱帶性低氣壓。梅雨不來，南部會缺水。" }
+];
+
+/* ===== G5T1 天氣、氣候與天氣因子 ===== */
+q("g5-001", "G5T1", 1, "orig", "講義 p.62 焦點演練 1", "下列四位同學的發言，哪一句是在描述某地的「天氣」？", ["上午豔陽高照，午後下起大雨", "恆春半島四季如春", "地中海型氣候夏乾冬雨", "宜蘭蘇澳鎮下雨天數多"],
+  "天氣是「短時間」的大氣狀況與變化；其他三句都是長期統計出來的特徵，屬於氣候。");
+q("g5-002", "G5T1", 1, "orig", "講義 p.56 課堂小試 4", "「這波寒流威力強大，中央氣象署指出臺灣附近氣團中心的氣壓值達 1032 □□」。空格應填入哪一種單位？", ["hPa（百帕）", "mm（毫米）", "m/sec（公尺／秒）", "℃（攝氏）"],
+  "氣壓的單位是百帕（hPa）；mm 是降水量、m/sec 是風速、℃ 是氣溫。");
+q("g5-003", "G5T1", 1, "orig", "講義 p.60 課堂小試 5", "章憲在嘉義火車站集合時氣溫 27℃，登上玉山主峰時只剩約 4℃。造成兩地氣溫差異的主要因素是？", ["地勢高低", "盛行風向", "距海遠近", "緯度高低"],
+  "嘉義和玉山緯度差不多，差在高度：高度愈高，離地表輻射熱源愈遠，氣溫愈低（約每升高 100 公尺降 0.6℃）。");
+q("g5-004", "G5T1", 2, "orig", "講義 p.78 第三次段考評量 1", "老師請同學舉例說明影響氣候變化的原因，下列哪一位同學的說法正確？", ["碩浩：地勢愈高，氣溫愈低", "敬睿：海拔愈低，氣壓愈低", "雅芙：緯度愈高，氣溫愈高", "穎娟：風是從低氣壓吹往高氣壓"],
+  "海拔愈低空氣愈厚，氣壓愈「高」；緯度愈高氣溫愈「低」；風由「高」氣壓吹向「低」氣壓。");
+q("g5-005", "G5T1", 2, "orig", "講義 p.78 第三次段考評量 4", "文楷在平地買的餅乾帶到阿里山，包裝袋變得鼓鼓的「比較大包」。這和高山的哪一個環境因素有關？", ["氣壓較低", "風速較快", "降水量較多", "日均溫較低"],
+  "高度愈高空氣愈稀薄，氣壓愈低；袋子裡的空氣是平地的氣壓，外面壓力變小，袋子就膨脹。");
+q("g5-006", "G5T1", 1, "orig", "講義 p.62 焦點演練 4", "在沒有其他因素影響下，海拔高度和氣壓的關係是？", ["高度愈高，氣壓愈低", "高度愈高，氣壓愈高", "氣壓不會隨高度改變", "高度增加時氣壓先升後降"],
+  "愈往高處，上方的空氣愈少、愈稀薄，單位面積承受的空氣重量愈小，所以氣壓愈低（圖形是一路往下的線）。");
+q("g5-007", "G5T1", 2, "key", "講義 p.55 重點", "歐美國家常用華氏溫度（℉＝℃×9/5＋32）。攝氏 20℃ 等於華氏幾度？", ["68℉", "36℉", "52℉", "43℉"],
+  "20 × 9/5 ＝ 36，36 ＋ 32 ＝ 68℉。", { lv: "a" });
+q("g5-008", "G5T1", 1, "key", "講義 p.55 重點", "雨量筒是用來測量哪一項天氣因子？", ["降水量（毫米 mm）", "氣壓（百帕 hPa）", "風速（公尺／秒）", "氣溫（℃）"],
+  "雨量筒量降水、氣壓計量氣壓、風向風速計量風、溫度計量氣溫。");
+q("g5-009", "G5T1", 2, "key", "講義 p.55 重點", "為什麼高緯度地區的氣溫比低緯度低？", ["太陽斜射，單位面積得到的熱量較少", "高緯度離太陽比較遠", "高緯度空氣比較稀薄", "高緯度海拔比較高"],
+  "高緯度陽光是斜射，同樣的陽光分散在較大的面積上，每單位面積得到的能量少。地球到太陽的距離和緯度無關。");
+q("g5-010", "G5T1", 3, "ext", "題型延伸", "有人說「山上離太陽比較近，應該比較熱」。這句話錯在哪裡？", ["大氣的熱主要來自地表輻射，山上離地表熱源較遠所以較冷", "山上空氣中的水氣比較多", "山上的風一定比較大", "山上的氣壓比較高"],
+  "太陽光先把地面曬熱，地面再把熱輻射給空氣。山愈高離地表熱源愈遠，所以愈冷；幾千公尺的高度對太陽的距離幾乎沒影響。");
+q("g5-011", "G5T1", 2, "ext", "題型延伸", "氣象署發布「明天北部地區降雨機率 70%，請攜帶雨具」，這段話描述的是？", ["天氣", "氣候", "季風", "氣團"],
+  "說的是明天（短時間）的大氣狀況，所以是天氣；氣候要長期觀測統計。", { lv: "b" });
+q("g5-012", "G5T1", 2, "ext", "題型延伸", "颱風報導：「颱風中心附近最大風速每秒 51 □□」。空格應填入？", ["公尺（m/sec）", "百帕（hPa）", "毫米（mm）", "公分（cm）"],
+  "風速的單位是公尺／秒。中心氣壓才用百帕、雨量用毫米。", { lv: "b" });
+
+/* ===== G5T2 降水類型 ===== */
+q("g5-020", "G5T2", 1, "orig", "講義 p.56 課堂小試 1", "附圖的降水類型經常發生在夏日午後，它具有下列哪一種特性？", ["雨區小", "雨時長", "高壓區", "雨勢弱"],
+  "圖是地面受熱、空氣上升形成的對流雨：雨區小、雨時短、雨勢強。", F("rain:conv"));
+q("g5-021", "G5T2", 1, "orig", "講義 p.56 課堂小試 2", "基隆背山面海，冬季季風經過海面帶來大量水氣，被稱為「雨都」。冬季多下哪一種雨？", ["地形雨", "颱風雨", "鋒面雨", "對流雨"],
+  "冬季東北季風挾帶海上水氣，被基隆的山阻擋、順著山坡上升冷卻而降雨，是地形雨（迎風坡多雨）。");
+q("g5-022", "G5T2", 1, "orig", "講義 p.60 課堂小試 6", "「每年五、六月時候，那雨一下就是十天半個月……」這段話描述的降水，成因最可能是？", ["鋒面滯留", "對流作用", "地形抬升", "颱風侵襲"],
+  "5～6 月是梅雨季，冷暖氣團勢力相當，鋒面滯留在臺灣上空，造成連續數週的間斷性降雨。");
+q("g5-023", "G5T2", 2, "orig", "講義 p.63 焦點演練 9", "維楓暑假在嘉南平原戶外遇到一場只下 30 分鐘的大雨，回到嘉義市區外婆家，路面卻是乾的。他遇到的最可能是哪一種降水？", ["對流雨（地面受熱、空氣上升）", "地形雨（氣流沿山坡上升）", "鋒面雨（冷暖空氣相遇）", "颱風雨"],
+  "夏天、時間短、雨勢大、範圍很小（隔一段路就沒下）→對流雨。");
+q("g5-024", "G5T2", 2, "orig", "講義 p.64 焦點演練 19", "7 月 18 日下午 4 點，手機收到「大雷雨即時訊息（山區暴雨警示）」。此次降水類型最可能是？", ["對流雨", "地形雨", "鋒面雨", "颱風雨"],
+  "夏季午後、雷雨、突然發生→對流雨（午後雷陣雨）。");
+q("g5-025", "G5T2", 2, "adapt", "改編自 103 年會考（講義 p.61）", "「當年我到屏東築堤防時，每天下午只要看到西邊天空變黑，不到半小時就下起李子般大的雨點，到了傍晚雨就停了。」這段描述最可能是哪一個季節？", ["夏季", "春季", "秋季", "冬季"],
+  "每天下午、雨勢大、時間短＝對流旺盛的午後雷陣雨，發生在高溫的夏季。");
+q("g5-026", "G5T2", 2, "orig", "講義 p.65 焦點演練 26", "附圖為「雨都」基隆的氣候圖。冬季時基隆降水量明顯比高雄多，這時的降水多屬於？", ["地形雨", "對流雨", "鋒面雨", "颱風雨"],
+  "冬季東北季風吹向基隆，被山地阻擋抬升，形成地形雨；高雄在背風側，冬季乾燥。", F("clim:kl"));
+q("g5-027", "G5T2", 1, "orig", "講義 p.78 第三次段考評量 7", "臺灣每年 5～6 月的梅雨季是主要降水來源，它的成因是？", ["冷暖氣團相遇，暖空氣沿鋒面爬升", "潮溼氣流沿著山坡上升", "地面受熱，空氣快速上升", "熱帶性低氣壓的強風豪雨"],
+  "梅雨是鋒面雨：冷、暖氣團相遇形成鋒面，較輕的暖空氣沿鋒面爬升，冷卻凝結降雨。");
+q("g5-028", "G5T2", 2, "orig", "講義 p.66 素養特區 6", "梅雨帶來的降水類型具有下列哪一種特色？", ["雨區大", "雨時短", "又稱西北雨", "氣流對流旺盛"],
+  "梅雨是鋒面雨：雨區大、雨時長。「雨時短、西北雨、對流旺盛」都是對流雨。");
+q("g5-029", "G5T2", 2, "key", "講義 p.55 俗諺", "俗諺「西北雨，若不過田埂」（田埂這邊下雨，那邊沒下）是在形容哪一種降水？", ["對流雨：雨區小", "鋒面雨：雨區大", "地形雨：迎風坡多雨", "颱風雨：狂風暴雨"],
+  "西北雨就是夏季午後雷陣雨（對流雨），雨區很小。");
+q("g5-030", "G5T2", 2, "key", "講義 p.55 俗諺", "俗諺「東山飄雨西山晴」描述的是哪一種降水？", ["地形雨：迎風坡下雨、背風坡晴朗", "對流雨：午後雷陣雨", "鋒面雨：連續陰雨", "颱風雨：夏秋強風豪雨"],
+  "同一座山，迎風的一側氣流上升下雨，越過山後的背風側氣流下沉、乾燥晴朗。");
+q("g5-031", "G5T2", 1, "key", "講義 p.55 俗諺", "「清明時節雨紛紛」「黃梅時節家家雨」都是在描述哪一種降水？", ["鋒面雨", "對流雨", "地形雨", "颱風雨"],
+  "春雨、梅雨都是冷暖氣團交會形成的鋒面雨，雨區大、雨時長。");
+q("g5-032", "G5T2", 3, "orig", "講義 p.64 焦點演練 15", "附圖中有來自左側海洋的穩定風向吹拂（甲 50 公尺、乙 1500 公尺在迎風坡，丙在背風坡、丁在山腳）。下列敘述何者正確？", ["乙地降水量最豐沛", "甲地吹乾熱的焚風", "丙地氣壓高、氧氣多", "丁地氣溫最寒冷"],
+  "乙在迎風坡高處，氣流上升冷卻、降水最多。焚風在背風坡；丙在高處氣壓低；丁在低處較溫暖。", F("mtw:甲,乙,丙,丁"));
+q("g5-033", "G5T2", 3, "orig", "講義 p.80 第三次段考評量 20（臺中居仁）", "風從海上吹向一座山。登山社從靠海的甲地往上爬，經過乙地到山頂丙，再從背風側經丁地下山到戊。乙、丁的海拔相同。途中最可能遇到什麼狀況？", ["降水量乙地多於丁地", "乙處會遭遇焚風", "丙地氣壓最高", "丁處位在迎風坡"],
+  "乙在迎風坡、丁在背風坡，同高度時迎風坡降水多。焚風出現在背風坡；山頂丙最高、氣壓最低。");
+q("g5-034", "G5T2", 1, "key", "講義 p.60", "夏、秋之際帶來強風和大量降水，常造成淹水、土石流的是？", ["颱風雨", "對流雨", "地形雨", "鋒面雨"],
+  "颱風是熱帶性低氣壓，挾帶大量水氣，常帶來狂風豪雨。");
+q("g5-035", "G5T2", 3, "ext", "題型延伸", "附圖的降水過程，最符合下列哪一個情境？", ["冬季東北季風吹到宜蘭、基隆山區，連日下雨", "夏季午後臺中市區突然下大雷雨", "5 月梅雨鋒面帶來全臺降雨", "颱風中心通過帶來狂風暴雨"],
+  "圖中潮溼氣流沿著山坡上升，在迎風坡降雨，是地形雨。冬季東北季風遇到北部、東北部山地就是這種雨。", F("rain:oro"));
+q("g5-036", "G5T2", 2, "ext", "題型延伸", "附圖的降水類型，最常見於臺灣哪一段時間？", ["5～6 月梅雨季", "7～8 月的午後", "12～2 月的寒流", "冬末春初的旱季"],
+  "圖中冷空氣和暖空氣相遇，暖空氣沿著鋒面爬升，是鋒面雨，梅雨就是代表。", F("rain:front"));
+
+/* ===== G5T3 氣壓與風 ===== */
+q("g5-040", "G5T3", 1, "orig", "講義 p.56 課堂小試 3", "附圖是某地的風向標，箭頭指向東方。當時的風向是？", ["東風", "西風", "南風", "北風"],
+  "風向標的箭頭指向風的「來向」。箭頭指東＝風從東邊吹來＝東風。", F("vane:E"));
+q("g5-041", "G5T3", 2, "orig", "講義 p.62 焦點演練 5", "瑞霖在臺北天母棒球場看球賽，發現場上的旗幟往西北方飄動。當時吹的是哪一方向的風？", ["東南風", "西北風", "西南風", "東北風"],
+  "旗子被風吹往「下風處」西北，所以風是從相反方向的東南吹來＝東南風。");
+q("g5-042", "G5T3", 1, "orig", "講義 p.63 焦點演練 13", "附圖中甲處空氣下沉、乙處空氣上升，風從丙吹向丁。甲、乙、丙、丁依序應填入？", ["冷、熱、高、低", "熱、冷、高、低", "冷、熱、低、高", "熱、冷、低、高"],
+  "冷空氣收縮下沉→地面高氣壓；熱空氣膨脹上升→地面低氣壓；風由高氣壓吹向低氣壓。");
+q("g5-043", "G5T3", 3, "orig", "講義 p.79 第三次段考評量 10（彰化埤頭）", "《三國演義》中諸葛亮說：「曹營在西北，我方在東南，火攻須有東南風的幫忙。」要吹東南風，當時的氣壓分布應為？", ["曹營：低氣壓；我方：高氣壓", "曹營：高氣壓；我方：低氣壓", "曹營、我方都是高氣壓", "曹營、我方都是低氣壓"],
+  "東南風＝風從東南（我方）吹向西北（曹營）。風由高壓吹向低壓，所以我方是高壓、曹營是低壓。");
+q("g5-044", "G5T3", 1, "orig", "講義 p.62 焦點演練 2", "馬祖北竿芹壁村的窗戶多為小窗，屋頂用重石壓瓦片，避免冬季強風把瓦片吹走。這「冬季的強風」是？", ["東北季風", "西北季風", "西南季風", "東南季風"],
+  "臺灣地區冬季盛行東北季風，夏季盛行西南季風。");
+q("g5-045", "G5T3", 2, "orig", "講義 p.78 第三次段考評量 5", "臺北市跨年時在 101 大樓施放煙火，為了怕強勁的季風把煙火火苗吹到下風處，應該把大樓的哪一側淨空？", ["西南側", "東北側", "東南側", "西北側"],
+  "跨年在冬季，吹東北季風（從東北吹來），煙火會被吹向下風處：西南側。");
+q("g5-046", "G5T3", 3, "adapt", "改編自 109 年會考（講義 p.61）", "北部某工業區位在中央，四周有四個社區：甲在西北、乙在東北、丙在東南、丁在西南。只考慮季節的盛行風向，冬季時哪一個社區受工業區廢氣影響最大？", ["丁（西南）", "甲（西北）", "乙（東北）", "丙（東南）"],
+  "冬季吹東北季風，廢氣被吹往下風處西南方，所以西南邊的丁社區受影響最大。");
+q("g5-047", "G5T3", 2, "key", "講義 p.56 重點", "附圖是機場的風向袋。當時吹的是什麼風？", ["西風", "東風", "南風", "北風"],
+  "風向袋的開口朝向風的來向，袋子被吹往下風處。開口在西邊、袋身往東飄＝風從西邊來＝西風。", F("sock:W"));
+q("g5-048", "G5T3", 1, "key", "講義 p.57 焦點補給", "關於高氣壓的敘述，何者正確？", ["氣溫較冷、空氣下沉，天氣多晴朗穩定", "氣溫較熱、空氣上升，天氣多雲下雨", "北半球呈逆時針向內旋入", "颱風就是一種高氣壓"],
+  "高壓：較冷、密度大、氣流下沉、北半球順時針向外旋出、晴朗。低壓相反，颱風是強烈的低氣壓。");
+q("g5-049", "G5T3", 2, "key", "講義 p.57 焦點補給", "北半球的低氣壓（例如颱風），空氣流動的方式是？", ["逆時針方向向內旋入，氣流上升", "順時針方向向外旋出，氣流下沉", "逆時針方向向外旋出，氣流下沉", "順時針方向向內旋入，氣流上升"],
+  "北半球低壓：逆時針、向內旋入、上升→多雲下雨。高壓：順時針、向外旋出、下沉→晴朗。");
+q("g5-050", "G5T3", 2, "key", "講義 p.56 重點", "在等壓線圖上，哪一種地方的風速最強？", ["等壓線最密集的地方", "等壓線最稀疏的地方", "高氣壓中心", "沒有等壓線經過的地方"],
+  "等壓線愈密，代表短距離內氣壓差愈大，風速愈強。");
+q("g5-051", "G5T3", 2, "ext", "題型延伸", "附圖為夏季某日的風向標。當天吹的是什麼風？", ["西南風", "東北風", "東南風", "西北風"],
+  "風向標箭頭指向西南＝風從西南吹來＝西南風，正是臺灣夏季的盛行風。", F("vane:SW"));
+q("g5-052", "G5T3", 1, "ext", "題型延伸", "同一時間，甲地氣壓 1010 百帕、乙地氣壓 1002 百帕。兩地之間的風會怎麼吹？", ["由甲地吹向乙地", "由乙地吹向甲地", "兩地之間沒有風", "往上吹到高空"],
+  "風由氣壓高的地方吹向氣壓低的地方：1010 → 1002。");
+q("g5-053", "G5T3", 3, "ext", "題型延伸", "冬天在臺中海線（清水、梧棲）騎腳踏車，往哪一個方向騎會一路逆風、最吃力？", ["往東北騎", "往西南騎", "往東南騎", "往西北騎"],
+  "冬季吹東北季風，風從東北來。往東北騎就是迎著風（逆風）；往西南騎是順風。");
+
+/* ===== G5T4 天氣圖與衛星雲圖 ===== */
+q("g5-060", "G5T4", 1, "orig", "講義 p.57 課堂小試 5", "衛星雲圖顯示臺灣上方有一條又白又厚的帶狀雲，表示臺灣目前的天氣是？", ["陰雨連綿", "風和日麗", "晴空萬里", "乾燥寒冷"],
+  "衛星雲圖白色＝雲，愈白愈厚、降水愈強；帶狀雲多半是鋒面，帶來連續陰雨。");
+q("g5-061", "G5T4", 1, "orig", "講義 p.58 課堂小試 6", "附圖是地面天氣圖。甲、乙兩處，何者是低氣壓中心？", ["甲（中心氣壓數值最低）", "乙（中心氣壓數值最高）", "甲、乙都是", "甲、乙都不是"],
+  "同心圓的等壓線中，中心數值比外圍低＝低氣壓（L）；甲中心 995 以下，乙中心 1033 以上是高氣壓（H）。", F("wmap:lowhigh"));
+q("g5-062", "G5T4", 2, "orig", "講義 p.58 課堂小試 7", "根據附圖，當時臺灣附近出現哪一種狀況？", ["冷鋒南下", "颱風侵襲", "暖鋒北上", "滯留鋒盤旋"],
+  "臺灣北方附近的鋒面是三角形符號（冷鋒），冷氣團往南推進，冷鋒通過後氣溫下降。", F("wmap:lowhigh"));
+q("g5-063", "G5T4", 2, "orig", "講義 p.64 焦點演練 17", "根據附圖的地面天氣圖，臺灣當日的天氣最可能是？", ["滯留鋒面徘徊，陰雨連綿", "冷高壓籠罩，冬溫低", "颱風將逼近，下雨天", "持續高溫炎熱，天氣晴朗"],
+  "半圓和三角形交錯的是滯留鋒，停留在臺灣附近，帶來連續陰雨（梅雨）。", F("wmap:meiyu"));
+q("g5-064", "G5T4", 2, "orig", "講義 p.65 題組 23", "6 月 12 日的衛星雲圖上，一條長長的帶狀雲從中國華南延伸經過臺灣到日本。此時臺灣的天氣是？", ["連綿細雨", "狂風大作", "晴空萬里", "低溫寒冷"],
+  "6 月＋帶狀雲＝梅雨鋒面，雨區大、雨時長。");
+q("g5-065", "G5T4", 2, "orig", "講義 p.65 題組 24", "承上，6 月 12 日地面天氣圖上，臺灣上空最可能出現哪一種符號？", ["半圓與三角形交錯排列（滯留鋒）", "一排三角形（冷鋒）", "一排半圓形（暖鋒）", "密集同心圓加上颱風符號"],
+  "梅雨季冷暖氣團勢力相當，形成滯留鋒：半圓（暖）和三角形（冷）交錯。");
+q("g5-066", "G5T4", 2, "orig", "講義 p.65 題組 25", "9 月 27 日的衛星雲圖上，臺灣東南方有一團螺旋狀、中心有「眼」的雲。氣象主播最可能播報？", ["強颱來臨，做好防颱措施", "進入乾旱，民眾節約用水", "梅雨報到，留意瞬間大雨", "寒流來襲，做好禦寒準備"],
+  "9 月是颱風季，螺旋狀雲帶加上颱風眼＝颱風。");
+q("g5-067", "G5T4", 2, "orig", "講義 p.80 第三次段考評量 19", "根據附圖，下列判讀何者正確？", ["梅雨鋒面報到，將帶來明顯雨勢", "迎來暖鋒，慎防強降雨", "冷鋒南下，北部將轉為溼冷", "熱帶性低氣壓逼近，要嚴加防範風雨"],
+  "臺灣附近是半圓、三角形交錯的滯留鋒（梅雨鋒面），會帶來連續降雨。", F("wmap:meiyu"));
+q("g5-068", "G5T4", 2, "orig", "講義 p.81 第三次段考評量 26", "新聞：「強烈冷氣團來襲，雲林沿海氣溫驟降到 10℃ 以下，大量虱目魚凍死。」最適合用哪一種地面天氣圖表示？", ["蒙古一帶有強大的高氣壓，冷鋒已移到臺灣南方", "臺灣東南方有密集的同心圓低氣壓", "滯留鋒停在臺灣附近", "太平洋高壓籠罩，盛行西南風"],
+  "寒流＝蒙古、西伯利亞的冷高壓（1040 以上）南下，冷鋒通過臺灣後氣溫驟降。");
+q("g5-069", "G5T4", 2, "orig", "講義 p.81 第三次段考評量 28", "新聞報導附上這張地面天氣圖，播報內容最可能是？", ["颱風即將登陸，民眾請勿到海邊觀浪", "乾旱來臨，中南部恐將限水", "大陸冷氣團來襲，氣溫驟降 10℃", "東北季風帶來強降水，留意豪雨成災"],
+  "臺灣東南方的密集同心圓、中心氣壓很低，加上颱風符號＝颱風逼近。", F("wmap:typhoon"));
+q("g5-070", "G5T4", 1, "key", "講義 p.57 重點", "地面天氣圖上，冷鋒的符號是一排三角形。冷鋒通過後，當地的氣溫通常會？", ["下降", "上升", "不變", "先下降再急速上升"],
+  "冷鋒是冷氣團推向暖氣團，冷空氣取代暖空氣，所以氣溫下降。暖鋒（半圓）通過後氣溫上升。");
+q("g5-071", "G5T4", 2, "key", "講義 p.57 重點", "看衛星雲圖時，雲的白色愈明亮，代表什麼？", ["雲發展得愈成熟，降水愈強烈", "天氣愈晴朗", "氣溫愈高", "該地是高氣壓中心"],
+  "衛星雲圖白色是雲，愈白愈亮表示雲愈厚、發展愈成熟，降水愈強。");
+q("g5-072", "G5T4", 1, "key", "講義 p.57 重點", "地面天氣圖主要是由哪一種線條畫成的？", ["等壓線：同一條線上氣壓相同", "等高線：同一條線上高度相同", "等溫線：同一條線上溫度相同", "經緯線：表示位置"],
+  "地面天氣圖是把各地測得的氣壓連成等壓線，單位百帕（hPa）。");
+q("g5-073", "G5T4", 3, "ext", "題型延伸", "附圖是某日的地面天氣圖。這一天臺灣最可能的天氣是？", ["炎熱晴朗、午後可能有雷陣雨", "溼冷、北部下雨", "連續多日陰雨", "狂風豪雨"],
+  "太平洋高壓在臺灣東方，風從西南吹來（西南季風），夏季炎熱，午後容易有對流雨。", F("wmap:summer"));
+
+/* ===== G5T5 氣候圖與氣候統計 ===== */
+q("g5-080", "G5T5", 1, "orig", "講義 p.58 課堂小試 1", `附表是臺灣某地各月的月均溫（℃）。當地的年溫差是多少？${tb(["月", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], [["℃", "6.2", "7.2", "9.3", "11.4", "12.9", "14.2", "14.6", "14.4", "13.7", "12.3", "10.3", "7.3"]])}`, ["8.4℃", "7.2℃", "9.3℃", "11℃"],
+  "年溫差＝最暖月均溫－最冷月均溫＝14.6（7 月）－6.2（1 月）＝8.4℃。（這裡氣溫很低，是高山上的測站。）");
+q("g5-081", "G5T5", 1, "orig", "講義 p.58 課堂小試 2", "承上，這個地點另外標示了一個數值「11.15℃」，它是把 12 個月的月均溫加起來再除以 12 得到的。這個數值代表？", ["年均溫", "日均溫", "年溫差", "最冷月均溫"],
+  "年均溫＝12 個月月均溫的平均。日均溫是一天的平均溫度。");
+q("g5-082", "G5T5", 1, "orig", "講義 p.62 焦點演練 3", `附表為四個城市 1 月、7 月的月均溫（℃）。哪個城市的年溫差最大？${tb(["城市", "甲", "乙", "丙", "丁"], [["1 月", "5.5", "－1.4", "2.8", "8.7"], ["7 月", "21.1", "17.2", "23.3", "26.4"]])}`, ["丙", "甲", "乙", "丁"],
+  "年溫差：甲 15.6、乙 18.6、丙 20.5、丁 17.7，丙最大。注意乙的 1 月是負數：17.2－(－1.4)＝18.6。", { lv: "a" });
+q("g5-083", "G5T5", 3, "orig", "講義 p.62 焦點演練 8", "附圖是臺東的氣候圖。下列判讀哪些正確？(甲)最高溫出現在 7 月 (乙)年溫差約 9.5℃ (丙)降水量最多的月分在 7 月 (丁)夏、秋兩季較多雨", ["甲乙丁", "甲乙丙", "甲丙丁", "乙丙丁"],
+  "曲線最高點在 7 月；28.8－19.3≈9.5℃；柱子最高在 8、9 月，不是 7 月；夏秋柱子較高。", F("clim:tt"));
+q("g5-084", "G5T5", 2, "orig", "講義 p.78 第三次段考評量 3", `附表是四個北半球城市的氣候資料。若只考慮緯度的影響，哪一地的緯度位置最高？${tb(["地點", "甲", "乙", "丙", "丁"], [["1 月均溫", "5.4", "－3.2", "19.1", "16.5"], ["7 月均溫", "23.8", "19.5", "28.3", "27.2"]])}`, ["乙", "甲", "丙", "丁"],
+  "緯度愈高，冬天愈冷、整體氣溫愈低。乙 1 月－3.2℃、7 月也只有 19.5℃，最冷，緯度最高。");
+q("g5-085", "G5T5", 2, "orig", "講義 p.63 焦點演練 10", "臺灣四大區域「夏半年（5～10 月）降水占全年的比例」分別是：甲 77%、乙 65%、丙 89%、丁 78%。哪一個最能代表北部區域？", ["乙", "甲", "丙", "丁"],
+  "北部冬季迎東北季風也會下雨，全年有雨，夏半年所占比例最低（65%）。89% 那個夏雨最集中，是南部。");
+q("g5-086", "G5T5", 1, "key", "講義 p.58 填圖練習", "附圖是高雄的氣候圖（7 月 29.4℃、1 月 19.7℃）。高雄的年溫差是？", ["9.7℃", "25.4℃", "29.4℃", "19.7℃"],
+  "年溫差＝最暖月 29.4－最冷月 19.7＝9.7℃。25.4℃ 是年均溫。", F("clim:kh"));
+q("g5-087", "G5T5", 1, "key", "講義 p.58 填圖練習", "氣候統計中，「一年十二個月降水量的總和」稱為？", ["年降水量", "月降水量", "年均溫", "降水強度"],
+  "把 12 個月的降水量加起來＝年降水量，用來比較一地降水多寡（高雄約 1968 mm）。");
+q("g5-088", "G5T5", 1, "key", "講義 p.58 填圖練習", "「一個月中，每日日均溫的平均值」稱為？", ["月均溫", "年均溫", "日均溫", "年溫差"],
+  "每天的平均溫度是日均溫；把一個月每天的日均溫平均＝月均溫。");
+q("g5-089", "G5T5", 3, "ext", "題型延伸", "附圖這張氣候圖最可能是哪一個城市？", ["基隆", "高雄", "恆春", "臺中"],
+  "冬季（12～2 月）柱子很高、全年都多雨＝冬季迎東北季風的北部（基隆）。高雄、恆春、臺中冬季都很乾。", F("clim:kl,？"));
+q("g5-090", "G5T5", 3, "ext", "題型延伸", "附圖是另一個城市的氣候圖，它最可能是哪一個城市？", ["恆春", "基隆", "臺北", "澎湖"],
+  "1 月均溫超過 20℃（緯度最低）、冬季幾乎不下雨、雨量集中在夏季＝臺灣最南端的恆春。", F("clim:hc,？"));
+q("g5-091", "G5T5", 2, "ext", "題型延伸", "看一張氣候圖時，下列哪一種讀法是正確的？", ["柱狀代表月降水量，曲線代表月均溫", "柱狀代表月均溫，曲線代表月降水量", "左邊的刻度是降水量", "最高的柱子就是最暖的月分"],
+  "氣候圖：柱狀＝降水量（看右邊刻度 mm）、曲線＝氣溫（看左邊刻度 ℃）。");
+q("g5-092", "G5T5", 2, "ext", "題型延伸", "某地 1 月均溫 16℃、7 月均溫 29℃，年降水量約 2000 公釐，降水集中在 5～9 月。這個地點最可能在？", ["臺灣西南部", "臺灣東北部", "南半球", "高山上"],
+  "7 月最熱＝北半球；夏雨集中、冬季乾＝臺灣南部或西南部；高山不會 29℃。");
+
+/* ===== G5T6 臺灣氣溫與降水的分布 ===== */
+q("g5-100", "G5T6", 1, "orig", "講義 p.60 課堂小試 3", "冬季時臺灣南部氣溫比北部高出 3～5℃。除了南部位在冬季季風背風側之外，還受到哪一個因素影響？", ["緯度高低", "距海遠近", "地形主體", "氣壓高低"],
+  "南部緯度較低，太陽入射角較大、得到的熱量較多，冬溫較高（冬溫南高北低）。");
+q("g5-101", "G5T6", 1, "orig", "講義 p.60 課堂小試 4", "除溼機在臺灣北部的銷售量比中南部高很多，這和北部哪一項氣候特徵最有關？", ["陰雨日較多", "西南風強勁", "副熱帶氣候", "夏季較悶熱"],
+  "北部全年有雨，冬季又迎東北季風，溼冷陰雨天多，所以需要除溼。");
+q("g5-102", "G5T6", 1, "orig", "講義 p.63 焦點演練 11", "臺灣雖然在低緯，但有些地區冬季偶爾會下雪，主要是受哪一項因素影響？", ["有高山分布", "位在東半球", "西南季風挾帶水氣", "黑潮暖流經過"],
+  "高度愈高氣溫愈低，合歡山、玉山等高山冬季遇寒流和水氣就會下雪。");
+q("g5-103", "G5T6", 2, "orig", "講義 p.63 焦點演練 12", "臺灣月平均降水量有兩次高峰期：5～6 月和 8～9 月。8、9 月的高峰主要是因為？", ["遇上颱風來襲", "冬季風力強勁", "停滯不前的鋒面", "中國沿岸流流經"],
+  "第一次高峰 5～6 月是梅雨（鋒面），第二次 8～9 月是颱風。");
+q("g5-104", "G5T6", 3, "orig", "講義 p.63 焦點演練 14（難）", "2023 年 7 月 8 日高溫預警圖上，臺北市亮起紅色燈號（氣溫 38℃ 以上、持續 3 天以上）。造成臺北市高溫的主要原因是？", ["地形主體", "緯度高低", "距海遠近", "季風風向"],
+  "臺北是盆地，四周高、地勢封閉不易散熱，夏季特別悶熱（盆地夏悶熱）。");
+q("g5-105", "G5T6", 2, "orig", "講義 p.64 焦點演練 16（難）", "冬天臺灣冷颼颼，南沙群島的太平島卻終年烈日當頭、年均溫超過 28℃。造成太平島冬季炎熱的主要因素是？", ["緯度低", "地勢高", "位居溫帶", "四面環海"],
+  "太平島約在北緯 10 度，緯度很低，太陽終年接近直射，所以冬天也很熱。");
+q("g5-106", "G5T6", 3, "orig", "講義 p.64 焦點演練 18（難）", "晏勳記錄某地的下雨狀況：夏季有季節雨、颱風雨、對流雨；冬季三種都沒有。這個地點最可能在？", ["臺南市", "基隆市", "新北市", "宜蘭縣"],
+  "冬季不下雨＝夏雨冬乾的南部。基隆、新北、宜蘭冬季迎東北季風會下雨。");
+q("g5-107", "G5T6", 2, "orig", "講義 p.64 焦點演練 21", "某日天氣預報顯示桃園、臺北、宜蘭等地降水機率較高，陰時多雨。造成這個現象的原因最可能是？", ["東北季風增強", "颱風季來臨", "梅雨季報到", "盛行西南季風"],
+  "只有北部、東北部下雨＝冬季東北季風挾帶東海水氣，迎風的北部和東北部溼冷有雨。");
+q("g5-108", "G5T6", 3, "orig", "講義 p.65 焦點演練 22", "附圖為某項氣候資料的等值線分布：數值是南部的甲＞中部的乙＞北部的丙＞中央山地的丁。這份資料最可能是？", ["1 月均溫", "7 月均溫", "年溫差", "年降水量"],
+  "由北往南數值變大（緯度愈低愈暖）、山地最低（愈高愈冷）＝冬季的 1 月均溫。7 月時南北差異很小。");
+q("g5-109", "G5T6", 2, "orig", "講義 p.65 題組 27", "夏季時，基隆的降水量略少於高雄，主要和下列哪一個原因有關？", ["位在西南季風的背風坡", "不在颱風經過的路徑", "地勢平坦，少地形雨", "位在內陸，水氣稀少"],
+  "夏季吹西南季風，高雄在迎風面；基隆在東北部，被山脈擋在背風側。");
+q("g5-110", "G5T6", 1, "orig", "講義 p.65 題組 28", "冬季時，高雄的氣溫比基隆略高，主要的影響因素是？", ["緯度高低", "地形起伏", "距海遠近", "經度位置"],
+  "冬溫主要受緯度影響：高雄緯度比基隆低，冬溫較高。");
+q("g5-111", "G5T6", 3, "adapt", "改編自 112 年會考（講義 p.61）", `附表為臺灣本島四個氣象測站的資料。根據位置判斷，哪一個測站的年降水量最可能最多？${tb(["測站", "緯度", "經度", "高度"], [["甲", "23.98°N", "121.61°E", "16 m"], ["乙", "25.13°N", "121.74°E", "27 m"], ["丙", "22.99°N", "120.20°E", "41 m"], ["丁", "23.95°N", "120.59°E", "34 m"]])}`, ["乙", "甲", "丙", "丁"],
+  "四站都很低，地形影響小。乙在北緯 25 度多、東經 121.7 度＝臺灣東北部（基隆附近），冬季迎東北季風、全年有雨，年雨量最多。");
+q("g5-112", "G5T6", 3, "adapt", "改編自 110 年會考（講義 p.61）", "臺灣的曬鹽產區主要在西南部沿海。1946～1995 年的月平均曬鹽產量，7～9 月特別低。造成這幾個月產量低的氣候因素最可能是？", ["降雨量較多", "蒸發較弱", "風力較強勁", "日照時數較短"],
+  "西南部夏雨冬乾，夏、秋又有颱風，7～9 月雨多、日照少，鹽曬不乾。夏季其實蒸發旺盛、日照時數也長。");
+q("g5-113", "G5T6", 3, "adapt", "改編自 108 年會考（講義 p.61）", `附表是臺灣北、中、南、東四大區域的平均逕流量（百萬立方公尺）。哪一個最可能是南部？${tb(["區域", "11～4 月", "5～10 月"], [["甲", "1814.66", "15668.50"], ["乙", "3405.17", "11909.67"], ["丙", "4186.25", "12670.98"], ["丁", "5594.71", "9446.95"]])}`, ["甲", "乙", "丙", "丁"],
+  "南部冬季位在東北季風背風側、乾燥少雨，冬夏的逕流量差距最大（甲：冬季很少、夏季很多）。丁冬季最多，是北部。");
+q("g5-114", "G5T6", 3, "orig", "講義 p.79 第三次段考評量 13（桃園大有）", "住在基隆的偉豪春節（冬季）到高雄遊玩。沿途天氣的變化，哪些說法正確？(甲)往低緯度移動，氣溫大致會上升 (乙)往海拔較高的地方移動，氣溫逐漸下降 (丙)從季風背風側到迎風側，天氣由晴轉陰 (丁)從季風迎風側到背風側，天氣逐漸晴朗", ["甲丁", "甲丙", "乙丙", "乙丁"],
+  "基隆→高雄是往南（低緯），氣溫上升；冬季吹東北季風，基隆是迎風側（陰雨）、高雄是背風側（晴朗）。");
+q("g5-115", "G5T6", 2, "orig", "講義 p.80 第三次段考評量 16", "澎湖群島雖然四面環海，但年降水量在 1500 公釐以下，是全臺降水最少的地區之一。主要原因是？", ["地勢低平", "盆地地形", "北回歸線經過", "冬季風力強勁"],
+  "澎湖地勢低平，沒有高山攔截水氣，很難形成地形雨。");
+q("g5-116", "G5T6", 2, "orig", "講義 p.80 第三次段考評量 18", "基隆市暖暖區冬季陰雨綿綿，讓基隆獲得「雨都」稱號。造成暖暖區冬季陰雨的原因是？", ["東北季風受地形的阻攔", "滯留鋒於上空徘徊不前", "西南季風挾帶大量水氣", "颱風從東南方海域登陸"],
+  "冬季東北季風挾帶海上水氣，被基隆的丘陵、山地阻擋抬升而下雨（地形雨）。");
+q("g5-117", "G5T6", 3, "orig", "講義 p.80 第三次段考評量 17", "8 月 8 日的單日累積雨量圖上，中南部山區雨量最多（紅色），北部和花蓮幾乎是最淺的顏色。關於這張圖，哪一項敘述正確？", ["特徵：北部區域與花蓮降水量較少", "性質：長期的氣候要素統計圖", "圖例：色塊多代表地形起伏大", "原因：強烈寒流來襲帶來不少降水"],
+  "這是單日（天氣）資料，不是長期氣候；色塊代表雨量多寡；8 月是夏季，不會有寒流。");
+q("g5-118", "G5T6", 2, "orig", "講義 p.62 焦點演練 6", "太陽能發電需要夠長的日照時數，降水多、雲霧多的地方不利。臺灣哪裡最適合發展太陽能發電？", ["屏東縣", "宜蘭縣", "基隆市", "桃園市"],
+  "屏東緯度最低、冬季位在東北季風背風側，晴天多、日照長。宜蘭、基隆冬季多雨。");
+q("g5-119", "G5T6", 1, "orig", "講義 p.66 素養特區 1、2", "臺灣夏季盛行的西南季風，主要挾帶哪一片海域的水氣，帶來豐沛雨水？", ["南海", "東海", "太平洋", "北極海"],
+  "西南季風從臺灣的西南方吹來，經過南海帶來水氣；冬季東北季風則經過東海。");
+q("g5-120", "G5T6", 2, "orig", "講義 p.66 素養特區 3", "文章說颱風多從臺灣東部往西走，翻過地形脊梁的「護國神山」後已有氣無力。這座山脈是？", ["中央山脈", "阿里山山脈", "海岸山脈", "雪山山脈"],
+  "中央山脈縱貫全島，是臺灣的脊梁，會破壞颱風的結構。");
+q("g5-121", "G5T6", 3, "orig", "講義 p.79 第三次段考評量 14（新北新莊）", "附圖為臺灣附近某時的地面天氣圖與盛行風向（蒙古有 1040 的高壓）。下列哪一項是錯誤的？", ["這個季節多吹西南季風，是主要降水來源", "氣象觀測站的風向計箭頭多指向東北方", "西南部此時降水較少，為儲水廣設水庫", "可能出現寒流，氣溫驟降重創養殖漁業"],
+  "蒙古高壓＝冬季，吹東北季風（風向計指向來向東北）。西南季風是夏季的風。", F("wmap:winterNE"));
+
+/* ===== G5T7 臺灣的氣象災害 ===== */
+q("g5-130", "G5T7", 1, "orig", "講義 p.60 課堂小試 7", "臺北的冬溫有時突然降到 10℃ 以下，氣象署發布低溫特報。這種低溫和下列何者關係最密切？", ["大陸冷氣團南下", "梅雨季將來臨", "午後對流旺盛", "臺北為盆地地形"],
+  "寒流是亞洲北部（蒙古、西伯利亞）的大陸冷氣團南下，使氣溫驟降。");
+q("g5-131", "G5T7", 1, "orig", "講義 p.62 焦點演練 7", "新聞：「首波寒流報到，氣溫驟降，全臺冷颼颼，氣象署發布『低溫特報』。」此新聞最可能發生在？", ["12 月 25 日", "4 月 3 日", "5 月 21 日", "9 月 9 日"],
+  "寒流發生在冬季，只有 12 月 25 日是冬季。");
+q("g5-132", "G5T7", 2, "orig", "講義 p.64 焦點演練 20（難）", "報載：「今年梅雨季時間已到，但雨水遲遲未來，南部各水庫水位持續下降，恐怕只能再撐一個月。」這則新聞最可能在何時發布？", ["5 月", "3 月", "8 月", "11 月"],
+  "梅雨季在 5～6 月；梅雨是南部重要的水源，沒下雨就會缺水。");
+q("g5-133", "G5T7", 2, "adapt", "改編自 108 年會考（講義 p.61）", "某日下午一點，臺灣北部測站氣溫只有 12～13℃，南部恆春一帶卻有 31～32℃。當時氣溫的空間差異和下列何者關係最密切？", ["大陸冷氣團逐漸南下", "蒸發旺盛形成熱對流", "熱帶低氣壓逐漸增強", "滯留鋒面持續向北移"],
+  "北部已經很冷、南部還很熱，表示冷空氣從北方往南推進，還沒到南部。");
+q("g5-134", "G5T7", 2, "adapt", "改編自 107 年會考（講義 p.61）", "1958～2013 年臺灣某種自然災害發布預警的次數，集中在 7～9 月。這種災害的成因是？", ["熱帶洋面上的低氣壓增強後侵襲", "板塊擠壓造成岩層變形破裂", "冷、暖氣團交會形成鋒面滯留", "源自蒙古高氣壓的氣團南下"],
+  "7～9 月（夏秋）預警最多＝颱風，是熱帶海洋上的低氣壓發展而成。地震沒有固定季節。");
+q("g5-135", "G5T7", 3, "orig", "講義 p.81 第三次段考評量 22", "某表格標出四種氣象災害的發生月分：甲 12～2 月、乙 5～6 月、丙 7～9 月、丁 2～4 月。哪一項成因說明正確？", ["乙：冷暖氣團交會形成的鋒面", "甲：來自海洋的熱帶性低氣壓", "丙：蒙古、西伯利亞冷氣團南下", "丁：旺盛西南氣流引進的水氣"],
+  "甲寒流（冷氣團）、乙梅雨（鋒面）、丙颱風（熱帶性低氣壓）、丁旱災（冬末春初降水少）。");
+q("g5-136", "G5T7", 1, "key", "講義 p.60 重點", "臺灣的旱災最常發生在何時、哪裡？", ["冬末春初，南部最嚴重", "夏季，北部最嚴重", "秋季，東部最嚴重", "梅雨季，全臺都很嚴重"],
+  "降水季節分布不均，南部冬季進入乾季，到冬末春初水庫水位最低，最容易缺水。");
+q("g5-137", "G5T7", 1, "key", "講義 p.60 重點", "寒流來襲時，下列哪一種影響最常見？", ["農作物凍傷、養殖魚類凍死", "山區土石流", "雷電擊傷", "海水倒灌淹沒道路"],
+  "寒流低溫影響：農作物凍傷、魚塭的魚凍死、長者心血管疾病。");
+q("g5-138", "G5T7", 2, "key", "講義 p.60 重點", "熱帶性低氣壓的中心附近風速達到多少，才稱為颱風？", ["每秒 17.2 公尺以上", "每秒 1.72 公尺以上", "每小時 17.2 公里以上", "每秒 172 公尺以上"],
+  "熱帶性低氣壓中心附近最大風速達每秒 17.2 公尺以上，就稱為颱風。");
+q("g5-139", "G5T7", 2, "orig", "講義 p.66 素養特區 5", "文章說有一種海風雖然造成樹木傾倒、山嶺崩塌，卻也淘汰生態環境中的老弱傷病、帶來雨水。這是指？", ["颱風", "梅雨", "冬季季風", "夏季季風"],
+  "夏秋之交從低緯度海洋來的颱風，風力強、破壞大，但帶來的雨水讓居民度過乾季。");
+q("g5-140", "G5T7", 3, "key", "講義 p.60 降水強度示意圖", "氣象署的豪雨分級中，「24 小時累積雨量達 200 毫米以上」稱為？", ["豪雨", "大雨", "大豪雨", "超大豪雨"],
+  "24 小時累積：大雨 80、豪雨 200、大豪雨 350、超大豪雨 500 毫米以上。");
+q("g5-141", "G5T7", 2, "ext", "題型延伸", "下列氣象災害和發生時間的配對，何者正確？", ["梅雨：5～6 月春夏之交", "颱風：12～2 月", "寒流：7～9 月", "旱災：梅雨季期間"],
+  "梅雨 5～6 月、颱風夏秋（7～9 月）、寒流冬季、旱災冬末春初。");
+q("g5-142", "G5T7", 3, "ext", "題型延伸", "颱風有時會「引進西南氣流」。這會帶來什麼影響？", ["臺灣西南部即使颱風已離開，仍持續下豪雨", "全臺氣溫驟降到 10℃ 以下", "北部冬季更加溼冷", "南部旱象更嚴重"],
+  "颱風把南海溼熱的西南氣流引進來，西南部迎風面會持續豪雨，常造成水災（例如莫拉克颱風）。");
+
+B.forEach(x => { if (x.s === 3 || (x.s === 2 && /會考|段考評量|難/.test(x.src))) x.lv = "a"; });
+window.BANK5 = B;
+})();
+
+</script>
+<script>
+/* 意帆 地理 第6課 臺灣的水文：題型與題庫。正確答案一律放 o[0]，畫面上會打亂。題目 ID 永久不變。 */
+(function () {
+const B = [];
+function q(id, t, s, k, src, text, o, e, x) { B.push(Object.assign({ id, u: "6", t, s, k, src, q: text, o, a: 0, e, lv: (k === "ext" || k === "adapt") ? "a" : "b" }, x || {})); }
+const F = f => ({ fig: "G:" + f });
+const tb = (h, rows) => `<table class="kt mini"><tr>${h.map(x => `<th>${x}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+
+window.TYPES6 = [
+  { id: "G6T1", main: 0, name: "水循環與地球上的水", ask: "「植物氣孔把水分散到空氣中叫什麼？」「陸地上的水哪一種最多？」", key: "水循環：蒸發（＋植物蒸散）→凝結→降水→地表逕流／入滲成地下水→流回海洋。地球的水 97% 是海水（鹹水）；陸地水 3% 中冰雪最多（77%），其次地下水（22%），河川湖泊很少。", trap: "蒸散＝植物；蒸發＝地表水面。植被被砍光→入滲減少、地表逕流增加。" },
+  { id: "G6T2", main: 1, name: "臺灣的水資源：多雨的缺水國", ask: "「年雨量很多，為什麼還缺水？」「每人可用水量少的原因？」「哪一區最需要蓋水庫？」", key: "年降水約 2500 mm（西南季風、梅雨、颱風）。缺水的自然原因：降水時間與空間分布不均、河短坡陡雨水迅速入海、淡水少；人文原因：島窄人多（人口密度高）、河川汙染。", trap: "「每人分配到的水少」→人口密度高；「河水很快流入海」→河短坡陡；冬季降水少於蒸發→缺水。" },
+  { id: "G6T3", main: 1, name: "臺灣河川的特徵", ask: "「河川為什麼東西分流？」「西長東短的原因？」「荒溪型河川是什麼？」", key: "東西分流：中央山脈南北縱走為分水嶺。短小：島嶼東西狹窄。西長東短：山脈位置偏東。坡陡流急：地勢起伏大→不利河運、利水力發電。輸砂量高：地震多岩層脆弱＋暴雨。乾雨季流量變化大：南部夏雨冬乾→荒溪型河川（夏季滾滾、冬季乾涸見礫石）。", trap: "西長東短看「山脈偏東」，不是「島嶼南北狹長」；荒溪型在南部最明顯，北部淡水河流量穩定。" },
+  { id: "G6T4", main: 1, name: "主要河川與水庫", ask: "「流域面積最大的河川？」「大臺北的水庫？」「由北到南排序？」（填圖）", key: "淡水河：流量穩定、昔日航運（艋舺）。蘭陽溪：沖積蘭陽平原。大甲溪：德基水庫（海拔最高）、七家灣溪臺灣鮭魚。濁水溪：主流最長、輸砂量最大、彰化雲林界河、集集攔河堰。曾文溪：曾文水庫（容量最大、供嘉南平原）、出海口黑面琵鷺。高屏溪：流域面積最大、高雄屏東界河。立霧溪：太魯閣峽谷。秀姑巒溪：切穿海岸山脈、泛舟。翡翠水庫（北勢溪）供大臺北；石門水庫（大漢溪）供桃園、新北、新竹。", trap: "主流長度：濁水溪＞高屏溪＞淡水河；流域面積：高屏溪＞濁水溪＞淡水河。" },
+  { id: "G6T5", main: 1, name: "水系、集水區、流域、分水嶺與上下游", ask: "「水庫上游的集水範圍叫什麼？」「哪一點不在水庫的集水區？」「哪一點流量最大、汙染最重？」", key: "水系＝主流＋支流。集水區＝河道上某一點以上、水會流到這點的範圍。流域＝出海口以上的整個集水範圍。分水嶺＝山脊連線（雪山山脈是淡水河與蘭陽溪的分水嶺）。上游：地勢高、流速快、侵蝕旺、流量小、集水區小、汙染低；下游相反。", trap: "在水庫「下游」或另一側山脊的點，不在水庫集水區內；愈下游集水區愈大、流量愈大、汙染愈重。" },
+  { id: "G6T6", main: 1, name: "水資源的開發與保育", ask: "「水庫淤積怎麼辦？」「地層下陷的原因？」「攔河堰的功用？」", key: "地表水：早期埤塘（桃園台地）、水圳（嘉南大圳）；現代上游建水庫、中下游設攔河堰；離島建海水淡化廠；南部夏雨冬乾，水庫多於北部。地下水：西南部抽取最多（農業、養殖漁業）→超抽造成地層下陷、海水倒灌、土壤鹽化。保育：集水區水土保持、植被復育、攔沙壩→減緩淤積；控制抽水量、增加入滲、人工湖補注地下水。", trap: "淤積要從「上游集水區」處理（植被復育），不是下游種防風林；地層下陷最嚴重在雲林、屏東沿海。" }
+];
+
+/* ===== G6T1 水循環與地球上的水 ===== */
+q("g6-001", "G6T1", 1, "orig", "講義 p.67 課堂小試 1", "全球總水量中海洋占絕大多數。陸地上的「水」，以哪一種形式儲存的比例最高？", ["兩極、高山的冰雪", "淡水湖", "內陸海", "大氣中的水氣"],
+  "陸地水只占 3%，其中冰雪約 77%、地下水約 22%，湖泊、河川、大氣中的水都很少。");
+q("g6-002", "G6T1", 1, "orig", "講義 p.68 課堂小試 2", "水分由植物的氣孔擴散出來，變成氣態進入大氣，這個作用稱為？", ["蒸散作用", "蒸發作用", "入滲作用", "凝結作用"],
+  "植物把土壤裡的水分經莖、葉的氣孔散到大氣＝蒸散。地表水面受熱變成水氣＝蒸發。");
+q("g6-003", "G6T1", 2, "orig", "講義 p.68 課堂小試 3", "一張水循環示意圖畫了海面上升的水氣、空中的雲、下雨、河流流入大海，卻沒有畫出雨水由土壤表面滲入地下。這張圖缺少哪一個過程？", ["入滲", "蒸發", "凝結", "降水"],
+  "降到地面的水由土壤表面進入土壤＝入滲，之後成為地下水。");
+q("g6-004", "G6T1", 1, "key", "講義 p.67 焦點補給", "地球上 97% 的水是海水，為什麼人類卻不能直接大量使用？", ["海水是鹹水，要淡化才能用，費用昂貴", "海水大多結成冰", "海水都在地底下", "海水會一直蒸發掉"],
+  "海水屬於鹹水，無法直接飲用或灌溉，設海水淡化廠所費不貲。");
+q("g6-005", "G6T1", 1, "key", "講義 p.67 重點", "下列哪一個順序最符合水循環的過程？", ["蒸發→凝結→降水→地表逕流→流回海洋", "凝結→蒸發→降水→入滲", "降水→凝結→蒸發→地表逕流", "地表逕流→降水→凝結→蒸發"],
+  "水受熱蒸發成水氣→在高空遇冷凝結成雲→降水到地表→成為逕流或入滲→流回海洋，周而復始。");
+q("g6-006", "G6T1", 3, "orig", "講義 p.74 焦點演練 13（難）", "植物可以保持土壤中的水分、和蒸散作用有關。如果一條河川流域內的植物被砍光，對水循環會造成什麼影響？", ["地表逕流增加", "入滲量增加", "蒸散量增加", "地下水量增加"],
+  "沒有植物涵養水源，雨水不容易滲入土壤，多半直接在地表流走，地表逕流增加、入滲和地下水減少。");
+q("g6-007", "G6T1", 2, "orig", "講義 p.81 第三次段考評量 23", "「雨撲滿」是讓降下的雨能暫存起來、需要時再拿出來用的雨水貯留設備。它主要改變水循環中的哪一段過程？", ["留住地表逕流", "減少雨水入滲", "增加水氣蒸發", "促進水氣凝結"],
+  "雨撲滿把原本會變成地表逕流流走的雨水收集起來儲存。");
+q("g6-008", "G6T1", 1, "key", "講義 p.67 重點", "大氣中的水氣遇冷，由氣態變成液態的過程稱為？", ["凝結", "蒸發", "蒸散", "入滲"],
+  "水氣遇冷變成小水滴（成雲）＝凝結。");
+q("g6-009", "G6T1", 2, "ext", "題型延伸", "附圖的水循環中，「水從土壤表面進入土壤，在地層中儲存」分別是哪兩個過程？", ["入滲、地下水", "蒸散、凝結", "地表逕流、蒸發", "降水、蒸發"],
+  "降至地面的水進入土壤是入滲，在地層中儲存的是地下水。", { fig: "W:gwcycle" });
+
+/* ===== G6T2 臺灣的水資源概況 ===== */
+q("g6-020", "G6T2", 1, "orig", "講義 p.68 課堂小試 4", "臺灣年降水量名列世界前茅，卻有水資源短缺的危機。在「自然環境」上，有哪一項不利因素？", ["降水空間分布不均", "河川東西分流", "河川坡度平緩", "蒸發量大於降水量"],
+  "降水的時間、空間分布不均（山地多、平地少；夏多冬少）是自然原因之一。臺灣河川坡度是陡，不是緩。");
+q("g6-021", "G6T2", 1, "orig", "講義 p.68 課堂小試 5", "臺灣降水豐沛、超過世界平均，但是什麼因素使每人可分配到的水量不多？", ["人口密度高", "四面環海", "農業用水多", "北回歸線通過"],
+  "島窄人多，人口密度高，把水分給很多人，每人可用水量就變少。");
+q("g6-022", "G6T2", 3, "orig", "講義 p.80 第三次段考評量 15（臺南民德）", `附表為臺灣北、中、南、東四區的水資源分布。若四區用水量相同，哪一區興建水庫的需求最急切？${tb(["區域", "甲", "乙", "丙", "丁"], [["降水量（mm）", "2934", "2081", "2501", "2715"], ["夏半年（%）", "62", "78", "90", "79"], ["冬半年（%）", "38", "22", "10", "21"]])}`, ["丙", "甲", "乙", "丁"],
+  "丙的降水 90% 集中在夏半年，冬半年只有 10%，乾季很長，最需要水庫把夏季的雨水存起來（丙是南部）。");
+q("g6-023", "G6T2", 2, "orig", "講義 p.73 焦點演練 4", `咚咚島各月的降水量和可能蒸發散量如附表（mm）。哪一個時期最容易缺水、影響農業耕作？${tb(["月（平均）", "1～3", "4～6", "7～9", "10～12"], [["降水量", "70", "250", "230", "25"], ["可能蒸發散量", "50", "150", "170", "90"]])}`, ["10～12 月", "1～3 月", "4～6 月", "7～9 月"],
+  "降水量小於可能蒸發散量的時期，水會不夠用。10～12 月降水很少、低於蒸發散量，最容易缺水。");
+q("g6-024", "G6T2", 2, "orig", "講義 p.75 焦點演練 17", "在原始自然環境下，臺灣的河川可提供利用的水資源量非常有限，主要和河川的哪一項特色有關？", ["河床坡度過大", "河床寬度較窄", "河川流域廣闊", "河川流向不佳"],
+  "河川坡陡流急，雨水很快就流入大海，難以蓄留利用。");
+q("g6-025", "G6T2", 3, "orig", "講義 p.75 焦點演練 20", "臺灣每年降水量約 761.8 億噸，其中蒸發 191.3 億噸、地表逕流 530.5 億噸、滲透 40 億噸；而地表逕流中有 426.2 億噸直接流入海洋，只引用約 104 億噸。造成臺灣水資源短缺的主要原因是？", ["地表逕流流入海洋的量太多", "降水稀少", "蒸發旺盛", "入滲地下水層的量太多"],
+  "降水很多，但大部分變成地表逕流直接流入海洋（426.2 億噸），真正被利用的很少。");
+q("g6-026", "G6T2", 1, "key", "講義 p.68 重點", "下列哪一項「不是」臺灣年降水量的主要來源？", ["冬季的寒流", "夏季西南季風", "5、6 月梅雨季", "夏、秋季颱風"],
+  "臺灣雨水主要來自西南季風、梅雨、颱風。寒流是冷氣團南下，帶來低溫。");
+q("g6-027", "G6T2", 2, "orig", "講義 p.81 第三次段考評量 24", "若把「雨撲滿」廣設在臺灣西南部，除了讓水資源得到更充分利用，還可減輕哪一種自然災害帶來的損失？", ["乾旱", "寒流", "颱風", "午後雷陣雨"],
+  "西南部夏雨冬乾，冬季乾季長，把雨水存起來可以減輕乾旱的損失。");
+q("g6-028", "G6T2", 3, "orig", "講義 p.79 第三次段考評量 12", "「呆水位」是水庫能供應自來水的最低取水水位。以臺灣的降水特性判斷，南部水庫最常降到呆水位的時期是？", ["1～4 月", "5～8 月", "9～10 月", "11～12 月"],
+  "南部冬季進入乾季，水位一路下降，到雨季（梅雨）來臨前的冬末春初最低。");
+q("g6-029", "G6T2", 1, "key", "講義 p.68 重點", "臺灣被稱為「多雨的缺水國」，下列哪一項是造成缺水的「人文」因素？", ["河川遭農業、工業廢水汙染", "降水集中在夏季", "河短坡陡", "地震多、岩層脆弱"],
+  "人文因素：島窄人多、人口密度高；河川受農工業廢水汙染。其他三項是自然因素。");
+q("g6-030", "G6T2", 3, "ext", "題型延伸", "臺灣的年降水量約是世界平均的 2.5 倍以上，但「平均每人可用水資源量」卻遠低於世界平均。下列哪一組原因說明最完整？", ["降水時空分布不均、河短流急入海快、人口密度高", "年降水量太少、蒸發旺盛", "地下水太多、湖泊太大", "河川太長、流速太慢"],
+  "自然：降水時空分布不均、河短坡陡迅速入海；人文：島窄人多、汙染。");
+
+/* ===== G6T3 臺灣河川的特徵 ===== */
+q("g6-040", "G6T3", 2, "orig", "講義 p.70 課堂小試 7", "臺灣河川長度呈現「西長東短」，且大多數注入臺灣海峽。造成這種現象的主要原因是？", ["山脈位置偏東", "島嶼南北狹長", "地形起伏較大", "山脈南北縱走"],
+  "中央山脈偏東，分水嶺以西的距離比較長，西部河川較長、沖積平原較寬。「南北縱走」解釋的是東西分流。");
+q("g6-041", "G6T3", 1, "orig", "講義 p.70 課堂小試 9", "臺灣大多數河川具有「河短小、坡度陡、水流急」的特徵，主要原因是？", ["島嶼窄、山勢高", "河水汙染嚴重", "河川含沙量高", "降水集中夏季"],
+  "島嶼東西狹窄（河短）、山地多且高（坡陡流急）。");
+q("g6-042", "G6T3", 1, "orig", "講義 p.70 課堂小試 10", "關於臺灣多數「荒溪型河川」的特色，下列何者正確？", ["乾、雨季流量變化大", "夏季流量較小", "冬季水量豐穩", "大多分布在東北部"],
+  "荒溪型河川：雨季（夏）河水滾滾，乾季（冬）涓涓細流、礫石遍布，南部最明顯。");
+q("g6-043", "G6T3", 2, "orig", "講義 p.73 焦點演練 1", "下列哪一種水系示意，最能代表臺灣河川的水系特色？", ["以中央山脈為分水嶺，河川分別向東、向西流入海", "所有河川都向北流入東海", "河川從四周流向中央的湖泊", "河川由中心向四周放射狀流出"],
+  "臺灣中央山脈南北縱走，是主要分水嶺，河川東西分流。");
+q("g6-044", "G6T3", 1, "orig", "講義 p.73 焦點演練 3", "臺灣的河川都不長，超過 100 公里的只有 6 條。這和臺灣哪一項自然環境特色最有關？", ["島窄、山地居中", "土壤質地鬆軟", "位於亞洲大陸邊緣", "降水空間分布不均"],
+  "島嶼東西狹窄，山地又在中間，河川從山上流到海邊的距離很短。");
+q("g6-045", "G6T3", 2, "orig", "講義 p.73 焦點演練 5", "臺灣多數河川「缺乏河運之利，但中上游富含水力、可發展水力發電」，形成這種特性的主要背景是？", ["地勢起伏大", "降水強度大", "地震發生頻繁", "季節風向不同"],
+  "地勢高低落差大→坡陡流急：船不好走，但落差大可以發電。");
+q("g6-046", "G6T3", 1, "orig", "講義 p.74 焦點演練 8", "「夏季遇暴雨，河水滾滾很快流入大海；冬季進入乾季，河水涓涓細流，成為礫石磊磊的乾溪。」這種荒溪型河川以哪一區域最顯著？", ["南部區域", "北部區域", "中部區域", "東部區域"],
+  "南部夏雨冬乾、乾溼季最分明，荒溪型最明顯。");
+q("g6-047", "G6T3", 2, "orig", "講義 p.74 焦點演練 10", "附圖最可能是哪一條河川的全年流量變化圖？", ["淡水河", "高屏溪", "濁水溪", "曾文溪"],
+  "曲線很平、全年流量變化小＝北部全年有雨的淡水河。", F("flow:dsh"));
+q("g6-048", "G6T3", 2, "key", "講義 p.69 臺灣三大長河流量圖", "附圖是另一條河川的全年流量變化圖，它最可能是哪一條？", ["高屏溪", "淡水河", "蘭陽溪", "立霧溪"],
+  "冬季（11～4 月）幾乎沒水、夏季暴增，乾雨季流量變化最大＝南部的高屏溪。", F("flow:gp"));
+q("g6-049", "G6T3", 2, "orig", "講義 p.75 焦點演練 14", "附圖是臺灣某條溪流在不同季節的主要水位：有時只剩薄薄一層水，有時水面接近堤頂。水位有這麼大的變化，最主要和什麼有關？", ["降水季節分布不均", "年降水量稀少", "夏季用水過量", "冬季蒸發旺盛"],
+  "臺灣降水集中在夏季（梅雨、颱風），冬季少雨，所以河川水位季節變化大。");
+q("g6-050", "G6T3", 3, "orig", "講義 p.76 焦點演練 21（難）", "清帝國時期來臺的郁永河，從臺南一路往北到臺北，幾天內就渡過了茅港尾溪、鐵線橋溪、急水溪、八掌溪、虎尾溪、西螺溪……等好幾條溪。這和臺灣哪一項河川特徵最有關？", ["主要河川東西分流", "河流泥沙含量偏高", "下游堆積作用旺盛", "乾雨季流量變化大"],
+  "河川大多東西向流，南北向旅行時就會一條接一條地橫渡。");
+q("g6-051", "G6T3", 3, "orig", "講義 p.80 第三次段考評量 21（臺中居仁）", "臺灣島面積不大，卻有一百多個水系，而且多為東西向分布。水系的分布主要受到哪一項地理因素影響？", ["山脈縱貫、偏東分布", "西部多沖積平原", "臺灣本島東西狹窄", "西部年降水量較豐沛"],
+  "中央山脈南北縱貫且偏東，成為分水嶺，河川向東西兩側分流。");
+q("g6-052", "G6T3", 3, "adapt", "改編自 107 年會考（講義 p.72）", "《諸羅縣志》記載某地往郡城必經的溪流：「冬春時架竹橋、上覆以土；夏秋水漲則竹橋被沖走，改用渡船。」不同季節不同的過溪方式，和這條河川的哪一項特色最有關？", ["屬於荒溪型河川", "坡陡流急", "泥沙含量偏高", "流向多為東西向"],
+  "冬春水少可架橋，夏秋水多要坐船：乾、雨季流量變化大＝荒溪型河川。");
+q("g6-053", "G6T3", 3, "orig", "講義 p.76 題組 24", "高屏溪汙染嚴重，原因之一是汙染物長時間滯留在河床上。這和高屏溪的哪一項特性最有關？", ["河川流量變化較大", "降水集中冬季", "河川長度短小", "位在首都所在地"],
+  "南部乾季很長，河水少流不動，汙染物留在河床上無法沖入海洋。");
+q("g6-054", "G6T3", 2, "key", "講義 p.68 重點", "臺灣河川的輸砂量很高，主要原因是？", ["地震頻繁、岩層脆弱，砂石又常被暴雨沖入河川", "河川流速很慢", "河川多在平原上流動", "人工河堤太多"],
+  "地震多使岩層破碎，豪雨、颱風把砂石沖進河裡。濁水溪就因為水色混濁而得名。");
+q("g6-055", "G6T3", 1, "key", "講義 p.68 重點", "河川坡陡、水流湍急，對人類利用河川有什麼影響？", ["不利河運，但有利於水力發電", "有利河運，不利水力發電", "河水不會流入海洋", "很容易蓄存河水"],
+  "流急不能行船；落差大可以發電；水很快流入海，不容易蓄存。");
+q("g6-056", "G6T3", 3, "ext", "題型延伸", "臺灣西部河川沖積出較寬廣的平原（例如嘉南平原），東部平原卻很狹窄。主要原因是？", ["山脈偏東，西部河川較長、流速漸緩，堆積範圍大", "東部降水比較少", "東部沒有河川", "西部地震比較少"],
+  "西長東短：西部河川長，到下游坡度變緩、泥沙大量堆積成寬廣平原。");
+
+/* ===== G6T4 主要河川與水庫 ===== */
+q("g6-060", "G6T4", 2, "orig", "講義 p.70 課堂小試 6", "「這條全臺流域面積最大的河川，自古就是劃分行政區的界線。」關於這條河川，何者正確？", ["是高雄市、屏東縣的界河", "此為曾文溪", "最後注入太平洋", "主流長度居全臺第一"],
+  "流域面積最大＝高屏溪，是高雄、屏東界河，注入臺灣海峽，主流長度第二（第一是濁水溪）。");
+q("g6-061", "G6T4", 1, "orig", "講義 p.70 課堂小試 8", "哪一條河川因流域內降水季節分布較平均、流量最穩定，昔日有「航運」之利？", ["淡水河", "高屏溪", "大甲溪", "烏溪（大肚溪）"],
+  "淡水河在北部、全年有雨，流量穩定，以前船可以開到艋舺。");
+q("g6-062", "G6T4", 1, "orig", "講義 p.71 課堂小試 2", "大臺北都會區工商發達、人口眾多，主要提供當地民生用水的是哪一座水庫？", ["翡翠水庫", "曾文水庫", "德基水庫", "石門水庫"],
+  "翡翠水庫在淡水河支流北勢溪，是臺北都會區主要水源；石門水庫供桃園、新北、新竹。");
+q("g6-063", "G6T4", 1, "orig", "講義 p.71 課堂小試 3", "集集攔河堰是臺灣取水量最大的攔河堰，水源來自哪一條河川？", ["濁水溪", "大甲溪", "蘭陽溪", "高屏溪"],
+  "集集攔河堰位在濁水溪，提供彰化、雲林用水。");
+q("g6-064", "G6T4", 1, "orig", "講義 p.73 焦點演練 2", "嘉南平原是臺灣面積最大的平原、重要農業區。哪一座水庫是嘉南平原農業灌溉用水的重要來源？", ["曾文水庫", "石門水庫", "翡翠水庫", "日月潭水庫"],
+  "曾文水庫位在曾文溪，是容量最大的水庫，供嘉南平原用水。");
+q("g6-065", "G6T4", 2, "orig", "講義 p.74 焦點演練 12", `附表是大甲溪、高屏溪、淡水河、濁水溪四條河川的資料。何者最可能是「濁水溪」？${tb(["河流", "甲", "乙", "丙", "丁"], [["平均流量（百萬 m³/年）", "7,043", "6,094", "2,596", "8,455"], ["平均輸沙量（百萬噸/年）", "11.5", "63.87", "4.03", "35.61"]])}`, ["乙", "甲", "丙", "丁"],
+  "濁水溪因輸沙量大、水色混濁而得名，輸沙量最高的乙就是它。");
+q("g6-066", "G6T4", 2, "orig", "講義 p.75 焦點演練 19", "新聞：「南投入冬以來降水量少，甲河流流量下降，橫跨甲河流的集集攔河堰趁枯水期清淤，盼在梅雨、颱風季前清除堰堤附近淤砂。」甲河流是？", ["濁水溪", "淡水河", "蘭陽溪", "曾文溪"],
+  "集集攔河堰在南投集集，橫跨濁水溪。");
+q("g6-067", "G6T4", 2, "orig", "講義 p.76 題組 23", "秀雯整理家鄉的甲河川：名稱由來是介於兩縣交界處；臺灣流域面積最大；向西南流注入臺灣海峽；沖積的平原是熱帶水果產地；受廢棄物、畜牧業和工業汙染。甲河川是？", ["高屏溪", "曾文溪", "蘭陽溪", "濁水溪"],
+  "高雄＋屏東＝高屏溪，流域面積最大，屏東平原盛產熱帶水果。");
+q("g6-068", "G6T4", 3, "adapt", "改編自 105 年會考（講義 p.72）", "甲河川河口附近有七股潟湖，是黑面琵鷺過冬棲地；乙河川水量豐穩、無明顯枯水期，早期具航運價值；丙河川沖積出彰化平原，是重要的花卉、蔬菜產地。三條河川由北而南的順序是？", ["乙丙甲", "甲乙丙", "甲丙乙", "丙乙甲"],
+  "乙＝淡水河（北）、丙＝濁水溪（中）、甲＝曾文溪（臺南）。");
+q("g6-069", "G6T4", 3, "orig", "講義 p.79 第三次段考評量 11（彰化埤頭）", "甲：臺灣第二長河、流域面積最大，位於高雄、屏東交界；乙：水量豐穩、無明顯枯水期，清帝國時期是經濟之河；丙：沖積出彰化平原，是臺灣最長的河川。由北而南的順序是？", ["乙丙甲", "甲乙丙", "甲丙乙", "丙乙甲"],
+  "乙淡水河（北）→丙濁水溪（中）→甲高屏溪（南）。");
+q("g6-070", "G6T4", 2, "orig", "講義 p.78 第三次段考評量 6", "翡翠水庫以公共給水為主，是臺北最重要的水源。這座水庫所在的河川流域有什麼特徵？", ["流量最為穩定", "河川含沙量為全臺最高", "屬於荒溪型河川", "下游切穿海岸山脈入海"],
+  "翡翠水庫在淡水河流域，北部全年有雨，流量穩定。");
+q("g6-071", "G6T4", 1, "orig", "講義 p.77 素養特區 2、3", "秀姑巒溪發源於中央山脈，中游流經哪一個狹長的平原，下游再切穿哪一座山脈形成峽谷（泛舟勝地）？", ["花東縱谷平原；海岸山脈", "蘭陽平原；雪山山脈", "嘉南平原；阿里山山脈", "屏東平原；中央山脈"],
+  "秀姑巒溪中游在花東縱谷（瑞穗、富里良質米），下游切穿最東側的海岸山脈，從瑞穗到長虹橋的激流可泛舟。");
+q("g6-072", "G6T4", 2, "orig", "講義 p.77 素養特區 4、5", "秀姑巒溪流經兩大板塊，最後注入哪一個海域？", ["太平洋", "臺灣海峽", "巴士海峽", "東海"],
+  "秀姑巒溪在東部，切穿海岸山脈後在花蓮大港口注入太平洋；流經歐亞板塊與菲律賓海板塊。");
+q("g6-073", "G6T4", 1, "key", "講義 p.71 重點", "位在大甲溪、海拔最高、水力發電量高的水庫是？", ["德基水庫", "石門水庫", "翡翠水庫", "曾文水庫"],
+  "德基水庫位大甲溪上游，海拔最高、發電量高。");
+q("g6-074", "G6T4", 1, "key", "講義 p.69 填圖", "大甲溪的支流七家灣溪（位在雪霸國家公園內）正在復育哪一種國寶魚？", ["櫻花鉤吻鮭（臺灣鮭魚）", "黑面琵鷺", "中華白海豚", "虱目魚"],
+  "七家灣溪是櫻花鉤吻鮭（臺灣鮭魚）的家；黑面琵鷺在曾文溪出海口。");
+q("g6-075", "G6T4", 1, "key", "講義 p.69 填圖", "出海口的溼地是黑面琵鷺過冬棲息地的河川是？", ["曾文溪", "淡水河", "蘭陽溪", "高屏溪"],
+  "曾文溪出海口在臺南七股，溼地是黑面琵鷺度冬區。");
+q("g6-076", "G6T4", 1, "key", "講義 p.69 填圖", "切割出太魯閣峽谷的河川是？", ["立霧溪", "秀姑巒溪", "卑南溪", "蘭陽溪"],
+  "立霧溪長期侵蝕下切，形成太魯閣峽谷。");
+q("g6-077", "G6T4", 2, "key", "講義 p.69 河川排名", "臺灣河川「主流長度」由長到短的排名是？", ["濁水溪＞高屏溪＞淡水河", "高屏溪＞濁水溪＞淡水河", "淡水河＞濁水溪＞高屏溪", "濁水溪＞淡水河＞高屏溪"],
+  "主流長度：濁水溪最長，高屏溪第二，淡水河第三。（流域面積則是高屏溪最大。）");
+q("g6-078", "G6T4", 2, "key", "講義 p.69 河川排名", "臺灣河川「流域面積」由大到小的排名是？", ["高屏溪＞濁水溪＞淡水河", "濁水溪＞高屏溪＞淡水河", "淡水河＞高屏溪＞濁水溪", "高屏溪＞淡水河＞濁水溪"],
+  "流域面積：高屏溪最大，濁水溪第二，淡水河第三。");
+q("g6-079", "G6T4", 2, "key", "講義 p.69 填圖", "附圖中以 D 標示的河川是哪一條？", ["濁水溪", "大甲溪", "曾文溪", "高屏溪"],
+  "D 在彰化、雲林之間（中部）注入臺灣海峽，是主流最長的濁水溪。", F("twr:zs=D"));
+q("g6-080", "G6T4", 2, "key", "講義 p.69 填圖", "附圖中以「甲」標示的水庫，主要提供哪裡用水？", ["嘉南平原的農業用水", "大臺北地區民生用水", "桃園地區用水", "宜蘭的蘭陽平原"],
+  "甲在曾文溪上游，是曾文水庫，供嘉南平原農民農業用水。", F("twr:cwr=甲"));
+q("g6-081", "G6T4", 1, "key", "講義 p.69 填圖", "沖積出蘭陽平原、平原上地下水豐富的河川是？", ["蘭陽溪", "淡水河", "立霧溪", "大甲溪"],
+  "蘭陽溪在宜蘭，沖積成三角形的蘭陽平原。");
+q("g6-082", "G6T4", 2, "key", "講義 p.71 重點", "位在淡水河支流大漢溪、提供新北、桃園、新竹用水的水庫是？", ["石門水庫", "翡翠水庫", "德基水庫", "日月潭水庫"],
+  "石門水庫在大漢溪；翡翠水庫在北勢溪，供大臺北。");
+
+/* ===== G6T5 水系、集水區、流域、分水嶺、上下游 ===== */
+q("g6-090", "G6T5", 1, "orig", "講義 p.70 課堂小試 11", "德基水庫是臺灣中部重要的水庫。以水庫為基準，它上游、水會流進水庫的範圍稱為水庫的？", ["集水區", "水系", "流域", "分水嶺"],
+  "河道上某一點以上、水會流到這一點的範圍＝集水區。流域是以「出海口」為基準。");
+q("g6-091", "G6T5", 2, "orig", "講義 p.73 焦點演練 6", "附圖中河川由左往右流入海。圖中哪一點的地勢最高？", ["甲", "乙", "丙", "丁"],
+  "水往低處流，主流愈往上游地勢愈高。甲在最上游，地勢最高；丁靠近出海口最低。", F("riv:2|甲,乙,丙,丁"));
+q("g6-092", "G6T5", 2, "orig", "講義 p.73 焦點演練 7", "某區域水文示意圖上，一條虛線沿著山脊（等高線數值最高處）連起來，把兩個集水範圍分開。這條虛線是？", ["分水嶺", "流域", "水系", "主流"],
+  "分水嶺＝山脊的連線，是相鄰流域或集水區的分界線。");
+q("g6-093", "G6T5", 3, "orig", "講義 p.74 焦點演練 9", "鳳凰村規畫在附圖河川中游 A 處興建水庫。甲～丁四處，何者「不在」這座水庫的集水區內？", ["丁", "甲", "乙", "丙"],
+  "甲、乙、丙所在的支流都在 A 的上游，水會流進水庫；丁所在的支流在 A 的下游才匯入，不屬於水庫集水區。", F("riv:1"));
+q("g6-094", "G6T5", 3, "orig", "講義 p.75 焦點演練 16", "北港溪是雲林縣與嘉義縣的界河，向西流入臺灣海峽。圖上甲點在主流下游、乙點在上游的支流上。下列敘述何者正確？", ["北港溪匯集各支流成為主流", "甲點的集水區範圍比乙點小", "支流緊鄰雪山山脈，河川發源於此", "河川向西南方流，最終注入太平洋"],
+  "愈下游集水區愈大（甲＞乙）；雲嘉一帶的河川發源於阿里山山脈；向西流入臺灣海峽。");
+q("g6-095", "G6T5", 2, "orig", "講義 p.78 第三次段考評量 8", "附圖為某河川的流域圖。若河川沿岸都有汙染源，哪一個地點的水質汙染最嚴重？", ["丁", "甲", "乙", "丙"],
+  "各段的汙染會隨水往下游匯集，愈下游汙染愈嚴重；丁在最下游。", F("riv:2|甲,乙,丙,丁"));
+q("g6-096", "G6T5", 2, "orig", "講義 p.76 題組 27", "附圖的測站中，哪一處可測得最大的流量？", ["丁", "甲", "乙", "丙"],
+  "愈往下游，匯入的支流愈多、集水區愈大，流量愈大。", F("riv:2|甲,乙,丙,丁"));
+q("g6-097", "G6T5", 2, "orig", "講義 p.76 題組 28", "附圖河川上，哪一個地點的集水區範圍最大？", ["丁", "甲", "乙", "丙"],
+  "某一點的集水區＝它上游所有水會流到這裡的範圍；愈下游包含的範圍愈大。", F("riv:2|甲,乙,丙,丁"));
+q("g6-098", "G6T5", 1, "key", "講義 p.70 重點", "「河川出海口以上的整個集水範圍」稱為？", ["流域", "集水區", "水系", "分水嶺"],
+  "流域以出海口為基準；集水區可以是河道上任何一點。");
+q("g6-099", "G6T5", 1, "key", "講義 p.70 重點", "雪山山脈是淡水河和蘭陽溪的什麼？", ["分水嶺", "流域", "集水區", "主流"],
+  "雪山山脈的山脊把雨水分到兩邊：西北流進淡水河、東南流進蘭陽溪。");
+q("g6-100", "G6T5", 1, "key", "講義 p.70 焦點補給", "和河川下游相比，河川上游有什麼特色？", ["地勢較高、流速較快、侵蝕作用較旺盛", "流量較大、堆積作用較旺盛", "集水區範圍較大", "汙染程度較高"],
+  "上游：地勢高、流速快、侵蝕旺、流量小、集水區小、汙染低；下游正好相反。");
+q("g6-101", "G6T5", 1, "key", "講義 p.70 重點", "「河流的主流與若干大小支流共同構成的河流系統」稱為？", ["水系", "流域", "集水區", "分水嶺"],
+  "主流＋支流＝水系。");
+q("g6-102", "G6T5", 3, "adapt", "改編自 111 年會考（講義 p.72）", "某河流上建有一座水庫。甲崩塌地和水庫之間隔著山脊；乙崩塌地在水庫同一個河谷的上游；丙崩塌地在另一條支流上（匯入點在水庫下游）；丁崩塌地在水庫下游。哪一處大規模崩塌對水庫水質影響最大？", ["乙", "甲", "丙", "丁"],
+  "只有乙的土石會被河水沖進水庫。甲隔著山脊（另一個集水區）、丙和丁在水庫下游。");
+q("g6-103", "G6T5", 2, "ext", "題型延伸", "附圖中 A 處建了水庫。如果甲處山坡大規模崩塌，會怎樣？", ["土石被沖進水庫，造成淤積、水質變混濁", "完全不影響水庫", "只會影響 A 下游的丁處", "會讓水庫水位上升變乾淨"],
+  "甲在 A 上游的支流上，屬於水庫集水區，崩塌的土石會隨河水進入水庫。", F("riv:1"));
+q("g6-104", "G6T5", 2, "ext", "題型延伸", "附圖中，哪一處的水「不會」流進 A 水庫？", ["丁", "甲", "乙", "丙"],
+  "丁所在的支流在水庫下游才匯入主流。", F("riv:1"));
+
+/* ===== G6T6 水資源的開發與保育 ===== */
+q("g6-110", "G6T6", 2, "orig", "講義 p.71 課堂小試 1", "臺灣西南部的水利灌溉建設密集度高，這和當地哪一項環境因素最有關？", ["乾溼季節分明", "河川長度長", "地下水量豐沛", "平原面積廣大"],
+  "西南部夏雨冬乾，冬季乾季長，必須靠水利設施把水存起來、引來灌溉。");
+q("g6-111", "G6T6", 1, "orig", "講義 p.71 課堂小試 4", "超抽地下水使地層下陷，導致臺灣海岸線倒退。主要發生的地區和產業是？", ["西南沿海：養殖漁業", "北部海岸：遠洋漁業", "東部山區：砂石開發", "南部平原：熱帶農作"],
+  "西南沿海養殖漁業長期超抽地下水，地層下陷嚴重（雲林、彰化、嘉義、屏東沿海）。");
+q("g6-112", "G6T6", 3, "adapt", "改編自 113 年會考（講義 p.71）", "石門水庫的集水區包含桃園市復興區（大漢溪上游）；水庫下游另有一個石門(3)測站。要針對水庫問題作整治評估，下列何者最合理？", ["復興區的土地利用方式會影響水庫水質", "加強玉山山脈的水土保持可增加水庫使用年限", "疏濬水庫下游河道的淤沙可維持水庫蓄水量", "集水區範圍以外的崩塌會使水庫變混濁"],
+  "復興區在集水區內，土地怎麼用會影響流進水庫的水。玉山山脈不在石門水庫集水區；下游的淤沙不會進到水庫。");
+q("g6-113", "G6T6", 3, "adapt", "改編自 113 年會考（講義 p.72）", "比較雲林縣 1991～2000 年與 2001～2010 年的地層累積下陷量，下陷最嚴重的地區從沿海轉移到高鐵沿線。哪一項措施較有助於緩解後期最嚴重地區的持續惡化？", ["鼓勵在高鐵沿線改種省水作物", "提高自來水費以減少用水", "補助受影響居民墊高房舍與路基", "限制臺鐵通過此路段的運量與班次"],
+  "雲林地層下陷主因是抽地下水供農業、養殖使用，不是民生用水。改種省水作物可減少抽水；墊高房子不能阻止下陷。");
+q("g6-114", "G6T6", 3, "adapt", "改編自 111 年會考（講義 p.72）", "截至 2019 年底，臺灣 40 座主要水庫中有 15 座淤積率超過 30%（例：霧社水庫 74.8%）。下列哪一項策略最能有效改善淤積？", ["強化集水區崩塌裸露地的植被復育", "擴大在河川下游種植防風林", "減少都市不透水鋪面，增加雨水入滲", "增加地面水源供應，取代地下水"],
+  "淤積的泥沙來自上游集水區的崩塌地，植被復育才能從源頭減少泥沙；下游種樹沒有幫助。");
+q("g6-115", "G6T6", 3, "adapt", "改編自 109 年會考補考（講義 p.72）", "屏東沿海某戶民宅外的圍牆上，記錄著 2005 年起多次淹水的深度。這種災害因為當地哪一種環境問題而更加嚴重？", ["地層下陷", "土石流", "沙塵暴", "土壤鹽化"],
+  "屏東沿海超抽地下水，地面下陷變低窪，大雨或漲潮時更容易淹水、海水倒灌。");
+q("g6-116", "G6T6", 1, "orig", "講義 p.74 焦點演練 11", "新聞：「某縣市因養殖漁業及農業長年超抽地下水，2023 年全縣地層下陷面積達 247.7 平方公里，為全臺最嚴重，高鐵也行經該縣市。」最可能是哪個縣市？", ["雲林縣", "宜蘭縣", "臺東縣", "南投縣"],
+  "雲林縣地層下陷最嚴重，高鐵經過土庫、虎尾一帶。南投在內陸山區，沒有海岸。");
+q("g6-117", "G6T6", 2, "orig", "講義 p.75 焦點演練 15", "臺灣水庫淤積率約 29.5% 且有上升趨勢，使水庫壽命縮短、蓄水能力降低。下列何者是造成淤積的主要原因之一？", ["河川上游開闢農場及果園", "河川上游建攔沙壩", "河川下游過度抽取地下水", "河川中下游建攔河堰"],
+  "上游山坡地被開墾，植被破壞，雨一來泥沙就沖進水庫。攔沙壩是用來減少淤積的。");
+q("g6-118", "G6T6", 1, "orig", "講義 p.75 焦點演練 18", "地下水可提供乾淨穩定的水源，但如果抽水量遠超過天然補注量，地下水面降低，會產生什麼問題？", ["地層下陷", "土石流", "珊瑚白化", "水庫淤沙"],
+  "地下水被抽走，地層中的空隙被壓密，地面就下陷。");
+q("g6-119", "G6T6", 2, "orig", "講義 p.76 焦點演練 22", "屏東的大潮州人工湖把洪水期林邊溪多餘的水導入湖中，補注到地下含水層。這座人工湖運作後，會為當地帶來什麼益處？", ["減緩地層下陷", "減少水庫淤沙量", "增加地表逕流量", "降低河川汙染程度"],
+  "把水補注回地下，地下水位回升，就能減緩超抽造成的地層下陷。");
+q("g6-120", "G6T6", 1, "orig", "講義 p.78 第三次段考評量 2", "大甲溪的德基水庫近年淤積嚴重、蓄水容量降低。為了解決這個問題，下列何者最可行？", ["加強集水區的水土保持", "禁止工業廢水排放入河", "開闢道路促進當地觀光", "在上游河岸大面積種植果樹"],
+  "淤積來自集水區的泥沙，要加強水土保持；開路、種果樹反而會增加泥沙。");
+q("g6-121", "G6T6", 1, "orig", "講義 p.79 第三次段考評量 9", "臺灣高鐵中南部沿線面臨地層下陷危機，雲林土庫一帶最嚴重。這個環境災害的主要原因是？", ["過度抽取地下水", "降水強度過大", "位在板塊交界帶", "山坡地超限利用"],
+  "雲林沿海及內陸農業、養殖抽取大量地下水，造成地層下陷。");
+q("g6-122", "G6T6", 1, "key", "講義 p.70 知識速達", "攔河堰的主要功用是？", ["用堰體阻擋河水、抬升水位，方便引水利用", "儲存大量洪水並發電", "攔住上游的砂石", "把海水變成淡水"],
+  "攔河堰抬升水位方便引水，兼具調節河川水量的功能，規模比水庫小。攔砂石的是攔沙壩。");
+q("g6-123", "G6T6", 1, "key", "講義 p.70 重點", "早期桃園台地缺乏大河流，居民用什麼方式蓄水灌溉？", ["興建埤塘", "建海水淡化廠", "建攔河堰", "挖掘冰河"],
+  "桃園台地埤塘遍布；嘉南平原則有嘉南大圳。");
+q("g6-124", "G6T6", 1, "key", "講義 p.70 重點", "澎湖、金門、馬祖等離島降水少、缺乏大河，常用哪一種方式取得用水？", ["興建海水淡化廠", "興建大型水庫", "興建攔河堰", "開發高山冰雪"],
+  "離島降水少、河川短小，興建海水淡化廠補充用水。");
+q("g6-125", "G6T6", 2, "key", "講義 p.70 重點", "臺灣的水庫大多分布在南部而不是北部，主要原因是？", ["南部夏雨冬乾顯著，需要蓄水度過乾季", "南部人口比北部多", "南部沒有河川", "北部的地形不能蓋水庫"],
+  "北部全年有雨，南部乾季長，必須把夏季的雨水存起來。");
+q("g6-126", "G6T6", 2, "key", "講義 p.71 重點", "公園步道用自然石材取代水泥鋪面，對水資源有什麼幫助？", ["增加地表水入滲，補注地下水", "增加地表逕流", "減少降水", "增加蒸散作用"],
+  "減少人工覆蓋物，雨水能滲入地下補注地下水資源。");
+q("g6-127", "G6T6", 2, "key", "講義 p.71 重點", "翡翠水庫的集水區被劃定為「水源特定區」，限制開發。主要目的是？", ["維護水庫的水質與水量", "發展觀光", "增加農地面積", "方便興建工廠"],
+  "限制開發可以減少汙染和泥沙，保護大臺北的水源。");
+q("g6-128", "G6T6", 3, "ext", "題型延伸", "超抽地下水除了造成地層下陷，在沿海地區還可能引起什麼問題？", ["海水倒灌、土壤鹽化", "火山噴發", "寒流加劇", "河川流量變穩定"],
+  "地下水位降低，海水會滲入地下含水層，造成海水倒灌、土壤鹽化，農作物無法生長。");
+
+B.forEach(x => { if (x.s === 3 || (x.s === 2 && /會考|段考評量|難/.test(x.src))) x.lv = "a"; });
+window.BANK6 = B;
+})();
+
+</script>
+<script>
+/* 意帆 地理 全冊複習（第1課 位置、地圖與座標系統；第2課 位置對臺灣的影響）：題型與題庫。正確答案一律放 o[0]。題目 ID 永久不變。 */
+(function () {
+const B = [];
+function q(id, t, s, k, src, text, o, e, x) { B.push(Object.assign({ id, u: "R", t, s, k, src, q: text, o, a: 0, e, lv: (k === "ext" || k === "adapt") ? "a" : "b" }, x || {})); }
+const F = f => ({ fig: "G:" + f });
+
+window.TYPESR = [
+  { id: "GRT1", main: 1, name: "方位與方向判斷（第1課）", ask: "「面向西走，右手邊是哪裡？」「方向標指右上，地圖上方是？」", key: "沒有方向標：上北下南、左西右東。有方向標：照箭頭轉。面向北：右東左西；面向南：右西左東；面向西：右北左南；面向東：右南左北。早上太陽在東邊。", trap: "先確定「面向哪裡」再找左右；A 在 B 的東南＝B 在 A 的西北。" },
+  { id: "GRT2", main: 1, name: "比例尺與計算（第1課）", ask: "「圖上 4 公分是實際幾公里？」「哪一張圖比例尺最大？」", key: "比例尺＝圖上距離：實際距離。分母愈小比例尺愈大：範圍愈小、內容愈詳細（學校平面圖）。1 公里＝1000 公尺＝100,000 公分。", trap: "單位要統一成公分再算；圖幅相同時，比例尺小的圖涵蓋範圍大。" },
+  { id: "GRT3", main: 1, name: "經緯線與經緯度定位（第1課）", ask: "「0 度經線通過哪裡？」「哪一條緯線最長？」「位在哪個半球？」", key: "本初子午線（0°）通過倫敦格林威治天文臺；經線等長、交會於南北極、可劃分時區。緯線互相平行，赤道最長，往兩極縮短。赤道分南北半球，本初子午線與 180° 經線分東西半球。", trap: "經度往東數字變大＝東經；沿赤道繞一圈最遠，緯度愈高繞一圈愈短。" },
+  { id: "GRT4", main: 1, name: "時區與時差計算（第1課）", ask: "「臺灣晚上 9 點，倫敦幾點？」「東京比臺灣快幾小時？」", key: "經度每 15 度差 1 小時，全球 24 時區。臺灣在 120°E（東 8 區）。往東時間較早（較快），往西較晚。時區＝中央經線 ÷15。", trap: "東經和西經的時差要相加（臺灣東 8、休士頓西 6 → 差 14 小時）；過了午夜日期要改。" },
+  { id: "GRT5", main: 0, name: "緯度、氣候帶與季節（第1課）", ask: "「哪裡氣候炎熱、四季如夏？」「12 月澳洲是什麼季節？」", key: "熱帶在南北回歸線（23.5°）之間；溫帶在回歸線到極圈之間；寒帶在極圈（66.5°）以內。高緯陽光斜射、溫度低。南、北半球季節相反：北半球 6～8 月夏、南半球 12～2 月夏。", trap: "聖誕節在南半球是夏天；太陽直射北回歸線＝北半球夏季。" },
+  { id: "GRT6", main: 1, name: "臺灣的位置與行政區（第2課）", ask: "「臺灣本島的經緯度範圍？」「北回歸線經過哪些縣市？」「越南在臺灣的哪個方位？」", key: "臺灣本島約 22°～25°N、120°～122°E；位東半球、北半球、亞洲東部、太平洋西側。北回歸線經過嘉義、花蓮、澎湖。西隔臺灣海峽與中國相鄰，南隔巴士海峽與菲律賓相望，北鄰東海。釣魚臺歸宜蘭縣、東沙與太平島歸高雄市。", trap: "臺中市是直轄市；最南端縣是屏東縣；越南在西南方、日本在東北方。" },
+  { id: "GRT7", main: 0, name: "位置對臺灣的影響（第2課）", ask: "「為什麼臺灣是候鳥的中繼站？」「臺灣特有種多的原因？」", key: "位在熱帶、溫帶交界→候鳥南來北往的棲地。黑潮暖流（低緯流向高緯）＋寒流交會→漁業資源豐富。冰河期海平面下降，臺灣與大陸相連；冰河消融、海平面上升後成為孤島，生物獨立演化，特有種多。位居東亞航線樞紐；17 世紀荷蘭人以臺灣為貿易轉運站。", trap: "黑潮是暖流；冰河「消融」使海平面上升，不是下降。" }
+];
+
+/* ===== GRT1 方位 ===== */
+q("gr-001", "GRT1", 1, "orig", "改編自講義第1課 課堂小試 1", "小明面向正西方前進，此時他右手邊是哪一個方位？", ["北方", "南方", "東方", "西方"], "面向西：右手北、左手南。");
+q("gr-002", "GRT1", 2, "orig", "改編自講義 第一次段考評量 5", "早上時，意帆發現太陽在他的左手邊升起，他正面對的是哪個方位？", ["南方", "北方", "東方", "西方"], "太陽從東邊升起，左手是東＝面向南。");
+q("gr-003", "GRT1", 3, "orig", "改編自講義 第一次段考評量 10", "一張地圖的方向標箭頭（北方）指向紙張的右上方。這張地圖的正上方是哪個方位？", ["西北方", "東北方", "東南方", "正北方"], "北方在右上，把北轉回正上方要逆時針轉 45 度，紙張的正上方就在北的左邊一格＝西北。");
+q("gr-004", "GRT1", 1, "orig", "改編自講義第1課 焦點演練 27", "一般地圖若沒有畫方向標，判斷方位的原則是？", ["上北下南、左西右東", "上南下北、左東右西", "上東下西、左北右南", "看不出方位"], "沒有方向標時，以上方為北。");
+q("gr-005", "GRT1", 2, "key", "臺中在地情境", "臺中火車站位在臺中國家歌劇院的東南方。那麼歌劇院在臺中火車站的哪個方位？", ["西北方", "東南方", "東北方", "西南方"], "方位要反過來：A 在 B 的東南，B 就在 A 的西北。");
+q("gr-006", "GRT1", 2, "orig", "改編自講義第1課 焦點演練 11", "早上偉德正面面向剛升起的太陽，北方應該在他的哪一側？", ["左側", "右側", "前方", "後方"], "正面面向太陽＝面向東，左手是北、右手是南。");
+q("gr-007", "GRT1", 3, "ext", "題型延伸", "從高鐵臺中站往正北騎車，到路口右轉，再到下一個路口左轉。此時意帆面向哪個方位？", ["北方", "東方", "南方", "西方"], "面北右轉→面東；面東左轉→面北。");
+
+/* ===== GRT2 比例尺 ===== */
+q("gr-010", "GRT2", 1, "key", "改編自講義第1課 課堂小試 4", "比例尺 1：50,000 的地圖上，兩地相距 4 公分，實際距離是多少？", ["2 公里", "20 公里", "200 公尺", "0.2 公里"], "4 × 50,000 ＝ 200,000 公分 ＝ 2,000 公尺 ＝ 2 公里。");
+q("gr-011", "GRT2", 1, "orig", "改編自講義 第一次段考評量 22", "1：5,000 和 1：50,000 兩張圖幅相同的地圖相比，下列何者正確？", ["1：5,000 比例尺較大，內容較詳細", "1：5,000 涵蓋的範圍較大", "1：50,000 比例尺較大", "兩張圖內容一樣詳細"], "分母愈小比例尺愈大，範圍愈小、內容愈詳細。");
+q("gr-012", "GRT2", 2, "orig", "改編自講義第1課 焦點演練 15", "四張圖幅大小相同的地圖，比例尺分別是 1：1,000、1：10,000、1：100,000、1：1,000,000。哪一張涵蓋的實際範圍最大？", ["1：1,000,000", "1：1,000", "1：10,000", "1：100,000"], "比例尺最小（分母最大）的圖，涵蓋範圍最大。");
+q("gr-013", "GRT2", 2, "orig", "改編自講義第1課 課堂小試 4", "地圖上 1 公分代表實際 5 公里，換算成數字比例尺是？", ["1：500,000", "1：5,000", "1：50,000", "1：5,000,000"], "5 公里 ＝ 5,000 公尺 ＝ 500,000 公分，所以 1：500,000。");
+q("gr-014", "GRT2", 1, "orig", "改編自講義第1課 焦點演練 2", "下列哪一種地圖最適合使用大比例尺？", ["學校校園平面圖", "世界地圖", "亞洲地圖", "臺灣全圖"], "要畫小範圍、詳細內容的圖用大比例尺。");
+q("gr-015", "GRT2", 3, "orig", "改編自講義第1課 焦點演練 18", "某公園東西長 1,000 公尺、南北寬 600 公尺，要完整畫在長 40 公分、寬 25 公分的紙上，且圖愈大愈好。最適當的比例尺是？", ["1：2,500", "1：2,400", "1：2,000", "1：5,000"], "東西：100,000 公分 ÷ 40 ＝ 2,500；南北：60,000 ÷ 25 ＝ 2,400。要兩邊都放得下，至少 1：2,500；1：5,000 放得下但畫得太小。");
+q("gr-016", "GRT2", 3, "ext", "題型延伸", "比例尺 1：25,000 的地圖上，意帆家到華盛頓國中量得 6 公分。如果他騎腳踏車每分鐘 250 公尺，大約幾分鐘到學校？", ["6 分鐘", "60 分鐘", "15 分鐘", "1.5 分鐘"], "6 × 25,000 ＝ 150,000 公分 ＝ 1,500 公尺；1,500 ÷ 250 ＝ 6 分鐘。");
+
+/* ===== GRT3 經緯線 ===== */
+q("gr-020", "GRT3", 1, "orig", "改編自講義第1課 焦點演練 1", "0 度經線（本初子午線）通過哪裡？", ["英國倫敦格林威治天文臺", "臺灣臺北", "美國紐約", "赤道"], "本初子午線通過英國倫敦的格林威治天文臺。");
+q("gr-021", "GRT3", 1, "orig", "改編自講義第1課 焦點演練 10", "關於經線的敘述，何者正確？", ["所有經線都一樣長，交會於南、北極", "0 度經線通過赤道", "經線愈靠近兩極愈短", "經線可以劃分南北半球"], "經線等長、交會於兩極，可劃分時區；赤道才分南北半球。");
+q("gr-022", "GRT3", 1, "key", "講義第1課 重點", "哪一條緯線最長？", ["赤道", "北回歸線", "北極圈", "所有緯線一樣長"], "緯線以赤道最長，往南北兩極逐漸縮短。", F("lat"));
+q("gr-023", "GRT3", 2, "orig", "改編自講義第1課 焦點演練 9", "某礦場的經度往西數字增加、緯度往北數字增加。它最可能位在？", ["北緯 30 度、西經 70 度", "南緯 30 度、西經 70 度", "北緯 30 度、東經 70 度", "南緯 30 度、東經 70 度"], "往西數字變大＝西經；往北數字變大＝北緯。");
+q("gr-024", "GRT3", 2, "orig", "改編自講義第1課 焦點演練 14", "沿著哪一條緯線繞地球一圈，所需的時間最多？", ["赤道", "北緯 30 度", "北緯 60 度", "南緯 60 度"], "赤道最長，繞一圈距離最遠。");
+q("gr-025", "GRT3", 1, "key", "講義第1課 重點", "劃分南、北半球的是哪一條線？", ["赤道（0 度緯線）", "本初子午線", "北回歸線", "180 度經線"], "赤道以北是北半球、以南是南半球。");
+q("gr-026", "GRT3", 3, "orig", "改編自講義 第一次段考評量 11", "一架飛機從南緯 60 度沿著同一條經線向北飛到北緯 60 度。沿途「相鄰兩條經線之間的距離」會怎麼變化？", ["先變大，過了赤道後再變小", "一直變大", "一直變小", "都不變"], "經線在赤道處間距最寬，往兩極收攏。從南 60°到赤道間距變大，過了赤道又變小。");
+
+/* ===== GRT4 時區 ===== */
+q("gr-030", "GRT4", 1, "key", "講義第1課 重點", "經度每相差多少度，時間就相差 1 小時？", ["15 度", "1 度", "10 度", "24 度"], "地球自轉一圈 360 度需 24 小時，360 ÷ 24 ＝ 15。");
+q("gr-031", "GRT4", 2, "orig", "改編自講義 第一次段考評量 6", "臺灣位在 120°E 的時區。臺灣下午 3 點打電話給東京（135°E 時區）的朋友，東京是幾點？", ["下午 4 點", "下午 2 點", "下午 3 點", "下午 6 點"], "135 － 120 ＝ 15 度＝ 1 小時，東京在東邊比較快，所以是 4 點。");
+q("gr-032", "GRT4", 2, "orig", "改編自講義第1課 課堂小試 6", "臺灣（東 8 區）晚上 9 點時，倫敦（0 時區）是幾點？", ["下午 1 點", "早上 5 點", "隔天早上 5 點", "下午 3 點"], "倫敦比臺灣慢 8 小時：21 － 8 ＝ 13 點＝下午 1 點。");
+q("gr-033", "GRT4", 3, "orig", "改編自講義第1課 課堂小試 8", "美國休士頓的時區中央經線是 90°W（西 6 區）。臺灣晚上 9 點時，休士頓是幾點？", ["當天早上 7 點", "當天下午 3 點", "隔天早上 11 點", "當天中午 12 點"], "東 8 和西 6 相差 14 小時：21 － 14 ＝ 7，早上 7 點。");
+q("gr-034", "GRT4", 2, "orig", "改編自講義第1課 課堂小試 4", "地球由西向東自轉。下列哪一處每天最早迎接日出、最早跨年？", ["東半球最東邊、靠近國際換日線的地方", "本初子午線上的倫敦", "西經 150 度", "西半球最西邊"], "地球由西向東轉，東邊先見到太陽；在國際換日線西側（東 12 區）最早跨年。");
+q("gr-035", "GRT4", 2, "orig", "改編自講義 第一次段考評量 8", "新加坡所屬時區的中央經線是 105°E。臺灣下午 4 點時，新加坡是幾點？", ["下午 3 點", "下午 5 點", "下午 4 點", "下午 2 點"], "105°E ÷ 15 ＝ 東 7 區，比臺灣（東 8 區）慢 1 小時。");
+q("gr-036", "GRT4", 3, "orig", "改編自講義第1課 課堂小試 6", "飛機在臺灣時間 7 月 5 日上午 8 點起飛，飛行 13 小時抵達倫敦。抵達時倫敦當地時間是？", ["7 月 5 日下午 1 點", "7 月 5 日晚上 9 點", "7 月 6 日上午 5 點", "7 月 5 日上午 8 點"], "抵達時臺灣是 7/5 晚上 9 點（8＋13＝21），倫敦慢 8 小時→下午 1 點。");
+q("gr-037", "GRT4", 3, "orig", "改編自講義第1課 焦點演練 16", "墨西哥城的時間比臺灣慢 14 小時，墨西哥城最可能位在哪一個時區？", ["90°W 時區", "90°E 時區", "150°W 時區", "30°W 時區"], "14 × 15 ＝ 210 度；臺灣在 120°E，往西 210 度：120 － 210 ＝ －90 → 90°W。");
+
+/* ===== GRT5 緯度、氣候帶與季節 ===== */
+q("gr-040", "GRT5", 1, "orig", "改編自講義第1課 焦點演練 5", "「氣候炎熱、四季如夏」的地區，最可能位在？", ["南、北回歸線之間（熱帶）", "極圈以內", "回歸線到極圈之間", "南極洲"], "熱帶在 23.5°N～23.5°S 之間，終年高溫。");
+q("gr-041", "GRT5", 1, "orig", "改編自講義 第一次段考評量 18", "南極位在南半球。12～2 月時，南極是什麼季節？", ["夏季", "冬季", "春季", "秋季"], "南、北半球季節相反：北半球冬天時，南半球是夏天。");
+q("gr-042", "GRT5", 2, "orig", "改編自講義第1課 焦點演練 8", "12 月 25 日聖誕節時，澳洲雪梨的人最可能在做什麼？", ["到海邊玩水度假", "堆雪人", "賞楓葉", "穿厚大衣圍爐"], "雪梨在南半球，12 月是夏季。");
+q("gr-043", "GRT5", 2, "orig", "改編自講義 第一次段考評量 19", "太陽直射北回歸線時，北半球的臺灣正值什麼季節？", ["夏季", "冬季", "春季", "秋季"], "太陽直射北回歸線（約 6 月 21 日）＝北半球夏至；直射南回歸線＝北半球冬至。");
+q("gr-044", "GRT5", 1, "key", "講義第1課 重點", "寒帶位在哪裡？", ["極圈（66.5°）以內", "赤道附近", "南北回歸線之間", "北緯 23.5 度附近"], "極圈以內陽光非常斜射，終年寒冷。");
+q("gr-045", "GRT5", 3, "orig", "改編自講義第1課 焦點演練 19", "農曆春節（北半球冬季）時，意帆想去一個和臺灣時差最小、而且氣候溫暖的地方。最適合的是？", ["位在南半球、也在 120°E 時區的地方", "位在北半球、120°E 時區的高緯地區", "位在南半球、西經 60 度的地方", "位在北極圈內的地方"], "時差最小要同時區；春節時北半球是冬天，要溫暖就去南半球（正值夏季）。");
+
+/* ===== GRT6 臺灣的位置與行政區 ===== */
+q("gr-050", "GRT6", 1, "orig", "改編自講義 第一次段考評量 21", "臺灣本島的經緯度範圍大約是？", ["北緯 22～25 度、東經 120～122 度", "南緯 22～25 度、東經 120～122 度", "北緯 120～122 度、東經 22～25 度", "北緯 22～25 度、西經 120～122 度"], "臺灣本島約在 22°～25°N、120°～122°E。");
+q("gr-051", "GRT6", 1, "orig", "改編自講義第2課 焦點演練 14", "北回歸線經過臺灣的哪三個縣？", ["嘉義縣、花蓮縣、澎湖縣", "臺中市、南投縣、花蓮縣", "臺南市、高雄市、臺東縣", "雲林縣、南投縣、宜蘭縣"], "北回歸線（23.5°N）經過嘉義、花蓮、澎湖。");
+q("gr-052", "GRT6", 1, "orig", "改編自講義第2課 焦點演練 9", "越南位在臺灣的哪一個方位？", ["西南方", "東北方", "東南方", "西北方"], "越南在中南半島，位於臺灣西南方；日本在東北方、菲律賓在南方。");
+q("gr-053", "GRT6", 1, "key", "講義第2課 重點", "臺灣西隔哪一個海峽與中國相鄰？南方隔哪一個海峽與菲律賓相望？", ["臺灣海峽；巴士海峽", "巴士海峽；臺灣海峽", "麻六甲海峽；臺灣海峽", "臺灣海峽；麻六甲海峽"], "西：臺灣海峽；南：巴士海峽。");
+q("gr-054", "GRT6", 2, "orig", "改編自講義第2課 課堂小試 5、6", "釣魚臺列嶼位在臺灣東北方的東海，行政上歸哪一個縣市管轄？", ["宜蘭縣", "基隆市", "新北市", "花蓮縣"], "釣魚臺列嶼隸屬宜蘭縣頭城鎮。");
+q("gr-055", "GRT6", 2, "orig", "改編自講義第2課 課堂小試 1", "位在南海、臺灣最南端的太平島，行政上歸哪一個直轄市管轄？", ["高雄市", "臺南市", "屏東縣", "澎湖縣"], "東沙群島、南沙的太平島都由高雄市管轄。");
+q("gr-056", "GRT6", 1, "orig", "改編自講義 第一次段考評量 4", "臺灣本島最南端、全境都在北回歸線以南、屬熱帶氣候的縣市是？", ["屏東縣", "臺東縣", "高雄市", "嘉義縣"], "屏東縣是本島最南端縣市（鵝鑾鼻），全在北回歸線以南。");
+q("gr-057", "GRT6", 2, "key", "臺中在地情境", "意帆住的臺中市，在行政區劃上屬於哪一個層級？", ["直轄市", "縣", "省轄市", "鄉鎮"], "2010 年臺中縣市合併升格為直轄市。臺灣有六個直轄市：臺北、新北、桃園、臺中、臺南、高雄。");
+q("gr-058", "GRT6", 2, "adapt", "改編自會考（講義第2課）", "某地的經緯度是 23.98°N、121.6°E。依臺灣本島經緯度範圍判斷，這個地點最可能在？", ["花蓮縣（臺灣東部）", "雲林縣（臺灣西部）", "屏東縣（臺灣南部）", "新北市（臺灣北部）"], "接近北回歸線、經度接近 122°E（東邊）→東部花蓮。");
+q("gr-059", "GRT6", 3, "orig", "改編自講義 第一次段考評量 28", "某次地震的震央在北緯 23.8 度、東經 121.8 度。這個震央最可能在哪裡？", ["花蓮縣外海", "臺中市", "嘉義縣山區", "澎湖縣"], "經度 121.8 度已經超過本島東海岸（約 121.6 度），緯度在北回歸線北邊一點→花蓮外海。");
+
+/* ===== GRT7 位置對臺灣的影響 ===== */
+q("gr-060", "GRT7", 1, "orig", "改編自講義第2課 課堂小試 1", "臺灣為什麼成為候鳥南北遷徙時的棲地或休息中繼站？", ["位在熱帶、溫帶交界", "位在板塊交界", "四面環海", "地勢高聳"], "臺灣跨熱帶、溫帶，是候鳥南來北往的中繼站。");
+q("gr-061", "GRT7", 1, "orig", "改編自講義第2課 焦點演練 6", "流經臺灣東部的黑潮，屬於哪一種洋流？", ["暖流：由低緯度流向中高緯度，水溫較高", "寒流：由高緯度流向低緯度", "涼流：水溫較低", "只在冬季出現的洋流"], "黑潮是暖流，從低緯度往北流，水溫比流經的海域高。");
+q("gr-062", "GRT7", 2, "orig", "改編自講義第2課 課堂小試 2", "臺灣附近海域漁業資源豐富，主要原因是？", ["寒、暖流交會", "海水很淺", "河川很長", "位在南半球"], "寒暖流交會處營養鹽豐富，魚群多。");
+q("gr-063", "GRT7", 2, "orig", "改編自講義第2課 課堂小試 4", "冰河時期結束後，臺灣成為孤立在海上的島嶼，生物獨立演化、特有種多。原因是？", ["冰河消融，海平面上升", "冰河擴大，海平面下降", "火山噴發", "板塊分離"], "冰河消融使海平面上升，臺灣海峽淹沒，臺灣和大陸分開。");
+q("gr-064", "GRT7", 2, "orig", "改編自講義第2課 課堂小試 7", "17 世紀荷蘭人以臺灣為國際貿易轉運站，主要是利用臺灣的哪一項優勢？", ["位在東亞航線的樞紐，可聯結中國、日本與東南亞", "臺灣盛產石油", "臺灣是大陸島", "臺灣終年下雪"], "臺灣位在東北亞與東南亞之間，是航運要道。");
+q("gr-065", "GRT7", 3, "orig", "改編自講義第2課 焦點演練 21", "許多往返東北亞與東南亞的航線都要經過臺灣附近，主要原因是？", ["臺灣位在太平洋西側沿海、亞洲沿海中線的樞紐", "臺灣在南半球", "臺灣是火山島", "臺灣沒有颱風"], "臺灣在亞洲大陸東南沿海的中段，北到東北亞、南到東南亞距離都近。");
+q("gr-066", "GRT7", 3, "ext", "題型延伸", "冰河時期海平面比現在低很多，臺灣海峽露出成為陸地。這對臺灣的生物有什麼影響？", ["大陸的動植物可以走路遷移到臺灣", "臺灣的生物全部滅絕", "臺灣變成沙漠", "臺灣的山變得更高"], "海峽成為陸橋，生物從大陸遷入；之後海平面上升，被隔離在島上獨立演化。");
+
+B.forEach(x => { if (x.s === 3 || (x.s === 2 && /會考|段考評量|難/.test(x.src))) x.lv = "a"; });
+window.BANKR = B;
+})();
+
+</script>
+<script>
+/* 意帆 地理：期末華盛頓模擬卷（仿華盛頓段考格式：單選＋題組＋閱讀素養＋填圖）的題組、閱讀素養、填圖題。
+   單選題由網站從第 5、6 課（70%）與全冊（30%）題庫中抽，每回換題。p：1＝第 1 回、2＝第 2 回。正確答案一律放 o[0]。題目 ID 永久不變。 */
+(function () {
+const B = [];
+const SRC = "仿華盛頓段考出題（期末）";
+function w(id, u, t, s, sec, p, text, o, e, x) { B.push(Object.assign({ id, u, t, s, k: "adapt", src: SRC + "（" + sec + "）", sec, p, q: text, o, a: 0, e, lv: s === 1 ? "b" : "a", pt: sec === "填圖" ? 1 : 2 }, x || {})); }
+const PS = t => `<div class="passage">${t}</div>`;
+const F = f => ({ fig: "G:" + f });
+
+/* ================= 第 1 回 題組 ================= */
+const G1 = "附圖分別是「雨都」基隆與「港都」高雄的氣候圖。";
+w("gx-101", "5", "G5T6", 2, "題組", 1, G1 + "冬季（12～2 月）基隆降水明顯比高雄多，主要原因是？", ["基隆迎東北季風，水氣受山地阻擋抬升", "基隆緯度較低、對流旺盛", "冬季颱風多從基隆登陸", "基隆位在西南季風迎風坡"], "冬季東北季風挾帶東海水氣，吹到基隆被山地阻擋，形成地形雨；高雄在背風側。", Object.assign({ g: "X1" }, F("clim:kl")));
+w("gx-102", "6", "G6T3", 3, "題組", 1, G1 + "依高雄的氣候特色推論，高雄附近的河川（例如高屏溪）最可能有哪一項特徵？", ["乾、雨季流量變化很大，冬季河床礫石裸露", "全年流量穩定，適合航運", "冬季流量最大", "沒有颱風影響，流量平穩"], "高雄夏雨冬乾，河川夏季暴漲、冬季乾涸，是荒溪型河川。", Object.assign({ g: "X1" }, F("clim:kh")));
+const G2 = "附圖是某日東亞的地面天氣圖。";
+w("gx-103", "5", "G5T4", 2, "題組", 1, G2 + "這張天氣圖最可能出現在哪一天？", ["1 月 15 日", "5 月 25 日", "8 月 10 日", "9 月 28 日"], "蒙古有 1040 以上的強大高氣壓，冷鋒已經推到臺灣南方＝冬季寒流。", Object.assign({ g: "X2" }, F("wmap:cold")));
+w("gx-104", "5", "G5T7", 2, "題組", 1, G2 + "此時臺灣哪一種產業最需要提早防範損失？", ["沿海魚塭的養殖漁業", "山區的土石流防災", "海邊的防颱準備", "南部水庫的防洪洩洪"], "寒流低溫會讓魚塭的虱目魚等凍死、農作物凍傷。", Object.assign({ g: "X2" }, F("wmap:cold")));
+const G3 = PS("意帆的表哥在美國休士頓留學。休士頓約位在北緯 30 度，所屬時區的中央經線是 90°W（西 6 區）；臺灣位在 120°E 的時區（東 8 區）。");
+w("gx-105", "R", "GRT4", 3, "題組", 1, G3 + "意帆 1 月 18 日早上 8 點在臺灣考地理時，休士頓是幾月幾日幾點？", ["1 月 17 日晚上 6 點", "1 月 18 日晚上 10 點", "1 月 18 日早上 6 點", "1 月 17 日早上 6 點"], "東 8 與西 6 相差 14 小時，休士頓較慢：8 － 14 ＝ －6 → 前一天 24 － 6 ＝ 18 點。", { g: "X3" });
+w("gx-106", "R", "GRT5", 2, "題組", 1, G3 + "1 月時，休士頓是什麼季節？", ["冬季", "夏季", "春季", "秋季"], "休士頓在北緯 30 度，和臺灣同在北半球，1 月是冬季。", { g: "X3" });
+
+/* ================= 第 1 回 閱讀素養 ================= */
+const R1 = PS("2021 年臺灣遇到半世紀以來最嚴重的旱災。前一年（2020 年）夏秋沒有颱風登陸，冬季中南部又一如往常少雨。到了 2021 年春天，曾文水庫、日月潭蓄水量一路下降，好幾座水庫降到「呆水位」，臺中、苗栗等地實施「供五停二」分區供水，農田休耕。一直到 5 月底梅雨鋒面報到，6 月又有颱風帶來雨水，水情才解除。");
+w("gx-111", "5", "G5T7", 2, "閱讀素養", 1, R1 + "依文章判斷，這次旱災的主要原因是？", ["前一年颱風少、春季梅雨遲遲未到，降水不足", "冬季東北季風帶來太多雨水", "水庫建得太多", "地下水補注太多"], "臺灣的雨主要靠梅雨和颱風；前一年沒颱風、梅雨又晚來，雨就不夠。", { g: "R1" });
+w("gx-112", "5", "G5T6", 2, "閱讀素養", 1, R1 + "文章提到冬季中南部「一如往常少雨」，主要原因是？", ["中南部位在冬季東北季風的背風側", "中南部冬季颱風特別多", "中南部緯度較高", "中南部受梅雨鋒面影響"], "冬季東北季風被山脈擋住，中南部在背風側，乾季長。", { g: "R1" });
+const R2 = PS("每到冬天，臺中的空氣品質常亮起紅燈。環保署說明：冬季東北季風被中央山脈和雪山山脈阻擋，臺中位在背風側，風速變弱，汙染物不易吹散；加上冬季少雨，空氣中的懸浮微粒沒辦法被雨水洗掉。相反地，夏季常有午後雷陣雨，一陣大雨就能把空氣「洗」乾淨。");
+w("gx-113", "5", "G5T6", 3, "閱讀素養", 1, R2 + "依文章，臺中冬季空氣品質不好的「氣候」原因是？", ["位在東北季風背風側，風弱又少雨", "位在西南季風迎風側，雨太多", "冬季颱風把汙染吹來", "冬季對流旺盛"], "背風側風速弱、降水少，汙染物不容易擴散和沖刷。", { g: "R2" });
+w("gx-114", "5", "G5T2", 2, "閱讀素養", 1, R2 + "文章中能把空氣「洗」乾淨的夏季午後雷陣雨，屬於哪一種降水？有什麼特色？", ["對流雨：雨區小、雨時短、雨勢強", "鋒面雨：雨區大、雨時長", "地形雨：只下在背風坡", "颱風雨：伴隨強風"], "夏季日照強、地面受熱空氣上升形成對流雨。", { g: "R2" });
+
+/* ================= 第 2 回 題組 ================= */
+const G4 = "附圖為某地區的河川水系，A 處建了一座水庫。";
+w("gx-201", "6", "G6T5", 2, "題組", 2, G4 + "甲～丁四處，何者不在 A 水庫的集水區內？", ["丁", "甲", "乙", "丙"], "丁所在的支流在 A 的下游才匯入，水不會流進水庫。", Object.assign({ g: "X4" }, F("riv:1")));
+w("gx-202", "6", "G6T6", 2, "題組", 2, G4 + "若有人在甲處山坡大面積開墾果園，最可能對 A 水庫造成什麼影響？", ["泥沙沖入水庫，淤積增加、壽命縮短", "水庫蓄水量增加", "水質變得更乾淨", "完全沒有影響"], "甲在水庫集水區內，開墾破壞植被，雨水把泥沙沖進水庫。", Object.assign({ g: "X4" }, F("riv:1")));
+const G5 = PS("暑假意帆跟爸爸沿著大甲溪旅行：先到上游海拔最高的德基水庫，再沿河往下到谷關、東勢，最後到大甲溪出海口附近的清水、大甲。");
+w("gx-203", "6", "G6T4", 2, "題組", 2, G5 + "關於德基水庫的敘述，何者正確？", ["位在大甲溪，海拔最高、水力發電量高", "位在淡水河，供大臺北民生用水", "位在曾文溪，容量全臺最大", "位在濁水溪，是攔河堰"], "德基水庫在大甲溪上游，海拔最高，發電量高。", { g: "X5" });
+w("gx-204", "6", "G6T5", 2, "題組", 2, G5 + "從德基水庫往出海口走，河川的變化何者正確？", ["流速變慢、流量變大、堆積作用變旺盛", "流速變快、侵蝕作用變旺盛", "集水區範圍變小", "汙染程度變低"], "愈下游地勢愈低、流速愈慢、流量與集水區愈大、堆積愈旺盛、汙染較高。", { g: "X5" });
+const G6 = PS("甲地位在北緯 23.5 度、東經 120.4 度；乙地（臺中市區）位在北緯 24.15 度、東經 120.68 度。");
+w("gx-205", "R", "GRT6", 2, "題組", 2, G6 + "哪一地有北回歸線通過？它最可能在哪個縣市？", ["甲地；嘉義縣", "乙地；臺中市", "甲地；花蓮縣", "乙地；南投縣"], "北回歸線是北緯 23.5 度，在西部經過嘉義；東經 120.4 度在西部。", { g: "X6" });
+w("gx-206", "R", "GRT1", 3, "題組", 2, G6 + "乙地（臺中）在甲地的哪一個方位？", ["東北方", "西北方", "東南方", "西南方"], "乙的緯度較高（在北）、經度較大（在東）→東北方。", { g: "X6" });
+
+/* ================= 第 2 回 閱讀素養 ================= */
+const R3 = PS("雲林縣沿海的養殖漁業和內陸農業長年抽取地下水，部分地區累積下陷超過 2 公尺。2000 年後，下陷最嚴重的區域從沿海往內陸的土庫、虎尾移動，正好是高鐵經過的地方，專家擔心影響行車安全。政府推動「休耕、改種省水作物、設置地下水補注區」等措施；屏東也興建大潮州人工湖，把洪水期多餘的河水導入地下。");
+w("gx-211", "6", "G6T6", 1, "閱讀素養", 2, R3 + "雲林地層下陷的主要原因是？", ["長期超抽地下水", "板塊擠壓造成地震", "颱風帶來豪雨", "河川輸砂量太高"], "抽走地下水，地層被壓密而下陷。", { g: "R3" });
+w("gx-212", "6", "G6T6", 2, "閱讀素養", 2, R3 + "文章中「大潮州人工湖」的主要目的，最接近下列哪一項？", ["補注地下水，減緩地層下陷", "增加水庫淤積", "增加地表逕流入海", "發展水力發電"], "把水補回地下含水層，地下水位回升就能減緩下陷。", { g: "R3" });
+const R4 = PS("2009 年 8 月 7 日至 9 日，莫拉克颱風從花蓮登陸、向西北移動。颱風離開後還「引進西南氣流」，南部山區三天累積雨量超過 2,500 公釐，幾乎等於臺灣一整年的平均雨量。雨水在陡峭的山坡上迅速變成逕流，河水暴漲沖斷橋梁，高雄小林村被土石流掩埋。");
+w("gx-213", "5", "G5T7", 3, "閱讀素養", 2, R4 + "這場豪雨最集中在臺灣哪一側？原因是？", ["西南部山區：西南氣流吹來，山區是迎風坡", "東北部：迎東北季風", "西部平原：冷鋒通過", "東部海岸：背風側"], "西南氣流從西南方吹向臺灣，南部、西南部山區在迎風坡，地形抬升造成極端豪雨。", { g: "R4" });
+w("gx-214", "6", "G6T3", 2, "閱讀素養", 2, R4 + "雨水「迅速變成逕流、河水暴漲」，和臺灣河川的哪一項特徵最有關？", ["河短、坡陡、水流湍急", "河川流量全年穩定", "河川南北分流", "河川流域面積很大、坡度平緩"], "臺灣島窄山高，河川短而陡，雨水很快匯入河道，河水暴漲又快速入海。", { g: "R4" });
+
+/* ================= 填圖（每格 1 分） ================= */
+const RIV = ["淡水河", "蘭陽溪", "大甲溪", "濁水溪", "曾文溪", "高屏溪", "立霧溪", "秀姑巒溪", "卑南溪"];
+const RES = ["翡翠水庫", "石門水庫", "德基水庫", "日月潭水庫", "曾文水庫", "集集攔河堰"];
+const others = (pool, ans, seed) => { const o = pool.filter(x => x !== ans); const r = []; for (let i = 0; r.length < 3; i++) { const v = o[(seed * 7 + i * 3) % o.length]; if (!r.includes(v)) r.push(v); } return [ans, ...r]; };
+const MAP1 = "twr:dsh=F;ly=A;dj=E;zs=D;cw=C;gp=B;sm=乙;fc=丙;cwr=甲";
+const MAP2 = "twr:dsh=甲;zs=乙;gp=丙;lw=丁;xg=戊;ly=己;dk=A;jj=B;ry=C;cwr=D";
+const FT = "（填圖：看附圖作答）";
+[["A", "蘭陽溪", "沖積蘭陽平原、平原地下水豐富"], ["B", "高屏溪", "流域面積最廣、高屏界河"], ["C", "曾文溪", "出海口溼地是黑面琵鷺棲地"], ["D", "濁水溪", "主流最長、彰化雲林界河"], ["E", "大甲溪", "支流七家灣溪復育臺灣鮭魚"], ["F", "淡水河", "流量穩定、昔日可通航"]].forEach(([c, n, h], i) =>
+  w(`gx-f1${i + 1}`, "6", "G6T4", 1, "填圖", 1, `${FT}圖中代號 ${c} 的河川名稱是？（提示：${h}）`, others(RIV, n, i), `${c} 是${n}：${h}。`, Object.assign({ g: "FA" }, F(MAP1))));
+[["甲", "曾文水庫", "主要供嘉南平原農業用水"], ["乙", "石門水庫", "主要供桃園地區用水"], ["丙", "翡翠水庫", "主要供大臺北地區民生用水"]].forEach(([c, n, h], i) =>
+  w(`gx-f1${i + 7}`, "6", "G6T4", 1, "填圖", 1, `${FT}圖中「${c}」水庫的名稱是？（提示：${h}）`, others(RES, n, i + 2), `${c} 是${n}：${h}。`, Object.assign({ g: "FA" }, F(MAP1))));
+[["25.4℃（12 個月月均溫的平均）", "年均溫"], ["9.7℃（29.4－19.7）", "年溫差"], ["1,968 mm（12 個月加總）", "年降水量"], ["曲線上的每一個點", "月均溫"]].forEach(([d, n], i) =>
+  w(`gx-f2${i}`, "5", "G5T5", 1, "填圖", 1, `${FT}附圖是高雄的氣候圖。「${d}」應填入哪一個名詞？`, others(["年均溫", "年溫差", "年降水量", "月均溫", "日均溫"], n, i), `${d}＝${n}。`, Object.assign({ g: "FA" }, F("clim:kh"))));
+w("gx-f24", "5", "G5T4", 1, "填圖", 1, `${FT}附圖臺灣附近那條半圓與三角形交錯的線是？`, ["滯留鋒", "冷鋒", "暖鋒", "等壓線"], "半圓與三角形交錯＝滯留鋒（梅雨）。", Object.assign({ g: "FA" }, F("wmap:meiyu")));
+w("gx-f25", "5", "G5T4", 1, "填圖", 1, `${FT}附圖蒙古一帶標示 H、數值 1040 的是？`, ["高氣壓中心", "低氣壓中心", "颱風", "冷鋒"], "H＝高氣壓，中心數值比外圍高。", Object.assign({ g: "FA" }, F("wmap:cold")));
+w("gx-f26", "5", "G5T4", 1, "填圖", 1, `${FT}附圖臺灣東南方密集同心圓加上旋轉符號的是？`, ["颱風", "高氣壓", "滯留鋒", "冷鋒"], "颱風是強烈的低氣壓，等壓線密集成同心圓。", Object.assign({ g: "FA" }, F("wmap:typhoon")));
+
+[["甲", "淡水河", "流量穩定"], ["乙", "濁水溪", "主流最長"], ["丙", "高屏溪", "流域面積最大"], ["丁", "立霧溪", "切割太魯閣峽谷"], ["戊", "秀姑巒溪", "切穿海岸山脈、泛舟"], ["己", "蘭陽溪", "沖積蘭陽平原"]].forEach(([c, n, h], i) =>
+  w(`gx-g1${i + 1}`, "6", "G6T4", 1, "填圖", 2, `${FT}（另一張圖）圖中「${c}」河川是？（提示：${h}）`, others(RIV, n, i + 3), `${c} 是${n}：${h}。`, Object.assign({ g: "FB" }, F(MAP2))));
+[["A", "德基水庫", "大甲溪上游、海拔最高"], ["B", "集集攔河堰", "橫跨濁水溪，供彰化雲林"], ["C", "日月潭水庫", "南投、天然湖泊加高壩"], ["D", "曾文水庫", "容量最大"]].forEach(([c, n, h], i) =>
+  w(`gx-g1${i + 7}`, "6", "G6T4", 1, "填圖", 2, `${FT}（另一張圖）圖中代號 ${c} 是？（提示：${h}）`, others(RES, n, i + 1), `${c} 是${n}：${h}。`, Object.assign({ g: "FB" }, F(MAP2))));
+[["植物上方往上的綠色箭頭", "蒸散"], ["地面往下的咖啡色箭頭", "入滲"], ["雲的形成", "凝結"]].forEach(([d, n], i) =>
+  w(`gx-g2${i}`, "6", "G6T1", 1, "填圖", 2, `${FT}附圖水循環中「${d}」是哪一個過程？`, others(["蒸發", "蒸散", "凝結", "降水", "入滲", "地表逕流"], n, i), `${d}＝${n}。`, Object.assign({ g: "FB", fig: "W:gwcycle" })));
+w("gx-g23", "5", "G5T3", 1, "填圖", 2, `${FT}附圖紅色箭頭代表臺灣夏季的盛行風，它是？`, ["西南季風", "東北季風", "東南季風", "西北季風"], "夏季太平洋高壓在東方，臺灣吹西南季風。", Object.assign({ g: "FB" }, F("wmap:summer")));
+w("gx-g24", "5", "G5T3", 1, "填圖", 2, `${FT}附圖藍色箭頭代表臺灣冬季的盛行風，它是？`, ["東北季風", "西南季風", "東南季風", "西北季風"], "冬季蒙古高壓，臺灣吹東北季風。", Object.assign({ g: "FB" }, F("wmap:winterNE")));
+w("gx-g25", "5", "G5T2", 1, "填圖", 2, `${FT}附圖風由海上吹來，「乙」所在的山坡稱為？`, ["迎風坡", "背風坡", "山頂", "河谷"], "面對風吹來方向的山坡＝迎風坡，降水多。", Object.assign({ g: "FB" }, F("mtw:甲,乙,丙,丁")));
+
+window.BANKX = B;
+})();
+
+</script>
+<script>
 /* 意帆 地理：知識架構、觀念學習、逐步圖解（動畫走到哪，背到哪）、配對遊戲 */
 (function () {
   const W = k => `<div data-anim="walk" data-cfg="${k}"></div>`;
@@ -1711,49 +2611,562 @@ window.WTIPS = `<div class="sheet"><h3>蘇老師出題風格破解（從第一�
 <tr class="hl"><td>填圖</td><td>寫字，不是選擇：花東「縱」谷、苗「栗」、「八」卦、沖「積」、大「肚」。</td></tr></table></div></div>`;
 
 </script>
+<script>
+/* 意帆 地理 期末版：第 5 課、第 6 課、全冊複習（第 1～2 課）的知識架構、觀念學習、逐步圖解、互動圖 */
+(function () {
+  const W = k => `<div data-anim="walk" data-cfg="${k}"></div>`;
+  const M = k => `<div data-anim="match" data-set="${k}"></div>`;
+  const A = k => `<div data-anim="${k}"></div>`;
+  const tbl = (head, rows, hl) => `<div class="tblwrap"><table class="kt"><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map((r, i) => `<tr class="${(hl || []).includes(i) ? "hl" : ""}">${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+
+  window.LEARN_EXTRA = Object.assign(window.LEARN_EXTRA || {}, {
+    "5": { root: "臺灣的天氣每天怎麼變？一年四季的氣候有什麼特色？為什麼北部冬天下雨、南部冬天乾？", hint: "先學「天氣因子」和三種降雨（看動畫），再學氣壓與風、天氣圖，最後把臺灣的氣溫、降水、災害串起來。每個觀念都有可以操作的互動圖，一定要動手點。",
+      tree: [["C1"], ["C2", "C3"], ["C4"], ["C5", "C6"], ["C7"]], other: [], sum: ["CS"],
+      nodes: [
+        { id: "C1", main: 0, t: "天氣、氣候與四個天氣因子", sub: "氣溫、降水、氣壓、風；單位和測量儀器", types: ["G5T1"], html: `
+          <p class="why"><b>天氣</b>＝一個地方「短時間」的大氣狀況（今天晴、午後下雨）；<b>氣候</b>＝把很多年的天氣<b>長期彙整</b>找出的規律（恆春四季如春）。</p>
+          ${tbl(["天氣因子", "單位", "儀器", "規則（必考）"], [["氣溫", "℃（華氏 ℉＝℃×9/5＋32）", "溫度計", "緯度愈高→愈冷（陽光斜射）；<b class='r'>高度愈高→愈冷</b>（離地表輻射熱源遠）；隨季節變化"], ["降水", "mm（毫米）", "雨量筒", "空氣遇冷，水氣凝結落下（雨、雪、冰雹）"], ["氣壓", "hPa（百帕）", "氣壓計", "<b class='r'>高度愈高→氣壓愈低</b>（空氣稀薄）；同高度：冷→下沉→高壓，熱→上升→低壓"], ["風", "m/sec（公尺／秒）", "風向風速計", "由高氣壓吹向低氣壓；風向＝來向；等壓線愈密風愈強"]])}
+          <div class="mnemo">高山三件事：<b>氣溫低、氣壓低、空氣稀薄</b>（餅乾包裝會膨脹）</div>
+          <p class="note">⚠ 高山冷不是「離太陽近」——大氣的熱來自地表輻射，離地面愈遠愈冷。</p>` },
+        { id: "C2", main: 1, t: "三種降水：地形雨、鋒面雨、對流雨", sub: "看成因、雨的樣子、例子和俗諺", types: ["G5T2"], html: `
+          <p class="why">三種雨都是「空氣上升→冷卻→水氣凝結」，差別在<b>空氣為什麼會上升</b>：被山擋住往上爬（地形雨）、被冷空氣抬上去（鋒面雨）、地面太熱自己往上衝（對流雨）。</p>
+          ${A("raintype")}
+          ${tbl(["", "地形雨", "鋒面雨", "對流雨"], [["空氣為什麼上升", "潮溼氣流遇到山，順著山坡上升", "冷、暖氣團相遇，暖空氣沿鋒面爬升", "日照強烈，地面受熱、空氣對流上升"], ["雨的樣子", "<b>迎風坡多雨、背風坡乾燥</b>（焚風）", "<b>雨區大、雨時長</b>", "<b>雨區小、雨時短、雨勢強</b>"], ["臺灣例子", "基隆冬雨綿綿（雨都）", "5、6 月梅雨", "夏季午後雷陣雨（西北雨）"], ["俗諺", "東北風，雨太公；東山飄雨西山晴", "清明時節雨紛紛；黃梅時節家家雨", "西北雨，若不過田埂；一粒雨摃死一個人"]])}
+          ${M("rain5")}
+          <p class="note">⚠ 題目看到：「夏天、下午、半小時、隔條街沒下」→對流雨；「十天半個月」→鋒面雨；「基隆冬天、迎風」→地形雨。</p>` },
+        { id: "C3", main: 1, t: "氣壓與風（風向判讀）", sub: "冷下沉＝高壓、熱上升＝低壓；風向＝風的來向", types: ["G5T3"], html: `
+          ${W("press")}
+          ${A("pressure")}
+          ${tbl(["", "高氣壓 H", "低氣壓 L"], [["溫度", "較冷", "較熱"], ["空氣", "密度大、較重、<b>下沉</b>", "密度小、較輕、<b>上升</b>"], ["北半球旋轉", "順時針、向外旋出", "逆時針、向內旋入"], ["天氣", "晴朗穩定", "多雲下雨、不穩定（颱風是強烈低氣壓）"]])}
+          <div class="mnemo">風向＝風從哪裡來：<b>風向標箭頭指來向、風向袋開口朝來向；旗子、煙飄去的地方是下風處</b>，來向在相反方向。</div>
+          ${A("vane")}
+          <p class="note">⚠ 跨年 101 煙火在冬季（東北季風）→下風處是<b>西南側</b>；旗子往西北飄→吹<b>東南風</b>。</p>` },
+        { id: "C4", main: 1, t: "天氣圖與衛星雲圖", sub: "H、L、颱風、三種鋒面；雲圖白色＝雲", types: ["G5T4"], html: `
+          <p class="why">氣象署從各地測站收集資料，畫成<b>地面天氣圖（等壓線圖，單位 hPa）</b>，再配合<b>衛星雲圖</b>和電腦分析，做天氣預報。</p>
+          ${W("wxsym")}
+          ${A("wxmap")}
+          ${tbl(["看到", "代表", "天氣"], [["同心圓、中心數字比外圍大（H）", "高氣壓", "晴朗；冬季蒙古高壓南下＝寒流"], ["同心圓、中心數字比外圍小（L）", "低氣壓", "陰雨"], ["很密的同心圓＋颱風符號", "颱風（強烈低氣壓）", "狂風豪雨，夏秋"], ["一排三角形", "冷鋒", "通過後氣溫下降"], ["一排半圓形", "暖鋒", "通過後氣溫上升"], ["半圓、三角交錯", "滯留鋒", "陰雨連綿（5～6 月梅雨）"], ["衛星雲圖：長長白色帶狀雲", "鋒面", "連續降雨"], ["衛星雲圖：螺旋狀雲、中間有眼", "颱風", "強風豪雨"]])}` },
+        { id: "C5", main: 1, t: "氣候圖與氣候統計（必考計算）", sub: "年均溫、年溫差、年降水量、月均溫", types: ["G5T5"], html: `
+          ${tbl(["名詞", "怎麼算", "例：高雄"], [["月均溫", "一個月中每日日均溫的平均", "曲線上的每個點"], ["年均溫", "12 個月月均溫加總 ÷ 12", "25.4℃"], ["年溫差", "<b class='r'>最暖月均溫 － 最冷月均溫</b>", "29.4（7 月）－ 19.7（1 月）＝ 9.7℃"], ["年降水量", "12 個月降水量加總", "1,968 mm"]])}
+          <div class="mnemo">氣候圖：<b>柱子＝降水（右邊 mm）、曲線＝氣溫（左邊 ℃）</b>；北半球 7 月最熱、1 月最冷</div>
+          ${A("climate")}
+          <p class="note">⚠ 有負數要小心：7 月 17.2℃、1 月 －1.4℃ → 年溫差 17.2 ＋ 1.4 ＝ 18.6℃。</p>` },
+        { id: "C6", main: 1, t: "臺灣的氣溫與降水分布", sub: "緯度、地形、季風決定一切", types: ["G5T6"], html: `
+          <p class="why">臺灣的氣候主要受<b>緯度、地形、季風</b>影響。先切換 1 月／7 月看氣溫，再切換冬季／夏季看季風，點城市看那裡的天氣和原因。</p>
+          ${A("tempmap")}
+          ${tbl(["", "冬季（1 月）", "夏季（7 月）"], [["氣溫", "受<b>緯度</b>、地形影響大：平地冬溫<b>南高北低</b>（恆春暖、淡水冷）；山地冬寒冷，合歡山會下雪", "受<b>地形</b>影響：全臺平地都高溫、南北差小；<b>盆地悶熱</b>（臺北）、<b>山地涼爽</b>（避暑）"], ["季風", "<b>東北季風</b>（經東海）", "<b>西南季風</b>（經南海）"], ["降水", "北部、東北部迎風→溼冷多雨；中南部背風→乾季", "全臺雨季：西南季風、梅雨、颱風、午後雷陣雨"]])}
+          ${A("monsoon")}
+          ${tbl(["降水的空間分布", "原因"], [["本島 ＞ 離島", "澎湖地勢低平，攔不住水氣（少雨）"], ["北部 ＞ 南部", "北部冬季迎東北季風，全年有雨"], ["東部 ＞ 西部", "颱風多從東部登陸"], ["山地 ＞ 平地", "山區多地形雨；<b>東北部山區年雨量全臺最多</b>"]])}
+          <div class="mnemo">年雨量約 <b>2,500 mm</b>；兩次高峰：<b>5～6 月梅雨</b>、<b>8～9 月颱風</b>；愈往南乾溼季愈分明</div>` },
+        { id: "C7", main: 1, t: "臺灣的氣象災害", sub: "梅雨、雷陣雨、颱風、寒流、旱災", types: ["G5T7"], html: `
+          ${W("dis")}
+          ${tbl(["災害", "時間", "成因", "影響"], [["梅雨", "春夏之交（5、6 月）", "鋒面滯留，連續數週間斷降雨", "年雨量主要來源；山區土石流；水患"], ["雷陣雨", "夏季午後", "日照強、對流旺盛", "短時間大雨、雷擊"], ["颱風", "夏秋之際（7～9 月）", "熱帶海洋上的低氣壓，中心風速每秒 17.2 公尺以上；有時引進西南氣流", "狂風豪雨、水災、土石流；也帶來水資源"], ["寒流", "冬季", "亞洲北部（蒙古、西伯利亞）<b>大陸冷氣團南下</b>；臺北日最低溫 ≤ 10℃", "農作物凍傷、養殖魚凍死、長者心血管疾病"], ["旱災", "冬末春初", "降水季節分布不均，<b>南部</b>冬季乾季", "民生用水短缺、產業受限（梅雨不來最慘）"]])}
+          <p class="note">豪雨分級（24 小時累積）：大雨 80、豪雨 200、大豪雨 350、超大豪雨 500 mm 以上。</p>` },
+        { id: "CS", main: 2, t: "一年四季串起來：臺灣氣候月曆", sub: "季風、降水、災害、天氣圖一起記", types: ["G5T6", "G5T7", "G5T4"], html: `
+          ${tbl(["月分", "季風／天氣圖", "北部", "南部", "常見災害"], [["12～2 月（冬）", "蒙古高壓、東北季風、冷鋒", "溼冷多雨（地形雨）", "晴朗乾燥（背風）", "寒流"], ["3～4 月（春）", "季風轉換", "春雨", "乾季最末、水庫水位最低", "旱災"], ["5～6 月", "滯留鋒（梅雨）", "梅雨", "梅雨（南部重要水源）", "豪雨、土石流"], ["7～9 月（夏秋）", "太平洋高壓、西南季風、颱風", "炎熱、午後雷陣雨、颱風", "雨季（迎西南季風）", "颱風、雷陣雨"], ["10～11 月（秋）", "東北季風開始", "開始變溼冷", "秋高氣爽、進入乾季", "—"]])}
+          <p class="why">段考常把「新聞＋日期」或「天氣圖＋月分」放在一起考：先從月分判斷季節，再想季風方向、迎風背風，答案就出來了。</p>` }
+      ] },
+    "6": { root: "臺灣年雨量那麼多，為什麼還是「多雨的缺水國」？河川有什麼特色？水庫、攔河堰、地下水要怎麼用、怎麼保護？", hint: "先看水循環，再學河川特徵（一定要拉拉看「荒溪型河川」的月分滑桿），然後用動畫背河川、水庫的位置（填圖必考），最後學集水區、流域和水資源保育。",
+      tree: [["H1"], ["H2", "H3"], ["H4"], ["H5"], ["H6"]], other: [], sum: ["HS"],
+      nodes: [
+        { id: "H1", main: 0, t: "水循環與地球上的水", sub: "蒸發、蒸散、凝結、降水、逕流、入滲、地下水", types: ["G6T1"], html: `
+          ${W("wcycle")}
+          ${tbl(["地球上的水", "比例", "說明"], [["海洋", "97%", "鹹水，無法直接利用；海水淡化費用昂貴"], ["陸地水", "3%", "其中<b>冰雪 77%</b>（最多，難取用；全球暖化加速融化）、<b>地下水 22%</b>、河川湖泊、土壤、大氣中的水都很少"]])}
+          <p class="note">⚠ 植物把水分從氣孔散出＝<b>蒸散</b>；植物被砍光→入滲減少、<b>地表逕流增加</b>。</p>` },
+        { id: "H2", main: 1, t: "多雨的缺水國", sub: "年雨量 2500 mm，每人可用水卻偏低", types: ["G6T2"], html: `
+          <p class="why">臺灣年降水量約 <b>2,500 mm</b>（來源：夏季西南季風、5～6 月梅雨、夏秋颱風），是世界平均的 2 倍多；可是「平均每人可用水資源量」卻比世界平均低很多。</p>
+          ${tbl(["", "原因"], [["自然因素", "① <b>降水時間、空間分布不均</b>（夏多冬少、山多平地少）② 真正能取用的淡水少 ③ <b>河短坡陡</b>，雨水迅速流入海洋"], ["人文因素", "① <b>島窄人多，人口密度高</b> ② 河川遭農業、工業廢水汙染"]])}
+          <div class="mnemo">年降水 761.8 億噸 → 地表逕流 530.5 億噸，其中 <b>426.2 億噸直接流進海</b> → 真正用到的很少</div>
+          <p class="note">⚠ 南部冬季乾季長，水庫在<b>冬末春初</b>最容易降到「呆水位」；咚咚島那種「降水量＜蒸發散量」的月分會缺水。</p>` },
+        { id: "H3", main: 1, t: "臺灣河川的特徵", sub: "東西分流、短小、西長東短、坡陡、輸砂量高、荒溪型", types: ["G6T3"], html: `
+          ${tbl(["特徵", "原因", "影響／例子"], [["東西分流", "南北縱走的<b>中央山脈</b>是主要分水嶺", "以西注入臺灣海峽、以東注入太平洋；南北向旅行要渡很多條溪"], ["河川短小", "島形<b>東西狹窄</b>＋東西分流", "超過 100 公里的只有 6 條；<b>濁水溪最長</b>"], ["西長東短", "<b>山脈位置偏東</b>", "西部河川長，沖積平原寬廣（嘉南平原）"], ["坡陡流急", "東西狹窄＋<b>地勢起伏大</b>（島窄山高）", "不利河運、<b>利水力發電</b>；河水迅速入海、難蓄存"], ["輸砂量高", "地震頻繁岩層脆弱＋暴雨沖刷", "濁水溪因水色混濁得名；提高取水成本"], ["乾雨季流量變化大", "夏雨冬乾，<b>愈往南</b>乾溼季愈分明", "北部四季有雨→流量穩定（淡水河）；南部→<b>荒溪型河川</b>"]])}
+          ${A("flowmonth")}
+          <div class="mnemo">荒溪型：<b>夏季河水滾滾、冬季涓涓細流、礫石遍布</b>（南部最明顯）</div>` },
+        { id: "H4", main: 1, t: "主要河川與水庫（必考填圖）", sub: "九條河川、五座水庫＋集集攔河堰", types: ["G6T4"], html: `
+          <p class="why">段考必考填圖。先看動畫，再切「自己背」把名字遮住，背到全對。</p>
+          ${W("rivers")}
+          ${tbl(["河川", "必考特色"], [["淡水河", "北部；<b>流量穩定、昔日可通航</b>（艋舺）；支流北勢溪有翡翠水庫、大漢溪有石門水庫"], ["蘭陽溪", "沖積<b>蘭陽平原</b>，地下水豐富"], ["大甲溪", "臺中；<b>德基水庫</b>（海拔最高、發電量高）；支流七家灣溪復育<b>臺灣鮭魚</b>（雪霸）"], ["濁水溪", "<b>主流最長</b>、輸砂量最大；彰化、雲林界河；<b>集集攔河堰</b>（供彰化、雲林）；沖積彰化平原"], ["曾文溪", "<b>曾文水庫</b>（容量最大、供嘉南平原農業）；出海口溼地是<b>黑面琵鷺</b>度冬區（七股）"], ["高屏溪", "<b>流域面積最大</b>、高雄屏東界河；受工業汙染；荒溪型"], ["立霧溪", "切割出<b>太魯閣峽谷</b>"], ["秀姑巒溪", "流經花東縱谷，<b>切穿海岸山脈</b>入太平洋；泛舟"]])}
+          ${tbl(["水庫", "位置", "用途"], [["翡翠水庫", "淡水河支流北勢溪", "<b>大臺北</b>民生用水；水源特定區限制開發"], ["石門水庫", "淡水河支流大漢溪", "桃園、新北、新竹"], ["德基水庫", "大甲溪", "海拔最高、水力發電量高"], ["曾文水庫", "曾文溪", "容量最大、<b>嘉南平原</b>灌溉"], ["集集攔河堰", "濁水溪", "取水量最大的攔河堰、供彰化雲林"]])}
+          <div class="mnemo">主流長度：<b>濁 ＞ 高屏 ＞ 淡</b>　｜　流域面積：<b>高屏 ＞ 濁 ＞ 淡</b></div>
+          ${M("riv6")}${M("res6")}` },
+        { id: "H5", main: 1, t: "水系、集水區、流域、分水嶺與上下游", sub: "點一點就畫出範圍", types: ["G6T5"], html: `
+          ${tbl(["名詞", "意思"], [["水系", "主流＋大大小小的支流構成的河流系統"], ["集水區", "河道上<b>某一點</b>以上，水會流到這一點的範圍（例：德基水庫的集水區）"], ["流域", "河川<b>出海口</b>以上的整個集水範圍"], ["分水嶺", "<b>山脊的連線</b>，相鄰流域或集水區的分界（例：雪山山脈是淡水河和蘭陽溪的分水嶺）"]])}
+          ${A("catch")}
+          ${A("updown")}
+          <p class="note">⚠ 判斷「在不在水庫集水區」：沿著河往下游走，會不會經過水庫？會＝在集水區內；在水庫下游、或隔著山脊的，都不在。</p>` },
+        { id: "H6", main: 1, t: "水資源的開發與保育", sub: "水庫、攔河堰、埤塘、地下水、地層下陷", types: ["G6T6"], html: `
+          ${tbl(["", "早期", "現代"], [["地表水", "興建<b>埤塘</b>（桃園台地）、水圳（嘉南大圳）；直接取用河流、湖泊（日月潭）", "上游建<b>水庫</b>、中下游設<b>攔河堰</b>（抬升水位方便引水）；南部夏雨冬乾，<b>水庫多於北部</b>；離島建<b>海水淡化廠</b>"], ["地下水", "挖水井", "<b>西南部</b>抽取最多（東北季風背風側、乾季長；農業灌溉、<b>養殖漁業超抽</b>）"]])}
+          ${tbl(["保育", "做法", "目的"], [["地表水", "集水區<b>水土保持</b>：邊坡坍方整治、崩塌地<b>植被復育</b>、上游建攔沙壩；汙染管制、禁止濫墾濫伐", "減少河川泥沙、<b>減緩水庫淤積</b>、延長水庫壽命；維護水質"], ["地下水", "汙染管制、保護溼地；<b>控制抽取量</b>；減少人工覆蓋（自然石材代替水泥）、<b>人工湖補注</b>（大潮州人工湖）", "避免<b>地層下陷、海水倒灌、土壤鹽化</b>"]])}
+          <div class="mnemo">淤積要從<b>上游集水區</b>救（種回植物）；地層下陷要<b>少抽、多補</b>地下水（雲林、屏東沿海最嚴重）</div>` },
+        { id: "HS", main: 2, t: "從一滴雨看臺灣的水", sub: "氣候→河川→水資源→災害一次串起來", types: ["G6T2", "G6T3", "G6T6"], html: `
+          <ol class="pts"><li><b>雨從哪來</b>：西南季風、梅雨、颱風（第 5 課）→ 集中在夏季，南部最明顯。</li>
+          <li><b>落在山上</b>：島窄山高、坡陡 → 河短流急，雨水很快流進海（526 億噸逕流大多入海）。</li>
+          <li><b>夏冬差很大</b>：南部荒溪型河川 → 冬季乾、需要水庫和攔河堰把水留住。</li>
+          <li><b>水不夠就抽地下水</b>：西南部養殖、農業超抽 → 地層下陷、海水倒灌。</li>
+          <li><b>上游開發</b>：山坡地開墾、地震多 → 泥沙沖進水庫 → 淤積 → 要水土保持、植被復育。</li></ol>
+          <p class="why">考閱讀素養題時，用這條線把文章裡的現象對到原因，就不容易選錯。</p>` }
+      ] },
+    "R": { root: "第 1～2 課快速複習：方位、比例尺、經緯度、時區、臺灣的位置（期末考約占 15%）", hint: "第一次段考考過的內容。蘇老師很愛考「計算」：比例尺換算和時區，一定要用下面的計算器練到會算。",
+      tree: [["P1", "P2"], ["P3", "P4"], ["P5"], ["P6", "P7"]], other: [], sum: [],
+      nodes: [
+        { id: "P1", main: 1, t: "方位與方向判斷", sub: "上北下南左西右東；面向哪裡再找左右", types: ["GRT1"], html: `
+          ${tbl(["面向", "右手", "左手", "背後"], [["北", "東", "西", "南"], ["南", "西", "東", "北"], ["東（面向日出）", "南", "北", "西"], ["西", "北", "南", "東"]])}
+          <p class="why">地圖沒有方向標→上北下南、左西右東。有方向標→照箭頭轉：箭頭指右上，紙的上方就是<b>西北</b>。A 在 B 的東南＝B 在 A 的<b>西北</b>。</p>` },
+        { id: "P2", main: 1, t: "比例尺與計算", sub: "圖上距離：實際距離；分母小＝比例尺大", types: ["GRT2"], html: `
+          ${A("scale")}
+          ${tbl(["", "大比例尺（如 1：5,000）", "小比例尺（如 1：1,000,000）"], [["範圍", "小", "大"], ["內容", "詳細", "簡略"], ["適合", "校園、社區、登山步道", "臺灣全圖、世界地圖"]])}
+          <div class="mnemo">單位換算：1 公里 ＝ 1,000 公尺 ＝ <b>100,000 公分</b></div>` },
+        { id: "P3", main: 1, t: "經緯線與經緯度", sub: "本初子午線、赤道、回歸線、極圈", types: ["GRT3"], html: `
+          ${tbl(["", "經線", "緯線"], [["0 度", "本初子午線（倫敦格林威治天文臺）", "赤道"], ["長度", "<b>每條都一樣長</b>，交會於南北極", "<b>赤道最長</b>，往兩極愈短"], ["用途", "東、西經；劃分時區", "南、北緯；分南北半球、氣候帶"]])}
+          <p class="why">特殊緯線：赤道 0°、南北回歸線 23.5°、南北極圈 66.5°。經度往東數字變大＝東經；緯度往北數字變大＝北緯。</p>` },
+        { id: "P4", main: 1, t: "時區與時差", sub: "每 15 度差 1 小時；東早西晚", types: ["GRT4"], html: `
+          ${A("tz")}
+          <div class="mnemo">時區 ＝ 中央經線 ÷ 15　｜　<b>東邊快、西邊慢</b>　｜　東經和西經的時差要「相加」</div>
+          <p class="note">⚠ 過了午夜要改日期（臺灣 1/18 早上 8 點＝休士頓 1/17 晚上 6 點）。</p>` },
+        { id: "P5", main: 0, t: "緯度、氣候帶與季節", sub: "熱帶、溫帶、寒帶；南北半球季節相反", types: ["GRT5"], html: `
+          ${tbl(["氣候帶", "範圍", "特色"], [["熱帶", "南、北回歸線之間（低緯）", "陽光直射、終年炎熱"], ["溫帶", "回歸線～極圈（中緯）", "四季分明"], ["寒帶", "極圈以內（高緯）", "陽光斜射、終年寒冷"]])}
+          <p class="why">南、北半球季節相反：北半球 6～8 月是夏天時，南半球（澳洲、紐西蘭）是冬天；12 月聖誕節在南半球是<b>夏天</b>。太陽直射北回歸線＝北半球夏季。</p>` },
+        { id: "P6", main: 1, t: "臺灣的位置與行政區", sub: "22～25°N、120～122°E；鄰近的海與國家", types: ["GRT6"], html: `
+          ${tbl(["", "重點"], [["經緯度", "本島約 <b>北緯 22～25 度、東經 120～122 度</b>；東半球、北半球"], ["北回歸線", "經過<b>嘉義、花蓮、澎湖</b>"], ["四周", "西：臺灣海峽（中國）；南：巴士海峽（菲律賓）；北：東海；東：太平洋"], ["鄰國方位", "日本在東北、菲律賓在南、越南在<b>西南</b>"], ["行政區", "六個直轄市（臺北、新北、桃園、<b>臺中</b>、臺南、高雄）；釣魚臺→宜蘭縣；東沙、太平島→高雄市"]])}
+          <p class="why">用經緯度找位置：經度愈接近 122°E 愈東邊、愈接近 120°E 愈西邊；緯度愈大愈北。</p>` },
+        { id: "P7", main: 0, t: "位置對臺灣的影響", sub: "候鳥、黑潮、特有種、航運樞紐", types: ["GRT7"], html: `
+          ${tbl(["位置特色", "影響"], [["熱帶、溫帶交界", "候鳥南來北往的棲地、中繼站"], ["黑潮（暖流）＋寒流交會", "漁業資源豐富"], ["冰河期與大陸相連 → 冰河消融、海平面上升成島", "生物獨立演化，<b>特有種多</b>"], ["東亞航線樞紐", "17 世紀荷蘭人以臺灣為貿易轉運站；現在是航運、航空要道"]])}` }
+      ] }
+  });
+
+  /* ---------- 逐步圖解 ---------- */
+  window.WALKS = Object.assign(window.WALKS || {}, {
+    press: { fig: "gpress", title: "高氣壓、低氣壓與風", mn: ["冷沉", "高壓", "熱升", "低壓", "高→低"], steps: [
+      { p: ["cool"], name: "冷空氣收縮下沉", note: "氣溫較低，空氣密度大、變重往下沉" },
+      { p: ["hi"], name: "地面形成高氣壓（H）", note: "空氣堆積→氣壓高；天氣晴朗穩定" },
+      { p: ["hot"], name: "熱空氣膨脹上升", note: "太陽把地面曬熱，空氣變輕往上升" },
+      { p: ["lo"], name: "地面形成低氣壓（L）", note: "空氣往上跑→地面氣壓低；上升冷卻成雲下雨" },
+      { p: ["wind"], name: "風由高壓吹向低壓", note: "兩地氣壓差愈大，風愈強（等壓線愈密）", warn: 1 }] },
+    wxsym: { fig: "gwxsym", title: "天氣圖符號", mn: ["暖", "冷", "滯", "H", "L", "颱"], steps: [
+      { p: ["warm"], name: "暖鋒（一排半圓）", note: "暖氣團推向冷氣團，通過後氣溫上升" },
+      { p: ["cold"], name: "冷鋒（一排三角形）", note: "冷氣團推向暖氣團，通過後氣溫下降（寒流）" },
+      { p: ["stat"], name: "滯留鋒（半圓三角交錯）", note: "冷暖氣團勢力相當，鋒面滯留→陰雨（梅雨）", warn: 1 },
+      { p: ["H"], name: "高氣壓中心 H", note: "空氣穩定、晴朗好天氣" },
+      { p: ["L"], name: "低氣壓中心 L", note: "多陰雨天，甚至雷雨" },
+      { p: ["ty"], name: "颱風", note: "強烈的低氣壓，中心風速每秒 17.2 公尺以上" }] },
+    dis: { fig: "gdis", title: "氣象災害月曆", mn: ["寒流", "旱災", "梅雨", "雷陣雨", "颱風"], steps: [
+      { p: ["cold"], name: "寒流（12～2 月）", note: "大陸冷氣團南下，氣溫驟降；魚凍死、作物凍傷" },
+      { p: ["dry"], name: "旱災（冬末春初）", note: "降水季節不均，南部乾季末最缺水" },
+      { p: ["mei"], name: "梅雨（5～6 月）", note: "鋒面滯留，連續數週降雨；南部重要水源", warn: 1 },
+      { p: ["thun"], name: "雷陣雨（夏季午後）", note: "日照強、對流旺盛，雨區小時間短" },
+      { p: ["typ"], name: "颱風（7～9 月，夏秋之際）", note: "熱帶性低氣壓，狂風豪雨；有時引進西南氣流" }] },
+    wcycle: { fig: "gwcycle", title: "水循環", mn: ["蒸發", "蒸散", "凝結", "降水", "逕流", "入滲", "地下水"], steps: [
+      { p: ["evap"], name: "蒸發", note: "海洋、湖泊的水吸收太陽熱能，由液態變成氣態" },
+      { p: ["transp"], name: "蒸散", note: "植物吸收土壤的水，從莖、葉的氣孔散到大氣", warn: 1 },
+      { p: ["cond"], name: "凝結", note: "水氣在高空遇冷，由氣態變成液態（成雲）" },
+      { p: ["prec"], name: "降水", note: "雲中的水滴變大落下：雨、雪、冰雹" },
+      { p: ["runoff"], name: "地表逕流", note: "降到地面的水在地面流動，匯成河川流入海" },
+      { p: ["infil"], name: "入滲", note: "降到地面的水由土壤表面進入土壤" },
+      { p: ["gw"], name: "地下水", note: "滲入地下、儲存在地層中的水，最後也流回海洋" }] },
+    rivers: { fig: "grivers", title: "臺灣主要河川與水庫（填圖必考）", mn: ["淡", "蘭", "甲", "濁", "曾", "高屏", "立霧", "秀姑巒", "卑南", "翡翠", "石門", "德基", "日月潭", "集集", "曾文庫"], steps: [
+      { p: ["dsh"], name: "淡水河", note: "北部；流量穩定、昔日可通航" },
+      { p: ["ly"], name: "蘭陽溪", note: "沖積蘭陽平原" },
+      { p: ["dj"], name: "大甲溪", note: "臺中；德基水庫、七家灣溪臺灣鮭魚" },
+      { p: ["zs"], name: "濁水溪", note: "主流最長、輸砂量最大；彰化雲林界河", warn: 1 },
+      { p: ["cw"], name: "曾文溪", note: "曾文水庫；出海口黑面琵鷺" },
+      { p: ["gp"], name: "高屏溪", note: "流域面積最大；高雄屏東界河", warn: 1 },
+      { p: ["lw"], name: "立霧溪", note: "切割出太魯閣峽谷" },
+      { p: ["xg"], name: "秀姑巒溪", note: "切穿海岸山脈、泛舟" },
+      { p: ["bn"], name: "卑南溪", note: "臺東；流經花東縱谷南段" },
+      { p: ["fc"], name: "翡翠水庫", note: "淡水河支流北勢溪；大臺北民生用水" },
+      { p: ["sm"], name: "石門水庫", note: "淡水河支流大漢溪；桃園、新北、新竹" },
+      { p: ["dk"], name: "德基水庫", note: "大甲溪；海拔最高、發電量高" },
+      { p: ["ry"], name: "日月潭水庫", note: "南投；天然湖泊加高壩，發電" },
+      { p: ["jj"], name: "集集攔河堰", note: "濁水溪；供彰化、雲林用水" },
+      { p: ["cwr"], name: "曾文水庫", note: "曾文溪；容量最大、供嘉南平原" }] }
+  });
+  window.MATCH34 = Object.assign(window.MATCH34 || {}, {
+    rain5: { title: "配對：情境 ↔ 降水類型", pairs: [["基隆冬季雨綿綿", "地形雨"], ["5、6 月十天半個月的雨", "鋒面雨"], ["夏天下午半小時的大雷雨", "對流雨"], ["夏秋之際的狂風豪雨", "颱風雨"]] },
+    riv6: { title: "配對：河川 ↔ 特色", pairs: [["淡水河", "流量穩定、昔日航運"], ["濁水溪", "主流最長、輸砂量最大"], ["高屏溪", "流域面積最大"], ["曾文溪", "黑面琵鷺"], ["立霧溪", "太魯閣峽谷"], ["秀姑巒溪", "切穿海岸山脈泛舟"]] },
+    res6: { title: "配對：水庫 ↔ 用途", pairs: [["翡翠水庫", "大臺北民生用水"], ["石門水庫", "桃園地區用水"], ["曾文水庫", "嘉南平原灌溉"], ["德基水庫", "海拔最高、發電"], ["集集攔河堰", "濁水溪、供彰化雲林"]] }
+  });
+
+  /* ================= 互動圖 ================= */
+  const G = window.GEO_BASE, E = window.GEO56, arrow = window.GEO_ARROW;
+  const esc = s => String(s);
+  const out = (el, html, cls) => { const o = el.querySelector(".readout"); o.className = "readout" + (cls ? " " + cls : ""); o.innerHTML = html; };
+  const chips = (list, cur, attr) => `<div class="chips">${list.map(([k, n]) => `<button class="chip" data-${attr}="${k}" aria-pressed="${k === cur}">${n}</button>`).join("")}</div>`;
+  const setPressed = (el, attr, v) => el.querySelectorAll(`[data-${attr}]`).forEach(b => b.setAttribute("aria-pressed", b.dataset[attr] === v));
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const AX = window.ANIM_EXTRA = window.ANIM_EXTRA || {};
+
+  // 1. 三種降雨
+  AX.raintype = (el, animOn) => {
+    const INFO = { oro: ["地形雨", "潮溼氣流遇到山，順著山坡上升→冷卻→凝結成雲下雨。<b>迎風坡多雨、背風坡乾燥</b>。例：基隆冬季雨都。"], front: ["鋒面雨", "冷、暖氣團相遇，較輕的暖空氣沿著鋒面往上爬→冷卻降雨。<b>雨區大、雨時長</b>。例：5、6 月梅雨。"], conv: ["對流雨", "太陽把地面曬得很熱，空氣受熱快速上升→高空冷卻成積雨雲。<b>雨區小、雨時短、雨勢強</b>。例：夏季午後雷陣雨。"] };
+    const QZ = [["7 月下午，臺中市區突然下了 20 分鐘大雷雨，隔兩條街卻沒下", "conv"], ["1 月東北季風吹來，宜蘭山區連續下雨", "oro"], ["5 月底，全臺陰雨好幾天，雨區從北到南", "front"], ["「東山飄雨西山晴」", "oro"], ["「黃梅時節家家雨」", "front"], ["「西北雨，若不過田埂」", "conv"]];
+    let k = "oro", qi = -1, qs = shuffle(QZ), ok = 0;
+    el.innerHTML = `<div class="lab ix"><h3>三種降水：按一下看動畫</h3>${chips([["oro", "地形雨"], ["front", "鋒面雨"], ["conv", "對流雨"]], k, "rt")}<div class="stage rainstage"></div><div class="readout"></div>
+      <div class="row" style="margin-top:8px"><button class="btn sm red" data-q="start">小測驗：這是哪一種雨？</button></div><div class="rq"></div></div>`;
+    const stage = el.querySelector(".rainstage");
+    const draw = () => { stage.innerHTML = E.rainFig(k).replace("<svg ", `<svg class="${animOn() ? "anim" : ""}" `); stage.querySelectorAll("line").forEach(l => { if (/var\(--blue\)/.test(l.getAttribute("style") || "") && +l.getAttribute("y2") - +l.getAttribute("y1") > 10 && +l.getAttribute("y2") - +l.getAttribute("y1") < 30) l.classList.add("drop"); }); const I = INFO[k]; out(el, `<b>${I[0]}</b>：${I[1]}`, "ok"); };
+    el.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { k = b.dataset.rt; setPressed(el, "rt", k); draw(); });
+    const rq = el.querySelector(".rq");
+    const ask = () => { qi++; if (qi >= qs.length) { rq.innerHTML = `<p class="readout ok">答對 <b>${ok}/${qs.length}</b>。${ok === qs.length ? "全對！" : "答錯的再看一次上面的動畫。"}</p><button class="btn sm ghost" data-q="start">再測一次</button>`; bindQ(); return; }
+      rq.innerHTML = `<p style="margin-top:8px"><b>第 ${qi + 1}/${qs.length} 題：</b>${qs[qi][0]}</p><div class="chips">${[["oro", "地形雨"], ["front", "鋒面雨"], ["conv", "對流雨"]].map(([a, n]) => `<button class="chip" data-a="${a}">${n}</button>`).join("")}</div><p class="qfb"></p>`;
+      rq.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { const right = b.dataset.a === qs[qi][1]; if (right) ok++; rq.querySelector(".qfb").innerHTML = (right ? "✓ 對！" : `✗ 是<b>${INFO[qs[qi][1]][0]}</b>。`) + `<button class="btn sm" data-q="next" style="margin-left:8px">下一題</button>`; rq.querySelectorAll("[data-a]").forEach(x => x.disabled = true); bindQ(); }); };
+    const bindQ = () => el.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { if (b.dataset.q === "start") { qs = shuffle(QZ); qi = -1; ok = 0; } ask(); });
+    bindQ(); draw();
+  };
+
+  // 2. 氣壓與風（溫差滑桿、旋轉方向）
+  AX.pressure = (el, animOn) => {
+    el.innerHTML = `<div class="lab ix"><h3>拉拉看：兩地溫差愈大，風愈強</h3><div class="stage"><svg viewBox="0 0 360 200" class="psvg ${animOn() ? "anim" : ""}"></svg></div>
+      <div class="row"><label style="flex:1">兩地溫差：<input type="range" min="1" max="3" value="1" class="pd" style="width:100%"></label></div>
+      ${chips([["flow", "風怎麼吹"], ["spin", "北半球怎麼轉"]], "flow", "pm")}<div class="readout"></div></div>`;
+    const svg = el.querySelector(".psvg"), r = el.querySelector(".pd"); let mode = "flow";
+    const draw = () => {
+      const d = +r.value, w = 3 + d * 2.5, sp = (2.4 / d).toFixed(2);
+      if (mode === "flow") {
+        let s = `<rect width="360" height="200" style="fill:color-mix(in srgb,var(--blue) 6%,var(--sheet))"/><rect y="170" width="360" height="30" style="fill:#CDBB92"/>`;
+        for (let i = 0; i < 6; i++) s += `<circle class="pdn" style="animation-duration:${sp}s;animation-delay:${(i * .4).toFixed(1)}s" cx="${60 + (i % 3) * 22}" cy="40" r="4" fill="var(--blue)"/>`;
+        for (let i = 0; i < 6; i++) s += `<circle class="pup" style="animation-duration:${sp}s;animation-delay:${(i * .4).toFixed(1)}s" cx="${256 + (i % 3) * 22}" cy="150" r="4" fill="var(--red)"/>`;
+        for (let i = 0; i < 4; i++) s += `<circle class="prt" style="animation-duration:${sp}s;animation-delay:${(i * .5).toFixed(1)}s" cx="120" cy="150" r="${2 + d}" fill="var(--ink)"/>`;
+        s += arrow(120, 150, 240, 150, "var(--ink)", w) + `<text x="82" y="190" text-anchor="middle" style="font-weight:700;fill:var(--blue)">H 高氣壓（冷、下沉）</text><text x="278" y="190" text-anchor="middle" style="font-weight:700;fill:var(--red)">L 低氣壓（熱、上升）</text><circle cx="330" cy="26" r="13" fill="#F2B01E"/>`;
+        svg.innerHTML = s;
+        out(el, `溫差 <b>${["", "小", "中", "大"][d]}</b> → 氣壓差 ${["", "小", "中", "大"][d]} → 風<b>${["", "微弱", "明顯", "強勁"][d]}</b>。風永遠從<b>高氣壓吹向低氣壓</b>；天氣圖上等壓線愈密，風愈強。`, "ok");
+      } else {
+        const spin = (cx, cl, dir) => `<g class="spin ${dir}" style="transform-origin:${cx}px 100px;animation-duration:${(6 / d).toFixed(1)}s">${[0, 90, 180, 270].map(a => { const rad = a * Math.PI / 180, x1 = cx + 30 * Math.cos(rad), y1 = 100 + 30 * Math.sin(rad), out2 = dir === "cw" ? 62 : 22, x2 = cx + out2 * Math.cos(rad + (dir === "cw" ? .5 : -.5)), y2 = 100 + out2 * Math.sin(rad + (dir === "cw" ? .5 : -.5)); return dir === "cw" ? arrow(x1, y1, x2, y2, cl, 3) : arrow(cx + 62 * Math.cos(rad), 100 + 62 * Math.sin(rad), x2, y2, cl, 3); }).join("")}</g>`;
+        svg.innerHTML = `<rect width="360" height="200" style="fill:var(--sheet)"/>${spin(90, "var(--blue)", "cw")}${spin(270, "var(--red)", "ccw")}<text x="90" y="106" text-anchor="middle" style="font-size:22px;font-weight:700;fill:var(--blue)">H</text><text x="270" y="106" text-anchor="middle" style="font-size:22px;font-weight:700;fill:var(--red)">L</text><text x="90" y="190" text-anchor="middle" style="font-size:13px">順時針・向外旋出</text><text x="270" y="190" text-anchor="middle" style="font-size:13px">逆時針・向內旋入</text>`;
+        out(el, "北半球：<b>高氣壓順時針向外旋出</b>（下沉、晴朗）；<b>低氣壓逆時針向內旋入</b>（上升、下雨）。颱風就是逆時針旋轉的強烈低氣壓。", "ok");
+      }
+      svg.classList.toggle("anim", animOn());
+    };
+    r.oninput = draw; el.querySelectorAll("[data-pm]").forEach(b => b.onclick = () => { mode = b.dataset.pm; setPressed(el, "pm", mode); draw(); });
+    draw();
+  };
+
+  // 3. 風向判讀訓練
+  AX.vane = el => {
+    const D = [["N", "北"], ["NE", "東北"], ["E", "東"], ["SE", "東南"], ["S", "南"], ["SW", "西南"], ["W", "西"], ["NW", "西北"]], opp = { N: "S", NE: "SW", E: "W", SE: "NW", S: "N", SW: "NE", W: "E", NW: "SE" }, nm = Object.fromEntries(D);
+    let mode = "vane", cur = null, n = 0, ok = 0;
+    el.innerHTML = `<div class="lab ix"><h3>風向判讀練習（風向＝風的來向）</h3>${chips([["vane", "風向標"], ["sock", "風向袋"], ["flag", "旗子／煙"]], mode, "vm")}<div class="stage vstage"></div>
+      <div class="chips vans">${D.map(([k, n2]) => `<button class="chip" data-v="${k}">${n2}風</button>`).join("")}</div><div class="readout"></div><div class="row"><button class="btn sm" data-vn="1">下一題</button><span class="muted vsc"></span></div></div>`;
+    const stage = el.querySelector(".vstage");
+    const next = () => { cur = D[Math.floor(Math.random() * 8)][0]; el.querySelectorAll("[data-v]").forEach(b => b.disabled = false);
+      if (mode === "vane") stage.innerHTML = E.vane(cur);
+      else if (mode === "sock") stage.innerHTML = E.sock(cur);
+      else stage.innerHTML = `<p class="qtext" style="margin:14px 0">操場上的旗子（或工廠的煙）往 <b>${nm[opp[cur]]}方</b> 飄。</p>`;
+      out(el, mode === "vane" ? "風向標的箭頭指向風「來的方向」。這是什麼風？" : mode === "sock" ? "風向袋的「開口」朝向風來的方向，袋子被吹向下風處。這是什麼風？" : "旗子飄去的方向是下風處，風從相反方向來。這是什麼風？"); };
+    el.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { if (!cur) return; n++; const right = b.dataset.v === cur; if (right) ok++;
+      out(el, right ? `✓ 對！是<b>${nm[cur]}風</b>。` : `✗ 是<b>${nm[cur]}風</b>（風從${nm[cur]}方吹來）。`, right ? "ok" : "bad"); el.querySelectorAll("[data-v]").forEach(x => x.disabled = true); el.querySelector(".vsc").textContent = `答對 ${ok}/${n}`; });
+    el.querySelectorAll("[data-vm]").forEach(b => b.onclick = () => { mode = b.dataset.vm; setPressed(el, "vm", mode); next(); });
+    el.querySelector("[data-vn]").onclick = next; next();
+  };
+
+  // 4. 天氣圖判讀
+  AX.wxmap = el => {
+    const MAPS = { cold: ["寒流（冬季）", "蒙古、西伯利亞有強大高氣壓（1040 hPa 以上），冷鋒已推到臺灣南方。冷空氣南下→氣溫驟降、北部溼冷。"], meiyu: ["梅雨（5～6 月）", "冷、暖氣團勢力相當，<b>滯留鋒</b>停在臺灣附近→連續多天陰雨。"], typhoon: ["颱風（夏秋）", "臺灣東南方有密集的同心圓、中心氣壓很低＝強烈低氣壓→狂風豪雨。"], summer: ["夏季晴熱", "太平洋高壓在東方，臺灣吹<b>西南季風</b>→炎熱，午後常有雷陣雨。"] };
+    const NEWS = [["「強烈冷氣團南下，明晨臺北低溫 8 度，養殖業者注意防寒。」", "cold"], ["「鋒面滯留，北到南連日降雨，山區慎防土石流。」", "meiyu"], ["「中心氣壓 940 百帕，暴風圈明晨觸陸，請勿到海邊觀浪。」", "typhoon"], ["「高溫 36 度，紫外線過量，午後山區有雷陣雨。」", "summer"]];
+    let k = "cold", qi = 0, qs = shuffle(NEWS), ok = 0;
+    el.innerHTML = `<div class="lab ix"><h3>四張常考的地面天氣圖</h3>${chips(Object.keys(MAPS).map(x => [x, MAPS[x][0]]), k, "wm")}<div class="stage wmstage"></div><div class="readout"></div>
+      <div class="label" style="margin-top:10px">新聞配對：這則新聞配哪一張圖？</div><div class="wq"></div></div>`;
+    const draw = () => { el.querySelector(".wmstage").innerHTML = E.wmap(k); out(el, `<b>${MAPS[k][0]}</b>：${MAPS[k][1]}`, "ok"); };
+    const wq = el.querySelector(".wq");
+    const ask = () => { if (qi >= qs.length) { wq.innerHTML = `<p class="readout ok">答對 ${ok}/${qs.length}。</p><button class="btn sm ghost" data-wr="1">再配一次</button>`; wq.querySelector("[data-wr]").onclick = () => { qs = shuffle(NEWS); qi = 0; ok = 0; ask(); }; return; }
+      wq.innerHTML = `<p>${qs[qi][0]}</p><div class="chips">${Object.keys(MAPS).map(x => `<button class="chip" data-wa="${x}">${MAPS[x][0]}</button>`).join("")}</div><p class="qfb"></p>`;
+      wq.querySelectorAll("[data-wa]").forEach(b => b.onclick = () => { const right = b.dataset.wa === qs[qi][1]; if (right) ok++; k = qs[qi][1]; setPressed(el, "wm", k); draw(); wq.querySelector(".qfb").innerHTML = (right ? "✓ 對！" : `✗ 應該是「${MAPS[qs[qi][1]][0]}」，上面已經換成那張圖。`) + ` <button class="btn sm" data-wn="1">下一則</button>`; wq.querySelectorAll("[data-wa]").forEach(x => x.disabled = true); wq.querySelector("[data-wn]").onclick = () => { qi++; ask(); }; }); };
+    el.querySelectorAll("[data-wm]").forEach(b => b.onclick = () => { k = b.dataset.wm; setPressed(el, "wm", k); draw(); });
+    draw(); ask();
+  };
+
+  // 5. 氣候圖：自動計算＋猜城市
+  AX.climate = el => {
+    const C = window.CLIM, keys = Object.keys(C);
+    let k = "kh", mode = "see", guess = null;
+    el.innerHTML = `<div class="lab ix"><h3>氣候圖計算機：選城市，自動算給你看</h3>${chips([["see", "看數據"], ["guess", "猜城市"]], mode, "cm")}<div class="cc"></div><div class="stage cstage"></div><div class="readout"></div><div class="cg"></div></div>`;
+    const stat = c => { const T = C[c][1], R = C[c][2], mx = Math.max(...T), mn = Math.min(...T), sum = R.reduce((a, b) => a + b, 0), sh = R.slice(4, 10).reduce((a, b) => a + b, 0);
+      return { avg: (T.reduce((a, b) => a + b, 0) / 12).toFixed(1), mx, mn, mxm: T.indexOf(mx) + 1, mnm: T.indexOf(mn) + 1, diff: (mx - mn).toFixed(1), sum: Math.round(sum), sh: Math.round(sh * 100 / sum) }; };
+    const draw = () => {
+      const cc = el.querySelector(".cc"), cg = el.querySelector(".cg");
+      if (mode === "see") {
+        cc.innerHTML = chips(keys.map(x => [x, C[x][0]]), k, "cy"); cg.innerHTML = "";
+        cc.querySelectorAll("[data-cy]").forEach(b => b.onclick = () => { k = b.dataset.cy; draw(); });
+        el.querySelector(".cstage").innerHTML = E.climSVG(k); const s = stat(k);
+        out(el, `<b>${C[k][0]}</b>　年均溫 <b>${s.avg}℃</b>（12 個月平均）｜最暖 ${s.mxm} 月 ${s.mx}℃、最冷 ${s.mnm} 月 ${s.mn}℃ → 年溫差 <b>${s.mx} － ${s.mn} ＝ ${s.diff}℃</b>｜年降水量 <b>${s.sum} mm</b>｜夏半年（5～10 月）占 <b>${s.sh}%</b>${s.sh >= 80 ? "→夏雨冬乾（南部）" : s.sh < 65 ? "→全年有雨（北部、冬季迎東北季風）" : ""}`, "ok");
+      } else {
+        cc.innerHTML = ""; if (!guess) { guess = keys[Math.floor(Math.random() * keys.length)]; }
+        el.querySelector(".cstage").innerHTML = E.climSVG(guess, { hide: 1, lab: "？" });
+        const opts = shuffle([guess, ...shuffle(keys.filter(x => x !== guess)).slice(0, 3)]);
+        out(el, "這張氣候圖是哪個城市？看冬季（1、2、12 月）的雨和 1 月的氣溫。");
+        cg.innerHTML = `<div class="chips">${opts.map(x => `<button class="chip" data-g="${x}">${C[x][0]}</button>`).join("")}</div>`;
+        cg.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { const right = b.dataset.g === guess, s = stat(guess);
+          out(el, `${right ? "✓ 對！" : "✗ 答案是<b>" + C[guess][0] + "</b>。"}1 月 ${C[guess][1][0]}℃、年溫差 ${s.diff}℃、夏半年雨量占 ${s.sh}%。` + `<button class="btn sm" data-gn="1" style="margin-left:8px">再猜一張</button>`, right ? "ok" : "bad");
+          cg.querySelectorAll("[data-g]").forEach(x => x.disabled = true); el.querySelector("[data-gn]").onclick = () => { guess = null; draw(); }; });
+      }
+    };
+    el.querySelectorAll("[data-cm]").forEach(b => b.onclick = () => { mode = b.dataset.cm; setPressed(el, "cm", mode); guess = null; draw(); });
+    draw();
+  };
+
+  // 6. 1 月／7 月氣溫分布
+  const CITY = { kl: ["基隆", 121.74, 25.13], tp: ["臺北", 121.52, 25.04], yl: ["宜蘭", 121.75, 24.75], tc: ["臺中", 120.68, 24.15], hl: ["花蓮", 121.60, 23.98], kh: ["高雄", 120.31, 22.63], hc: ["恆春", 120.74, 22.0], ys: ["玉山", 120.96, 23.49] };
+  const bigArrow = (x1, y1, x2, y2, c) => { const a = Math.atan2(y2 - y1, x2 - x1), L = Math.hypot(x2 - x1, y2 - y1), w = 7, h = 22; const R = (x, y) => [x1 + x * Math.cos(a) - y * Math.sin(a), y1 + x * Math.sin(a) + y * Math.cos(a)].map(v => v.toFixed(1)).join(' '); return `<path d="M${R(0, -w)}L${R(L - h, -w)}L${R(L - h, -w * 2.4)}L${R(L, 0)}L${R(L - h, w * 2.4)}L${R(L - h, w)}L${R(0, w)}Z" style="fill:${c};opacity:.85"/>`; };
+  const islandSvg = extra => `<svg viewBox="-50 0 390 490" style="max-width:360px"><rect x="-50" width="390" height="490" style="fill:${G.SEA}"/>${extra}</svg>`;
+  AX.tempmap = el => {
+    const TT = { 1: { kl: 16.4, tp: 16.1, yl: 16.3, tc: 16.6, hl: 18.0, kh: 19.7, hc: 20.8, ys: -1.5 }, 7: { kl: 29.2, tp: 29.6, yl: 28.8, tc: 28.9, hl: 28.7, kh: 29.4, hc: 28.4, ys: 7.6 } };
+    let m = 1;
+    el.innerHTML = `<div class="lab ix"><h3>1 月 vs 7 月：臺灣的氣溫分布</h3>${chips([["1", "1 月（冬）"], ["7", "7 月（夏）"]], "1", "tm")}<div class="stage tstage"></div><div class="readout"></div></div>`;
+    const draw = () => {
+      const P = G.P1, grad = m === 1 ? `<linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8EC3EA"/><stop offset="1" stop-color="#F6CF7A"/></linearGradient>` : `<linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2A65A"/><stop offset="1" stop-color="#F09550"/></linearGradient>`;
+      let s = `<defs>${grad}</defs>` + G.island(P).replace(/fill:[^;]+;/, "fill:url(#tg);");
+      Object.values(G.MT).forEach(mt => s += `<path d="${G.smooth(mt.pts.map(p => P(p[0], p[1])), false)}" style="fill:none;stroke:${m === 1 ? "#2F5DA8" : "#7FBF6A"};stroke-width:16;stroke-linecap:round;opacity:.75"/>`);
+      Object.keys(CITY).forEach(c => { const [n, lo, la] = CITY[c], [x, y] = P(lo, la); s += `<g class="city" data-c="${c}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="9" style="fill:transparent"/><circle cx="${x}" cy="${y}" r="4.5" style="fill:var(--ink)"/><text x="${x + (lo > 121.3 ? 8 : -8)}" y="${y + 5}" text-anchor="${lo > 121.3 ? "start" : "end"}" style="font-size:15px;font-weight:700;fill:var(--ink)">${n} ${TT[m][c]}℃</text></g>`; });
+      el.querySelector(".tstage").innerHTML = islandSvg(s);
+      el.querySelectorAll(".city").forEach(g => g.onclick = () => { const c = g.dataset.c; out(el, `<b>${CITY[c][0]}</b> ${m} 月均溫約 <b>${TT[m][c]}℃</b>。` + (c === "ys" ? "高度愈高愈冷（玉山 3952 公尺）：冬季會下雪、夏季涼爽。" : c === "tp" && m === 7 ? "臺北是盆地，地勢封閉不易散熱，夏季特別悶熱。" : c === "hc" && m === 1 ? "恆春緯度最低，冬溫最高（冬溫南高北低）。" : ""), "ok"); });
+      out(el, m === 1 ? "冬季（1 月）：平地<b>南高北低</b>（恆春 20.8℃ vs 臺北 16.1℃，差 4.7℃），主要受<b>緯度</b>影響；山地（藍色）冬寒冷。點城市看說明。" : "夏季（7 月）：全臺平地都約 28～30℃，<b>南北差異小</b>；山地（綠色）涼爽、盆地（臺北）悶熱，主要受<b>地形</b>影響。點城市看說明。", "ok");
+    };
+    el.querySelectorAll("[data-tm]").forEach(b => b.onclick = () => { m = +b.dataset.tm; setPressed(el, "tm", b.dataset.tm); draw(); });
+    draw();
+  };
+
+  // 7. 季風：冬季／夏季，迎風背風
+  AX.monsoon = el => {
+    const INFO = {
+      w: { kl: "迎東北季風：陰雨溼冷（雨都、地形雨）", tp: "溼冷、陰天多（除溼機賣最好）", yl: "迎風面，冬季也多雨", tc: "背風側：晴朗乾燥，風弱，空汙不易擴散", hl: "沿海偶有雨", kh: "背風側：晴朗少雨，進入乾季", hc: "緯度最低、冬溫最高；背風側少雨（落山風強）", ys: "高山寒冷，遇寒流可能下雪" },
+      s: { kl: "西南季風的背風側，雨比高雄少（但有颱風、午後雷陣雨）", tp: "盆地悶熱，午後雷陣雨", yl: "颱風常帶來豪雨", tc: "迎西南季風，午後雷陣雨多", hl: "颱風常從東部登陸", kh: "迎西南季風：雨季（梅雨、颱風、雷陣雨）", hc: "雨季，雨量集中夏季", ys: "高山涼爽，避暑" } };
+    let sea = "w";
+    el.innerHTML = `<div class="lab ix"><h3>季風怎麼吹？哪裡下雨？</h3>${chips([["w", "冬季：東北季風"], ["s", "夏季：西南季風"]], sea, "ms")}<div class="stage mstage"></div><div class="readout"></div></div>`;
+    const draw = () => {
+      const P = G.P1; let s = G.island(P);
+      Object.values(G.MT).forEach(mt => s += G.mtShape(P, mt, 5));
+      if (sea === "w") s += `<path d="M150 24L338 24L338 220L230 200L200 120Z" style="fill:var(--blue);opacity:.14"/>` + bigArrow(334, 34, 262, 96, "var(--blue)") + bigArrow(336, 130, 268, 184, "var(--blue)") + `<text x="196" y="18" style="font-size:13px;font-weight:700;fill:var(--blue)">東北季風（經東海）</text><text x="-46" y="300" style="font-size:13px;fill:var(--ink2)">中南部：背風側</text><text x="-46" y="318" style="font-size:13px;fill:var(--ink2)">晴朗乾燥</text>`;
+      else s += `<path d="M-50 300L-50 490L150 490L170 380L120 260Z" style="fill:var(--red);opacity:.12"/>` + bigArrow(-44, 476, 34, 404, "var(--red)") + bigArrow(-44, 390, 34, 322, "var(--red)") + `<text x="-46" y="488" style="font-size:13px;font-weight:700;fill:var(--red)">西南季風（經南海）</text><text x="180" y="40" style="font-size:13px;fill:var(--ink2)">東北部：背風側</text>`;
+      Object.keys(CITY).forEach(c => { const [n, lo, la] = CITY[c], [x, y] = P(lo, la); s += `<g class="city" data-c="${c}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="10" style="fill:transparent"/><circle cx="${x}" cy="${y}" r="4.5" style="fill:var(--ink)"/><text x="${x + (lo > 121.3 ? 8 : -8)}" y="${y + 5}" text-anchor="${lo > 121.3 ? "start" : "end"}" style="font-size:15px;font-weight:700">${n}</text></g>`; });
+      el.querySelector(".mstage").innerHTML = islandSvg(s);
+      el.querySelectorAll(".city").forEach(g => g.onclick = () => out(el, `<b>${CITY[g.dataset.c][0]}（${sea === "w" ? "冬" : "夏"}）</b>：${INFO[sea][g.dataset.c]}`, "ok"));
+      out(el, sea === "w" ? "冬季東北季風挾帶東海水氣，<b>北部、東北部迎風</b>→溼冷多雨；中南部在<b>背風側</b>→乾季。點城市看天氣。" : "夏季西南季風挾帶南海水氣，<b>西南部迎風</b>→雨季；加上梅雨、颱風、午後雷陣雨，全臺都是雨季。點城市看天氣。", "ok");
+    };
+    el.querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { sea = b.dataset.ms; setPressed(el, "ms", sea); draw(); });
+    draw();
+  };
+
+  // 8. 集水區、流域、分水嶺
+  AX.catch = el => {
+    const BASIN = [[20, 120], [40, 50], [110, 20], [200, 30], [280, 60], [330, 110], [345, 130], [320, 170], [250, 210], [150, 222], [60, 200]];
+    const MAIN = [[40, 120], [100, 115], [170, 125], [240, 120], [300, 128], [345, 130]];
+    const TR = [[[80, 40], [95, 80], [100, 115]], [[190, 40], [180, 85], [170, 125]], [[150, 205], [160, 165], [170, 125]], [[270, 70], [260, 100], [240, 120]], [[280, 195], [290, 160], [300, 128]]];
+    const AREA = { 甲: [[150, 40], [200, 30], [222, 48], [206, 76], [184, 74], [160, 70], [150, 55]], 乙: [[20, 120], [40, 50], [110, 20], [200, 30], [225, 45], [218, 90], [208, 124], [214, 160], [196, 216], [150, 222], [60, 200]], 丙: BASIN };
+    const PTS = { 甲: [184, 72], 乙: [206, 123], 丙: [330, 129] };
+    let sel = "丙";
+    el.innerHTML = `<div class="lab ix"><h3>點一點：集水區有多大？</h3><p class="muted">點河上的甲、乙、丙，看水會流到這一點的範圍（集水區）。</p>
+      <div class="chips">${["甲", "乙", "丙"].map(p => `<button class="chip" data-cp="${p}">${p} 的集水區</button>`).join("")}<button class="chip" data-cp="sys">水系</button><button class="chip" data-cp="ridge">分水嶺</button></div><div class="stage"><svg viewBox="0 0 360 240" class="csvg"></svg></div><div class="readout"></div></div>`;
+    const svg = el.querySelector(".csvg"), sm = G.smooth;
+    const draw = () => {
+      let s = `<rect width="360" height="240" style="fill:#EFE8D4"/><rect x="346" width="14" height="240" style="fill:color-mix(in srgb,var(--blue) 40%,var(--sheet))"/><text x="352" y="20" style="font-size:11px;fill:var(--blue)">海</text>`;
+      if (AREA[sel]) s += `<path d="${sm(AREA[sel], true)}" style="fill:var(--blue);opacity:.22;stroke:var(--blue);stroke-width:1.5"/>`;
+      s += `<path d="${sm(BASIN, true)}" style="fill:none;stroke:#7A5C44;stroke-width:${sel === "ridge" ? 5 : 2};stroke-dasharray:7 5"/>`;
+      const rc = sel === "sys" ? "var(--red)" : "var(--blue)";
+      TR.forEach(t => s += `<path d="${sm(t, false)}" style="fill:none;stroke:${rc};stroke-width:2.2"/>`);
+      s += `<path d="${sm(MAIN, false)}" style="fill:none;stroke:${rc};stroke-width:4"/>`;
+      Object.keys(PTS).forEach(p => { const [x, y] = PTS[p]; s += `<g class="cpt" data-cp="${p}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="14" style="fill:transparent"/><circle cx="${x}" cy="${y}" r="6" style="fill:${p === sel ? "var(--red)" : "var(--sheet)"};stroke:var(--red);stroke-width:2.5"/><text x="${x + 2}" y="${y - 10}" style="font-size:16px;font-weight:700;fill:var(--red)">${p}</text></g>`; });
+      svg.innerHTML = s;
+      svg.querySelectorAll(".cpt").forEach(g => g.onclick = () => pick(g.dataset.cp));
+      const T = { 甲: "甲在一條支流的上游，只有它上面那一小塊的水會流到這裡：<b>集水區最小</b>、流量小。", 乙: "乙在主流中段，已經匯集了上游好幾條支流：集水區比甲大。", 丙: "丙在出海口附近，整片範圍的水都流到這裡：<b>集水區最大＝這條河的「流域」</b>，流量最大、汙染也最重。", sys: "紅色的主流＋所有支流＝<b>水系</b>。", ridge: "咖啡色虛線是山脊連線＝<b>分水嶺</b>：雨落在線內流進這條河，落在線外流進隔壁的河。" };
+      out(el, T[sel], "ok");
+    };
+    const pick = p => { sel = p; el.querySelectorAll("[data-cp]").forEach(b => b.tagName === "BUTTON" && b.setAttribute("aria-pressed", b.dataset.cp === p)); draw(); };
+    el.querySelectorAll("button[data-cp]").forEach(b => b.onclick = () => pick(b.dataset.cp));
+    pick("丙");
+  };
+
+  // 9. 荒溪型河川：月分滑桿
+  AX.flowmonth = el => {
+    const F = window.FLOWDATA, MS = ["", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+    el.innerHTML = `<div class="lab ix"><h3>拉月分：北部淡水河 vs 南部高屏溪</h3><div class="stage fstage"></div>
+      <label class="row">月分：<input type="range" min="1" max="12" value="1" class="fm" style="flex:1"><b class="fmv">1 月</b></label><div class="readout"></div></div>`;
+    const r = el.querySelector(".fm");
+    const scene = (x, v, name) => { const h = Math.max(4, v / 600 * 70); let s = `<rect x="${x}" y="20" width="160" height="110" style="fill:color-mix(in srgb,var(--blue) 6%,var(--sheet))"/><path d="M${x} 130L${x + 20} 70L${x + 140} 70L${x + 160} 130Z" style="fill:#CDBB92"/>`;
+      s += `<rect x="${x + 22}" y="${130 - h}" width="116" height="${h}" style="fill:color-mix(in srgb,var(--blue) 60%,var(--sheet))"/>`;
+      if (v < 60) for (let i = 0; i < 8; i++) s += `<ellipse cx="${x + 30 + i * 14}" cy="${126 - (i % 2) * 4}" rx="6" ry="4" style="fill:#9A8F82"/>`;
+      s += `<rect x="${x + 10}" y="58" width="140" height="10" style="fill:#8A8A8A"/>` + [0, 1, 2].map(i => `<rect x="${x + 38 + i * 38}" y="68" width="8" height="62" style="fill:#8A8A8A"/>`).join("");
+      return s + `<text x="${x + 80}" y="16" text-anchor="middle" style="font-size:13px;font-weight:700">${name}</text>`; };
+    const draw = () => {
+      const m = +r.value, a = F.dsh[m - 1], b = F.gp[m - 1];
+      let s = scene(10, a, "淡水河（北部）") + scene(190, b, "高屏溪（南部）");
+      const x0 = 30, w = 300 / 11, Y = v => 250 - v / 600 * 90;
+      s += `<line x1="${x0}" y1="250" x2="${x0 + 300}" y2="250" style="stroke:var(--ink2)"/>`;
+      [["dsh", "var(--green)"], ["gp", "var(--red)"]].forEach(([k, c]) => s += `<path d="M${F[k].map((v, i) => (x0 + i * w).toFixed(1) + " " + Y(v).toFixed(1)).join("L")}" style="fill:none;stroke:${c};stroke-width:2.5"/>`);
+      s += `<line x1="${x0 + (m - 1) * w}" y1="150" x2="${x0 + (m - 1) * w}" y2="252" style="stroke:var(--ink);stroke-dasharray:4 3"/>` + [1, 4, 7, 10, 12].map(i => `<text x="${x0 + (i - 1) * w}" y="266" text-anchor="middle" style="font-size:11px">${i}月</text>`).join("") + `<text x="${x0 + 300}" y="160" text-anchor="end" style="font-size:11px;fill:var(--green)">淡水河</text><text x="${x0 + 300}" y="174" text-anchor="end" style="font-size:11px;fill:var(--red)">高屏溪</text>`;
+      el.querySelector(".fstage").innerHTML = `<svg viewBox="0 0 360 272">${s}</svg>`; el.querySelector(".fmv").textContent = m + " 月";
+      const dry = b < 60;
+      out(el, `${m} 月：淡水河流量約 ${a}、高屏溪約 ${b}（立方公尺／秒）。` + (dry ? "高屏溪是<b>乾季</b>，河床礫石裸露、涓涓細流＝荒溪型河川；淡水河因為北部全年有雨，流量還是穩定。" : b > 300 ? "高屏溪進入<b>雨季</b>（梅雨、颱風、西南季風），河水滾滾，流量是乾季的好幾十倍。" : "季節轉換中。"), dry ? "bad" : "ok");
+    };
+    r.oninput = draw; draw();
+  };
+
+  // 10. 上游 vs 下游
+  AX.updown = el => {
+    el.innerHTML = `<div class="lab ix"><h3>沿著河往下走：上游和下游差在哪？</h3><div class="stage"><svg viewBox="0 0 360 160" class="usvg"></svg></div>
+      <label class="row">位置：<input type="range" min="0" max="100" value="10" class="ud" style="flex:1"></label><div class="tblwrap"><table class="kt utab"></table></div></div>`;
+    const r = el.querySelector(".ud"), svg = el.querySelector(".usvg");
+    const prof = x => 20 + 110 * Math.pow(x / 340, 0.45);
+    const draw = () => {
+      const v = +r.value, x = 10 + v * 3.3, y = prof(x);
+      let s = `<rect width="360" height="160" style="fill:color-mix(in srgb,var(--blue) 5%,var(--sheet))"/><path d="M0 160L0 20${Array.from({ length: 35 }, (_, i) => { const xx = i * 10 + 10; return `L${xx} ${prof(xx).toFixed(1)}`; }).join("")}L360 136L360 160Z" style="fill:#CDBB92"/><rect x="330" y="134" width="30" height="26" style="fill:color-mix(in srgb,var(--blue) 45%,var(--sheet))"/>`;
+      s += `<path d="M0 22${Array.from({ length: 35 }, (_, i) => { const xx = i * 10 + 10; return `L${xx} ${(prof(xx) + 2).toFixed(1)}`; }).join("")}" style="fill:none;stroke:var(--blue);stroke-width:${2 + v / 20}"/>`;
+      s += `<circle cx="${x}" cy="${y}" r="7" style="fill:var(--red)"/><text x="20" y="14" style="font-size:12px">上游（山區）</text><text x="350" y="128" text-anchor="end" style="font-size:12px">下游（出海口）</text>`;
+      svg.innerHTML = s;
+      const up = v < 50, f = (a, b) => up ? `<b>${a}</b>` : `<b>${b}</b>`;
+      el.querySelector(".utab").innerHTML = `<tr><th>項目</th><th>現在的位置（${up ? "偏上游" : "偏下游"}）</th></tr>` + [["地勢", f("較高", "較低")], ["流速", f("較快", "較慢")], ["作用力", f("侵蝕較旺（切出 V 形谷）", "堆積較旺（沖積平原、三角洲）")], ["流量", f("較小", "較大")], ["集水區", f("範圍較小", "範圍較大")], ["汙染程度", f("較低", "較高（上游汙染一路匯集）")]].map(r2 => `<tr><td>${r2[0]}</td><td>${r2[1]}</td></tr>`).join("");
+    };
+    r.oninput = draw; draw();
+  };
+
+  // 11. 時區計算機（第 1 課）
+  AX.tz = el => {
+    const CITIES = [["東京", 9, "135°E"], ["新加坡", 7, "105°E"], ["倫敦", 0, "0°"], ["雪梨", 10, "150°E"], ["紐約", -5, "75°W"], ["休士頓", -6, "90°W"], ["洛杉磯", -8, "120°W"], ["杜拜", 4, "60°E"]];
+    let ci = 5;
+    el.innerHTML = `<div class="lab ix"><h3>時區計算機（臺灣＝東 8 區，120°E）</h3><div class="chips">${CITIES.map((c, i) => `<button class="chip" data-tc="${i}" aria-pressed="${i === ci}">${c[0]}</button>`).join("")}</div>
+      <label class="row">臺灣時間：<input type="range" min="0" max="23" value="8" class="th" style="flex:1"><b class="thv"></b></label><div class="readout"></div>
+      <div class="row" style="margin-top:8px"><button class="btn sm red" data-tq="1">出一題考我</button></div><div class="tqz"></div></div>`;
+    const r = el.querySelector(".th");
+    const fmt = h => { const ap = h < 12 ? (h < 6 ? "凌晨" : "上午") : (h < 18 ? "下午" : "晚上"); const hh = h % 12 === 0 ? 12 : h % 12; return `${ap} ${hh} 點`; };
+    const calc = (h, z) => { let t = h + (z - 8), day = 0; while (t < 0) { t += 24; day--; } while (t >= 24) { t -= 24; day++; } return [t, day]; };
+    const draw = () => { const h = +r.value, c = CITIES[ci], [t, day] = calc(h, c[1]); el.querySelector(".thv").textContent = fmt(h);
+      const z = c[1] >= 0 ? `東 ${c[1]} 區` : `西 ${-c[1]} 區`, d = 8 - c[1];
+      out(el, `${c[0]}（${c[2]}，${z}）：中央經線 ÷ 15 ＝ ${Math.abs(c[1])}，和臺灣差 <b>${Math.abs(d)} 小時</b>（${d > 0 ? "比臺灣慢" : d < 0 ? "比臺灣快" : "相同"}）。<br>臺灣 ${fmt(h)} → ${c[0]} <b>${day < 0 ? "前一天" : day > 0 ? "隔天" : "同一天"} ${fmt(t)}</b>`, "ok"); };
+    el.querySelectorAll("[data-tc]").forEach(b => b.onclick = () => { ci = +b.dataset.tc; setPressed(el, "tc", b.dataset.tc); draw(); });
+    r.oninput = draw;
+    el.querySelector("[data-tq]").onclick = () => {
+      const c = CITIES[Math.floor(Math.random() * CITIES.length)], h = Math.floor(Math.random() * 24), [t, day] = calc(h, c[1]);
+      const ans = `${day < 0 ? "前一天" : day > 0 ? "隔天" : "同一天"} ${fmt(t)}`, wrongs = new Set();
+      [calc(h, -c[1] + 16), calc(h, c[1] + 1), calc(h, c[1] - 1), calc(h, c[1] + 2)].forEach(([t2, d2]) => { const s = `${d2 < 0 ? "前一天" : d2 > 0 ? "隔天" : "同一天"} ${fmt(t2)}`; if (s !== ans) wrongs.add(s); });
+      const opts = shuffle([ans, ...[...wrongs].slice(0, 3)]), qz = el.querySelector(".tqz");
+      qz.innerHTML = `<p style="margin-top:8px">臺灣 <b>${fmt(h)}</b> 時，${c[0]}（${c[2]}）是幾點？</p><div class="chips">${opts.map(o => `<button class="chip" data-ta="${o}">${o}</button>`).join("")}</div><p class="qfb"></p>`;
+      qz.querySelectorAll("[data-ta]").forEach(b => b.onclick = () => { const right = b.dataset.ta === ans; qz.querySelector(".qfb").innerHTML = right ? "✓ 對！" : `✗ 答案是 <b>${ans}</b>（差 ${Math.abs(8 - c[1])} 小時，${8 - c[1] > 0 ? "往回減" : "往後加"}）。`; qz.querySelectorAll("[data-ta]").forEach(x => x.disabled = true); });
+    };
+    draw();
+  };
+
+  // 12. 比例尺計算（第 1 課）
+  AX.scale = el => {
+    const SC = [5000, 25000, 50000, 100000, 500000];
+    let si = 1;
+    el.innerHTML = `<div class="lab ix"><h3>比例尺計算機</h3><div class="chips">${SC.map((s, i) => `<button class="chip" data-sc="${i}" aria-pressed="${i === si}">1：${s.toLocaleString()}</button>`).join("")}</div>
+      <label class="row">圖上距離：<input type="range" min="1" max="10" value="4" class="sd" style="flex:1"><b class="sdv"></b></label><div class="readout"></div>
+      <div class="row" style="margin-top:8px"><button class="btn sm red" data-sq="1">出一題考我</button></div><div class="sqz"></div></div>`;
+    const r = el.querySelector(".sd");
+    const real = (cm, s) => { const c = cm * s, m = c / 100; return m >= 1000 ? `${m / 1000} 公里` : `${m} 公尺`; };
+    const draw = () => { const cm = +r.value, s = SC[si]; el.querySelector(".sdv").textContent = cm + " 公分";
+      out(el, `${cm} 公分 × ${s.toLocaleString()} ＝ <b>${(cm * s).toLocaleString()} 公分</b> ＝ ${(cm * s / 100).toLocaleString()} 公尺 ＝ <b>${real(cm, s)}</b>。<br>${si <= 1 ? "分母小＝<b>大比例尺</b>：範圍小、內容詳細。" : si >= 3 ? "分母大＝<b>小比例尺</b>：範圍大、內容簡略。" : ""}`, "ok"); };
+    el.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => { si = +b.dataset.sc; setPressed(el, "sc", b.dataset.sc); draw(); });
+    r.oninput = draw;
+    el.querySelector("[data-sq]").onclick = () => {
+      const s = SC[Math.floor(Math.random() * SC.length)], cm = 1 + Math.floor(Math.random() * 9), ans = real(cm, s);
+      const opts = shuffle([ans, real(cm, s * 10), real(cm, s / 10), real(cm * 10, s)].filter((v, i, a) => a.indexOf(v) === i)), qz = el.querySelector(".sqz");
+      qz.innerHTML = `<p style="margin-top:8px">比例尺 1：${s.toLocaleString()} 的地圖上量得 ${cm} 公分，實際距離是？</p><div class="chips">${opts.map(o => `<button class="chip" data-sa="${o}">${o}</button>`).join("")}</div><p class="qfb"></p>`;
+      qz.querySelectorAll("[data-sa]").forEach(b => b.onclick = () => { const right = b.dataset.sa === ans; qz.querySelector(".qfb").innerHTML = right ? "✓ 對！" : `✗ ${cm} × ${s.toLocaleString()} ＝ ${(cm * s).toLocaleString()} 公分 ＝ <b>${ans}</b>。`; qz.querySelectorAll("[data-sa]").forEach(x => x.disabled = true); });
+    };
+    draw();
+  };
+
+  /* ---------- 期末出題風格破解 ---------- */
+  window.WTIPS2 = `<div class="sheet"><h3>期末考怎麼拿 90 分（照蘇老師的出題習慣）</h3>
+    <ul class="sumlist"><li><b>題型配分</b>：單選 32 題＋題組 6 題＋閱讀素養 4 題（每題 2 分）＋填圖 16 格（每格 1 分）。第 5～6 課約七成、全冊約三成。</li>
+    <li><b>填圖 16 分</b>：九條河川、五座水庫＋集集攔河堰、氣候圖名詞、天氣圖符號——用「河川與水庫」動畫背到全對，再寫紙本填圖卷。</li>
+    <li><b>計算題</b>：年溫差（注意負數）、比例尺、時區。用「氣候圖計算機」「時區計算機」「比例尺計算機」各練 5 題。</li>
+    <li><b>情境題</b>：新聞＋日期 → 先判斷季節，再想季風方向、迎風背風；臺中情境（大甲溪、德基水庫、冬季空汙）很可能出現。</li>
+    <li><b>否定題</b>：看到「不、錯誤、不屬於」先圈起來，選完再讀一次題目。</li>
+    <li><b>閱讀素養</b>：先看問題再讀文章；答案通常是文章裡現象背後的「原因」（例：西南氣流→迎風坡豪雨）。</li></ul></div>`;
+})();
+
+</script>
 <script src="../shared/cloud-sync.js"></script>
 <script>
 !function () {
 "use strict";
 /* ========== 資料 ========== */
-const EXAM = new Date(2026, 11, 1), EXAM_TXT = "12/1（二）";
-const REL = "g2", REL_TXT = "11/27 更新";
+const EXAM = new Date(2027, 0, 18), EXAM_TXT = "1/18（一）";
+const REL = "g3", REL_TXT = "12/6 更新";
 const MASTER_N = 3; // 地理是弱科：錯題累計答對 3 次才算熟練（答錯不歸零，數字只會往下減）
 const okw = x => x.okw != null ? x.okw : (x.streak || 0);
 const KEY2 = "yf_geo_v2", KEY1 = "yf_geo_v1";
 const REASONS = ["觀念不懂", "記憶不牢", "題意誤讀", "粗心"];
 const B3 = window.BANK3 || [], B4 = window.BANK4G || [], WB = window.BANKW || [];
+const B5 = window.BANK5 || [], B6 = window.BANK6 || [], BR = window.BANKR || [], BX = window.BANKX || [];
+const T3 = window.TYPES3 || [], T4 = window.TYPES4G || [], T5 = window.TYPES5 || [], T6 = window.TYPES6 || [], TR = window.TYPESR || [];
+const FINAL = ["5", "6", "R", "3", "4"];
 const UNITS = {
-  "3": { id: "3", name: "第3課 臺灣的地形", sub: "第 3 課 臺灣的地形（講義 p.29～40）", types: window.TYPES3 || [], bank: B3, gate: true },
-  "4": { id: "4", name: "第4課 臺灣的海域", sub: "第 4 課 臺灣的海域（講義 p.41～50）", types: window.TYPES4G || [], bank: B4, gate: true },
-  "W": { id: "W", name: "華盛頓模擬卷", sub: "照第一次段考的出題方式：單選＋題組＋閱讀素養＋填圖，共 100 分（範圍第 3～4 課）", mid: true, free: true, secs: ["3", "4"], types: [...(window.TYPES3 || []), ...(window.TYPES4G || [])], bank: [...WB, ...B3, ...B4], gate: true },
-  "M": { id: "M", name: "期中考（12/1）", sub: "第二次段考｜範圍第 3～4 課（講義 p.29～54）", mid: true, secs: ["3", "4"], types: [...(window.TYPES3 || []), ...(window.TYPES4G || [])], bank: [...B3, ...B4], gate: true }
+  "5": { id: "5", name: "第5課 臺灣的氣候", sub: "第 5 課 臺灣的氣候（講義 p.55～66）｜期末考主範圍", types: T5, bank: B5, gate: true, main: 1 },
+  "6": { id: "6", name: "第6課 臺灣的水文", sub: "第 6 課 臺灣的水文（講義 p.67～77）｜期末考主範圍", types: T6, bank: B6, gate: true, main: 1 },
+  "R": { id: "R", name: "全冊複習：第1～2課", sub: "第 1 課 位置、地圖與座標系統＋第 2 課 位置對臺灣的影響（期末考約占 15%）", types: TR, bank: BR, gate: true },
+  "3": { id: "3", name: "全冊複習：第3課 地形", sub: "第 3 課 臺灣的地形（講義 p.29～40）｜第二次段考考過，期末再複習", types: T3, bank: B3, gate: true },
+  "4": { id: "4", name: "全冊複習：第4課 海域", sub: "第 4 課 臺灣的海域（講義 p.41～50）｜第二次段考考過，期末再複習", types: T4, bank: B4, gate: true },
+  "X": { id: "X", name: "期末華盛頓模擬卷", sub: "照華盛頓段考格式：單選＋題組＋閱讀素養＋填圖，共 100 分（第 5～6 課約 70%、全冊約 30%）", mid: true, free: true, secs: FINAL, types: [...T5, ...T6, ...TR, ...T3, ...T4], bank: [...B5, ...B6, ...BR, ...B3, ...B4, ...BX], gate: true, rangeTxt: "第 5～6 課約 70%、全冊約 30%" },
+  "F": { id: "F", name: "期末考（1/18）", sub: "第三次段考｜第 5～6 課 70%＋全冊 30%", mid: true, secs: FINAL, need: ["5", "6"], wt: { "5": 18, "6": 17, "R": 5, "3": 5, "4": 5 }, stair: "第 5、6 課題型練習", lockTxt: "第 5、6 課", rangeTxt: "第 5、6 課約 70%（35 題）＋全冊複習約 30%（15 題）", types: [...T5, ...T6, ...TR, ...T3, ...T4], bank: [...B5, ...B6, ...BR, ...B3, ...B4], gate: true },
+  "W": { id: "W", name: "第二次段考：華盛頓模擬卷", sub: "（第二次段考用，已考完）第 3～4 課華盛頓模擬卷，紀錄保留", mid: true, free: true, secs: ["3", "4"], types: [...T3, ...T4], bank: [...WB, ...B3, ...B4], gate: true, rangeTxt: "第 3～4 課" },
+  "M": { id: "M", name: "第二次段考：期中考模擬", sub: "（第二次段考用，已考完）範圍第 3～4 課，紀錄保留", mid: true, secs: ["3", "4"], types: [...T3, ...T4], bank: [...B3, ...B4], gate: true, rangeTxt: "第 3、4 課" }
 };
-const Q = {}; [...B3, ...B4, ...WB].forEach(q => Q[q.id] = q);
+const ORDER = ["5", "6", "R", "3", "4", "X", "F", "W", "M"];
+const PK = { "5": [10, 6], "6": [10, 6] };       // 第 5、6 課：主題型 10 題、次題型 6 題；全冊複習每型 3／2 題
+const Q = {}; [...B3, ...B4, ...WB, ...B5, ...B6, ...BR, ...BX].forEach(q => Q[q.id] = q);
 const TYPE = {}; Object.values(UNITS).filter(u => !u.mid).forEach(u => u.types.forEach((t, i) => TYPE[t.id] = Object.assign(t, { u: u.id, i })));
 
-/* ========== 每日計畫（地理週末每天約 60 分鐘；平日寫紙本） ========== */
+/* ========== 週末計畫（只排週六、週日；週五休息；地理每天約 60 分鐘） ========== */
 const BUDGET = 60;
 const PLAN = {
-  "2026-11-28": { title: "第 3 課圖解＋題型練習", tasks: [
-    { t: "第 3 課：看「地形分布圖」動畫（平原盆地、台地丘陵），用「自己背」背到全對", min: 10, u: "3", learn: "N3" },
-    { t: "第 3 課：看「等高線判讀」動畫", min: 6, u: "3", learn: "N5" },
-    { t: "第 3 課：題型練習（8 個題型，講義錯題優先）", min: 34, u: "3", pack: 1 },
-    { t: "第 4 課：看「離島」動畫，分清楚馬祖在北、金門在南", min: 10, u: "4", learn: "K6" }] },
-  "2026-11-29": { title: "第 4 課練習＋華盛頓模擬卷第 1 回", tasks: [
-    { t: "第 4 課：題型練習（7 個題型，講義錯題優先）", min: 30, u: "4", pack: 1 },
-    { t: "華盛頓模擬卷第 1 回：照第一次段考格式，限時 45 分鐘，不看筆記", min: 45, u: "W", w: 1 }] },
-  "2026-11-30": { title: "考前：模擬卷錯題＋第 2 回", tasks: [
-    { t: "華盛頓模擬卷：先把第 1 回錯的題型練到會，再考第 2 回（換新題目）", min: 60, u: "W", w: 2 }] }
+  "2026-12-06": { title: "第 5 課：天氣因子、三種降水、氣壓與風", tasks: [
+    { t: "看「三種降水」動畫，做完下面的小測驗", min: 8, u: "5", learn: "C2" },
+    { t: "看「高低氣壓」動畫，玩「風向判讀練習」答對 8 題", min: 10, u: "5", learn: "C3" },
+    { t: "題型練習：天氣因子、降水類型、氣壓與風", min: 42, u: "5", packT: ["G5T1", "G5T2", "G5T3"] }] },
+  "2026-12-12": { title: "第 5 課：天氣圖、氣候圖計算", tasks: [
+    { t: "看「天氣圖符號」動畫＋新聞配對", min: 10, u: "5", learn: "C4" },
+    { t: "用「氣候圖計算機」看 4 個城市，再玩「猜城市」", min: 10, u: "5", learn: "C5" },
+    { t: "題型練習：天氣圖判讀、氣候圖計算", min: 40, u: "5", packT: ["G5T4", "G5T5"] }] },
+  "2026-12-13": { title: "第 5 課：臺灣氣溫降水分布、氣象災害", tasks: [
+    { t: "切換 1 月／7 月氣溫圖、冬季／夏季季風圖，點每個城市", min: 10, u: "5", learn: "C6" },
+    { t: "看「氣象災害月曆」動畫，用自己背背到全對", min: 5, u: "5", learn: "C7" },
+    { t: "題型練習：氣溫降水分布、氣象災害", min: 45, u: "5", packT: ["G5T6", "G5T7"] }] },
+  "2026-12-19": { title: "第 5 課單元測驗＋第 6 課開始", tasks: [
+    { t: "第 5 課單元測驗（50 題，限時 45 分鐘）", min: 45, u: "5", qz: 1 },
+    { t: "第 6 課：看「水循環」動畫", min: 5, u: "6", learn: "H1" },
+    { t: "第 6 課：多雨的缺水國", min: 10, u: "6", learn: "H2" }] },
+  "2026-12-20": { title: "第 5 課錯題＋第 6 課河川與水庫", tasks: [
+    { t: "第 5 課：單元測驗錯的題型練到全對（沒錯就跳過）", min: 15, u: "5", fix: 1 },
+    { t: "第 6 課：拉「荒溪型河川」月分滑桿；用「河川與水庫」動畫自己背到全對", min: 15, u: "6", learn: "H4" },
+    { t: "題型練習：水循環、水資源、河川特徵、河川與水庫", min: 30, u: "6", packT: ["G6T1", "G6T2", "G6T3", "G6T4"] }] },
+  "2026-12-26": { title: "第 6 課：集水區、上下游、開發與保育", tasks: [
+    { t: "玩「集水區」互動圖（點甲乙丙）和「上游下游」滑桿", min: 10, u: "6", learn: "H5" },
+    { t: "看「水資源的開發與保育」", min: 5, u: "6", learn: "H6" },
+    { t: "題型練習：水系與集水區、開發與保育", min: 45, u: "6", packT: ["G6T5", "G6T6"] }] },
+  "2026-12-27": { title: "第 6 課單元測驗", tasks: [
+    { t: "第 6 課單元測驗（50 題，限時 45 分鐘）", min: 45, u: "6", qz: 1 },
+    { t: "第 6 課：錯的題型練到全對", min: 15, u: "6", fix: 1 }] },
+  "2027-01-02": { title: "全冊複習：第 1～2 課", tasks: [
+    { t: "用「比例尺計算機」「時區計算機」各答對 5 題", min: 15, u: "R", learn: "P4" },
+    { t: "全冊複習題型練習（第 1～2 課，7 個題型）", min: 25, u: "R", pack: 1 },
+    { t: "第 3 課：錯題本還沒熟練的題目做完", min: 20, u: "3", book: 1 }] },
+  "2027-01-03": { title: "全冊複習：第 3～4 課＋填圖", tasks: [
+    { t: "第 4 課：錯題本還沒熟練的題目做完", min: 20, u: "4", book: 1 },
+    { t: "第 5 課：錯題本還沒熟練的題目", min: 20, u: "5", book: 1 },
+    { t: "第 6 課：錯題本還沒熟練的題目", min: 20, u: "6", book: 1 }] },
+  "2027-01-09": { title: "期末華盛頓模擬卷第 1 回", tasks: [
+    { t: "期末華盛頓模擬卷第 1 回：限時 45 分鐘，不看筆記", min: 45, u: "X", qz: 1 },
+    { t: "看「期末考怎麼拿 90 分」和錯題詳解", min: 15, u: "X", fix: 1 }] },
+  "2027-01-10": { title: "模擬卷錯題＋第 2 回", tasks: [
+    { t: "第 1 回錯的題型練到全對，再考第 2 回（換新題目）", min: 60, u: "X", qz: 2 }] },
+  "2027-01-16": { title: "期末考模擬", tasks: [
+    { t: "期末考模擬 50 題（第 5～6 課 70%、全冊 30%）", min: 45, u: "F", qz: 1 },
+    { t: "錯的題型練到全對", min: 15, u: "F", fix: 1 }] },
+  "2027-01-17": { title: "考前一天：重點整理＋錯題本", tasks: [
+    { t: "看期末考重點整理（每個題型的判斷關鍵和陷阱）", min: 20, u: "F", learn: "SUM" },
+    { t: "第 5 課錯題本清空", min: 20, u: "5", book: 1 },
+    { t: "第 6 課錯題本清空", min: 20, u: "6", book: 1 }] }
 };
-const SHEET_TXT = "紙本：臺灣地形與離島填圖（印出來寫，寫完對答案，錯的字訂正 3 次）";
+const SHEET_TXT = "紙本：河川、水庫、氣候圖填圖練習卷（印出來寫，寫完對答案，錯的字訂正 3 次）";
+const SHEET_PDF = "fill-maps-56.pdf";
 const dkey = d => { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 
 /* ========== 狀態 ========== */
 function fresh() {
   const U = {}; Object.keys(UNITS).forEach(u => U[u] = { quizzes: [], qz: null, unlocked: false });
   return { v: 2, created: Date.now(), st: {}, U,
-    tf: {}, tdone: {}, cnt: 0, due: [], extra: [], last: {}, seen: {}, nodes: {}, unit: "3", tab: "home",
+    tf: {}, tdone: {}, cnt: 0, due: [], extra: [], last: {}, seen: {}, nodes: {}, unit: "5", tab: "home",
     sub: { learn: "map", practice: "types", quiz: "test" }, node: "N1", pm: null, anim: true, rel: "", mig1: true, forced: null, view: null };
 }
 let S;
@@ -1764,7 +3177,8 @@ function load() {
   for (const k in f) if (S[k] === undefined) S[k] = f[k];
   for (const u in f.U) if (!S.U[u]) S.U[u] = f.U[u];
   if (!S.mig1) migrateV1();
-  if (!UNITS[S.unit]) S.unit = "3";
+  if (!UNITS[S.unit]) S.unit = "5";
+  if (S.v3 !== 1) { S.v3 = 1; S.unit = "5"; S.tab = "home"; S.pm = null; }
   seed(); save();
 }
 function migrateV1() { S.mig1 = true; }
@@ -1781,7 +3195,7 @@ function save() { saveLocal(); if (window.CloudSync) window.CloudSync.touch(); }
 
 /* ========== 雲端同步：合併兩份進度（不同裝置各自練習時，兩邊的紀錄都保留）========== */
 const SYNC_KEY = "yifan-geography-Qhnl9NI7l5JoOmnNVUWq";
-const UIK = ["unit", "tab", "sub", "node", "nodes", "pm", "view", "forced", "anim", "rel", "task"];
+const UIK = ["unit", "tab", "sub", "node", "nodes", "pm", "view", "forced", "anim", "rel", "task", "v3"];
 function mergeS(a, b) {
   if (!b || !b.st || !b.U) return a;
   if (!a || !a.st || !a.U) return b;
@@ -1879,11 +3293,11 @@ function testUnlocked(u) {
 }
 
 /* ========== 一貫作法：每一節「題型練習（有題號）→ 單元測驗 50 題 → 錯題題型練習」，最後期中考 ========== */
-const SECS = ["3", "4"];      // 第二次段考範圍；之後照學校進度一課一課加
+const SECS = ["5", "6", "R", "3", "4"];      // 期末考範圍：第 5、6 課＋全冊複習
 const isPU = u => SECS.includes(u);
 const isMid = u => !!(UNITS[u] && UNITS[u].mid);
 const inU = (q, u) => !!q && (isMid(u) ? UNITS[u].secs.includes(q.u) : q.u === u);
-const PACK_MAIN = 3, PACK_SUB = 2, FIX_MIN = 2, FIX_MAX = 6, TEST_N = 50, WRONG_CAP = 20, GOAL = 96;
+const PACK_MAIN = 3, PACK_SUB = 2, FIX_MIN = 2, FIX_MAX = 6, TEST_N = 50, WRONG_CAP = 20, GOAL = 95;
 const MID_T = { b: 18, a: 17, h: 15 };        // 期中考：基礎 35%、進階 35%、困難 30%
 const CATN = { b: "基礎", a: "進階", h: "困難" };
 const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
@@ -1902,7 +3316,7 @@ let pkNew = false;   // 新建立的題型包立刻存檔，題號才固定
 function pack(t) {
   S.pk2 = S.pk2 || {};
   if (!S.pk2[t]) {
-    const T = TYPE[t], qs = bankU(T.u).filter(q => q.t === t), n = (T.main ? PACK_MAIN : PACK_SUB) + Math.min(4, qs.filter(q => q.w).length);
+    const T = TYPE[t], qs = bankU(T.u).filter(q => q.t === t), n = ((PK[T.u] || [PACK_MAIN, PACK_SUB])[T.main ? 0 : 1]) + Math.min(4, qs.filter(q => q.w).length);
     const rk = q => [q.w ? 0 : 1, answered(q.id) ? 0 : 1, KR[q.k] != null ? KR[q.k] : 6, -q.s];
     const cmp = (a, b) => { const x = rk(a), y = rk(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
     const B = qs.filter(q => q.lv !== "a").sort(cmp), A = qs.filter(q => q.lv === "a").sort(cmp);
@@ -1973,7 +3387,7 @@ function pickFix(t) {
 function stage(u) {
   const qs = S.U[u].quizzes, last = qs[qs.length - 1], fs = fixStat(u), fixPending = !!(fs && !fs.complete);
   const best = qs.length ? Math.max(...qs.map(r => r.score)) : null;
-  if (isMid(u)) { const need = UNITS[u].free ? [] : UNITS[u].secs.filter(s => !S.U[s].quizzes.length && unitPacks(s).done < unitPacks(s).tot); return { k: need.length ? "lock" : fixPending ? "fix" : last && last.score >= GOAL ? "done" : "test", need, last, fs, qs, best }; }
+  if (isMid(u)) { const need = UNITS[u].free ? [] : (UNITS[u].need || UNITS[u].secs).filter(s => !S.U[s].quizzes.length && unitPacks(s).done < unitPacks(s).tot); return { k: need.length ? "lock" : fixPending ? "fix" : last && last.score >= GOAL ? "done" : "test", need, last, fs, qs, best }; }
   const P = unitPacks(u);
   return { k: P.done < P.tot ? "packs" : fixPending ? "fix" : last && last.score >= GOAL ? "done" : "test", P, last, fs, qs, best };
 }
@@ -1984,10 +3398,10 @@ function pathCard(u) {
   const g = stage(u), P = g.P, fs = g.fs;
   const idx = { packs: 0, test: 1, fix: 2, done: 4 }[g.k];
   const desc = {
-    packs: `本課 <b>${P.tot}</b> 個題型、共 <b>${P.all}</b> 題（每型 3 題，講義錯題多的題型會多幾題；有題號，先基礎後進階）。已完成 <b>${P.done}/${P.tot}</b> 型，還剩 <b>${P.left}</b> 題、約 <b>${P.min}</b> 分鐘。全部完成就解鎖期中考模擬（單元測驗可選做）。`,
-    test: `題型練習完成 ✓ 下一步：去「期中考（12/1）」考期中考模擬。時間夠的話，也可以先考本課單元測驗 50 題（一題 2 分）。${g.last ? `上次 ${g.last.score} 分；這次會換題目。` : ""}`,
+    packs: UNITS[u].main ? `本課 <b>${P.tot}</b> 個題型、共 <b>${P.all}</b> 題（主題型 10 題、次題型 6 題，有題號，先基礎後進階）。已完成 <b>${P.done}/${P.tot}</b> 型，還剩 <b>${P.left}</b> 題、約 <b>${P.min}</b> 分鐘。全部完成就解鎖單元測驗。` : `全冊複習：<b>${P.tot}</b> 個題型、共 <b>${P.all}</b> 題（每型 2～3 題，錯過的題型會多幾題）。已完成 <b>${P.done}/${P.tot}</b> 型，還剩 <b>${P.left}</b> 題、約 <b>${P.min}</b> 分鐘。`,
+    test: UNITS[u].main ? `題型練習完成 ✓ 下一步：單元測驗 50 題（一題 2 分，基礎＋進階混考，${GOAL} 分過關）。${g.last ? `上次 ${g.last.score} 分；這次會換題目，上次錯的題型改用不同題目再考。` : "像段考一樣不看筆記，45 分鐘內寫完。"}` : `題型練習完成 ✓ 可以去考「期末考（1/18）」模擬，或考本課測驗 50 題。${g.last ? `上次 ${g.last.score} 分。` : ""}`,
     fix: `上次單元測驗 ${g.last && g.last.score} 分。錯的 <b>${fs ? fs.ts.length : 0}</b> 個題型，每型練 2～6 題（換題目），直到全對：還剩 <b>${fs ? fs.left : 0}</b> 題、約 <b>${fs ? fs.min : 0}</b> 分鐘。練完就能重考。`,
-    done: `單元測驗 ${g.last && g.last.score} 分，達到 ${GOAL} 分！可以再考一次衝 100 分（會換題目），或去考期中考模擬。`
+    done: `單元測驗 ${g.last && g.last.score} 分，達到 ${GOAL} 分！可以再考一次衝 100 分（會換題目），或去考期末考模擬。`
   }[g.k];
   const btn = { packs: ["繼續題型練習", "pPack"], test: [g.last ? "重考單元測驗" : "開始單元測驗", "pTest"], fix: ["開始錯題題型練習", "pFix"], done: ["再考一次衝 100", "pTest"] }[g.k];
   const L = LEARN[u], seen = L ? L.nodes.filter(x => S.seen[x.id]).length : 0;
@@ -2000,20 +3414,20 @@ function pathCard(u) {
     <div class="row" style="margin-top:10px"><button class="btn red" data-path="${btn[1]}" data-u="${u}">${btn[0]}</button><button class="btn ghost" data-path="pMap" data-u="${u}">看全部題型</button></div></div>`;
 }
 function midCard(u) {
-  u = u || "M"; const g = stage(u), fs = g.fs, M = UNITS[u], WW = u === "W", NM = WW ? "華盛頓模擬卷" : "期中考模擬";
+  u = u || "M"; const g = stage(u), fs = g.fs, M = UNITS[u], WW = u === "W" || u === "X", NM = u === "X" ? "期末華盛頓模擬卷" : WW ? "華盛頓模擬卷" : u === "F" ? "期末考模擬" : "期中考模擬";
   const idx = { lock: 0, test: 1, fix: 2, done: 4 }[g.k];
   const rows = M.secs.map(s => { const h = stage(s); const st = h.k === "packs" ? `題型練習 ${h.P.done}/${h.P.tot} 型` : h.best != null ? `單元測驗最高 ${h.best} 分${h.k === "fix" ? "（錯題題型練習中）" : ""}` : "題型練習完成"; return `<li><b class="n">${h.k !== "packs" ? "✓" : "・"}</b><span>${UNITS[s].name}：${st}</span><button class="btn sm ghost" data-unit2="${s}">前往</button></li>`; }).join("");
   const desc = {
-    lock: `第 3、4 課的題型練習都完成（或考過單元測驗），就解鎖${NM}（還差：${g.need.map(s => UNITS[s].name.split(" ")[0]).join("、")}）。`,
-    test: WW ? `照第一次段考的格式：單選 32 題、題組 6 題、閱讀素養 4 題（每題 2 分），填圖 16 格（每格 1 分），共 100 分，限時 45 分鐘。${g.last ? `上次 ${g.last.score} 分；每回都換題目，上次錯的題型改用同類新題再考。` : "第一次段考全校最高 86 分，這份卷子照那張的難度出。"}` : `${NM} 50 題，一題 2 分：基礎 35%、進階 35%、困難 30%，範圍第 3、4 課。${g.last ? `上次 ${g.last.score} 分；每次都換題目，上次錯的題型改用不同題目再考（最多 ${WRONG_CAP} 題）。` : ""}`,
+    lock: `${M.lockTxt || "第 3、4 課"}的題型練習都完成（或考過單元測驗），就解鎖${NM}（還差：${g.need.map(s => UNITS[s].name.split(" ")[0]).join("、")}）。`,
+    test: WW ? `照第一次段考的格式：單選 32 題、題組 6 題、閱讀素養 4 題（每題 2 分），填圖 16 格（每格 1 分），共 100 分，限時 45 分鐘。${g.last ? `上次 ${g.last.score} 分；每回都換題目，上次錯的題型改用同類新題再考。` : (u === "X" ? "第 5～6 課約 70%、全冊約 30%，照華盛頓段考的難度出。" : "第一次段考全校最高 86 分，這份卷子照那張的難度出。")}` : `${NM} 50 題，一題 2 分：基礎 35%、進階 35%、困難 30%，範圍${M.rangeTxt || "第 3、4 課"}。${g.last ? `上次 ${g.last.score} 分；每次都換題目，上次錯的題型改用不同題目再考（最多 ${WRONG_CAP} 題）。` : ""}`,
     fix: `上次${NM} ${g.last && g.last.score} 分。錯的 <b>${fs ? fs.ts.length : 0}</b> 個題型，每型練 2～6 題直到全對（還剩 ${fs ? fs.left : 0} 題、約 ${fs ? fs.min : 0} 分鐘），練完再重考。`,
     done: `${NM} ${g.last && g.last.score} 分，達到 ${GOAL} 分！可以再考一次衝 100 分。`
   }[g.k];
   const btn = { lock: null, test: [g.last ? "重考" + NM : "開始" + NM, "pTest"], fix: ["開始錯題題型練習", "pFix"], done: ["再考一次衝 100", "pTest"] }[g.k];
-  return `<div class="sheet path"><div class="label">${WW ? "華盛頓模擬卷" : "期中考 " + EXAM_TXT}｜考前路線</div>
-    ${stairs([WW ? "看出題風格" : "兩課題型練習", NM, "錯題題型練習", `${GOAL} 分↑`], idx)}
+  return `<div class="sheet path"><div class="label">${M.name}｜考前路線</div>
+    ${stairs([WW ? "看出題風格" : M.stair || "兩課題型練習", NM, "錯題題型練習", `${GOAL} 分↑`], idx)}
     <p style="margin-top:8px">${desc}</p>${scoreLine(g.qs)}
-    <div class="row" style="margin-top:10px">${btn ? `<button class="btn red" data-path="${btn[1]}" data-u="${u}">${btn[0]}</button>` : ""}<button class="btn ghost" data-path="pLearn" data-u="${u}">${WW ? "看出題風格破解＋重點整理" : "看期中考重點整理"}</button></div></div>
+    <div class="row" style="margin-top:10px">${btn ? `<button class="btn red" data-path="${btn[1]}" data-u="${u}">${btn[0]}</button>` : ""}<button class="btn ghost" data-path="pLearn" data-u="${u}">${WW ? "看出題風格破解＋重點整理" : u === "F" ? "看期末考重點整理" : "看期中考重點整理"}</button></div></div>
     <div class="sheet"><div class="label">各節進度</div><ul class="tasks" style="margin-top:8px">${rows}</ul></div>`;
 }
 function pathGo(kind, u) {
@@ -2043,7 +3457,7 @@ function packDone(t) {
 function fixDone(t) {
   const u = S.unit, fs = fixStat(u), nx = fs && fs.ts.find(x => !x.complete);
   return `<div class="section qwrap"><div class="sheet donecard"><h2>✓ ${TYPE[t].name}　練會了！</h2>
-    <div class="row" style="margin-top:10px">${nx ? `<button class="btn red" data-fx="${nx.t}">下一個：${TYPE[nx.t].name}（${nx.tot - nx.done} 題）</button>` : `<button class="btn red" data-path="pTest" data-u="${u}">錯題題型都練會了！去重考${u === "W" ? "華盛頓模擬卷" : isMid(u) ? "期中考模擬" : "單元測驗"}</button>`}</div></div></div>`;
+    <div class="row" style="margin-top:10px">${nx ? `<button class="btn red" data-fx="${nx.t}">下一個：${TYPE[nx.t].name}（${nx.tot - nx.done} 題）</button>` : `<button class="btn red" data-path="pTest" data-u="${u}">錯題題型都練會了！去重考${u === "W" ? "華盛頓模擬卷" : u === "X" ? "期末華盛頓模擬卷" : u === "F" ? "期末考模擬" : isMid(u) ? "期中考模擬" : "單元測驗"}</button>`}</div></div></div>`;
 }
 function nextAfter(u, r) {
   const fs = fixStat(u);
@@ -2089,10 +3503,10 @@ function buildUnitTest(u) {
   const ti = {}; typesU(u).forEach((t, i) => ti[t.id] = i);
   return shuffle(X.pick).sort((a, b) => ti[Q[a].t] - ti[Q[b].t]);
 }
-function buildMid() {
-  const u = "M", secs = UNITS.M.secs, nT = secs.map(s => typesU(s).length), tot = nT.reduce((a, b) => a + b, 0);
-  const tgtS = {}; secs.forEach((s, i) => tgtS[s] = Math.round(TEST_N * nT[i] / tot));
-  const X = testCore(u, TEST_N, catOf, MID_T, typesU(u).map(t => [t.id, ["*"]]));
+function buildMid(u) {
+  u = u || "M"; const secs = UNITS[u].secs, nT = secs.map(s => typesU(s).length), tot = nT.reduce((a, b) => a + b, 0);
+  const tgtS = {}; secs.forEach((s, i) => tgtS[s] = UNITS[u].wt ? UNITS[u].wt[s] : Math.round(TEST_N * nT[i] / tot));
+  const X = testCore(u, TEST_N, catOf, MID_T, (UNITS[u].wt ? typesU(u).filter(t => UNITS[u].wt[t.u] >= 10) : typesU(u)).map(t => [t.id, ["*"]]));
   const sc = s => X.pick.filter(id => Q[id].u === s).length;
   while (X.pick.length < TEST_N) {
     const c = X.need(), s = secs.slice().sort((a, b) => (tgtS[b] - sc(b)) - (tgtS[a] - sc(a)))[0];
@@ -2103,9 +3517,9 @@ function buildMid() {
 }
 // ---- 期中考重點整理（自動由各節的知識架構與題型整理）----
 function vSummary() {
-  const M = UNITS.M, TIPS = S.unit === "W" ? window.WTIPS || "" : "";
-  const wrongBy = {}; Object.keys(S.st).forEach(id => { const q = Q[id], x = S.st[id]; if (q && inU(q, "M") && x.wrong && isOpen(id)) wrongBy[q.t] = (wrongBy[q.t] || 0) + 1; });
-  return `<div class="section">${TIPS}<p class="muted">期中考 ${EXAM_TXT}，範圍第 3、4 課。每節先看觀念重點，再看各題型的「判斷關鍵」和「常見陷阱」。⭐ 是主觀念、必考；紅字是你錯題本裡還沒練會的題型。</p>
+  const M = UNITS[S.unit], TIPS = S.unit === "W" ? window.WTIPS || "" : S.unit === "X" || S.unit === "F" ? window.WTIPS2 || "" : ""; if (!S.seen["SUM_" + S.unit]) { S.seen["SUM_" + S.unit] = Date.now(); saveLocal(); }
+  const wrongBy = {}; Object.keys(S.st).forEach(id => { const q = Q[id], x = S.st[id]; if (q && inU(q, S.unit) && x.wrong && isOpen(id)) wrongBy[q.t] = (wrongBy[q.t] || 0) + 1; });
+  return `<div class="section">${TIPS}<p class="muted">${M.name}：範圍${M.rangeTxt || "第 3、4 課"}。每節先看觀念重點，再看各題型的「判斷關鍵」和「常見陷阱」。⭐ 是主觀念、必考；紅字是你錯題本裡還沒練會的題型。</p>
     ${M.secs.map(s => { const L = LEARN[s];
       return `<div class="sheet"><h3>${UNITS[s].name}</h3>
         ${L ? `<ul class="sumlist">${L.nodes.map(n => `<li>${n.main === 1 ? "⭐ " : n.main === 2 ? "🔗 " : ""}<b>${n.t}</b>：${n.sub}</li>`).join("")}</ul>` : ""}
@@ -2204,6 +3618,7 @@ function fig(q) {
   if (!q.fig) return "";
   let h = "";
   if (q.fig.startsWith("G:")) h = window.GFIG ? window.GFIG(q.fig.slice(2)) : "";
+  else if (q.fig.startsWith("W:")) { const f = (window.WALKFIG || {})[q.fig.slice(2)]; h = f ? `<svg viewBox="${f.vb}" class="wq" role="img" aria-label="示意圖" style="max-width:420px">${f.svg()}</svg>` : ""; }
   else if (q.fig.startsWith("img:")) h = q.fig.slice(4).split(",").map(m => { const w = m.endsWith("!"), n = m.replace("!", ""); return `<a href="img/cap/${n}.jpg" target="_blank" rel="noopener"><img class="qimg${w ? " wide" : ""}" src="img/cap/${n}.jpg" alt="題目附圖（點一下放大）" loading="lazy"></a>`; }).join("") + (q.fig.includes("!") ? '<div class="muted" style="font-size:.8rem;text-align:center">表格較寬，可左右滑動或點圖放大</div>' : "");
   else if (q.fig.startsWith("L:")) { const f = window.LFIG && window.LFIG[q.fig.slice(2)]; h = f ? f(false) : ""; }
   else if (q.fig.startsWith("c4:")) h = window.FIG4 ? window.FIG4(q.fig.slice(3)) : "";
@@ -2219,7 +3634,7 @@ function chrome() {
   $("#unitSub").textContent = U.sub;
   const d = days();
   $("#count").innerHTML = d > 0 ? `<span>距離段考 ${EXAM_TXT}</span><b>${d}</b> 天` : d === 0 ? "<b>今天段考</b><span>看筆記重點就好</span>" : "<span>段考已結束</span>";
-  $("#units").innerHTML = Object.values(UNITS).map(u => `<button class="chip" data-unit="${u.id}" aria-pressed="${u.id === S.unit}">${u.name}</button>`).join("");
+  $("#units").innerHTML = ORDER.map(k => UNITS[k]).map(u => `<button class="chip" data-unit="${u.id}" aria-pressed="${u.id === S.unit}">${u.name}</button>`).join("");
   $("#units").querySelectorAll("[data-unit]").forEach(b => b.onclick = () => { S.unit = b.dataset.unit; S.pm = null; cur = null; save(); render(); });
   const open = openIn(q => inU(q, S.unit)).length;
   document.querySelectorAll("#tabs button").forEach(b => {
@@ -2234,7 +3649,7 @@ function subtabs(tab, items) {
 }
 function bindSub(tab) { view.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => { S.sub[tab] = b.dataset.sub; if (tab === "practice" && b.dataset.sub === "run") { } save(); render(); }); }
 function render() {
-  if (!UNITS[S.unit]) S.unit = "3";
+  if (!UNITS[S.unit]) S.unit = "5";
   chrome();
   ({ home: vHome, learn: vLearn, practice: vPractice, book: vBook, quiz: vQuiz }[S.tab] || vHome)();
   bindGlobal();
@@ -2280,35 +3695,42 @@ function readiness(u) {
   return ["目標：測驗連續兩次 ≥ 96 分，再練到 100 分", "warn"];
 }
 function taskDone(t) {
-  if (t.learn) return !!S.seen[t.learn];
+  const U = S.U[t.u] || { quizzes: [] };
+  if (t.learn) return t.learn === "SUM" ? !!S.seen["SUM_" + t.u] : !!S.seen[t.learn];
+  if (t.packT) return t.packT.every(x => packStat(x).complete);
   if (t.pack) { const P = unitPacks(t.u); return P.done === P.tot; }
-  if (t.w) return S.U.W.quizzes.length >= t.w;
-  if (t.quiz) return S.U.M.quizzes.length >= 1;
+  if (t.qz) return U.quizzes.length >= t.qz;
+  if (t.fix) { const fs = fixStat(t.u); return U.quizzes.length > 0 && !(fs && !fs.complete); }
+  if (t.book) return openIn(q => inU(q, t.u)).length === 0;
   return false;
 }
 function runTask(t) {
   S.task = { d: dkey(), t: t.t }; S.pm = null; cur = null; S.unit = t.u;
+  if (t.learn === "SUM") { S.tab = "learn"; save(); render(); window.scrollTo(0, 0); return; }
   if (t.learn) { S.nodes = S.nodes || {}; S.nodes[t.u] = t.learn; S.node = t.learn; S.tab = "learn"; S.sub.learn = "study"; save(); render(); window.scrollTo(0, 0); return; }
-  if (t.w) { const g = stage("W"); return pathGo(g.k === "fix" ? "pFix" : "pTest", "W"); }
-  if (t.quiz) { const g = stage("M"); return g.k === "lock" ? pathGo("pPack", g.need[0]) : pathGo(g.k === "fix" ? "pFix" : "pTest", "M"); }
+  if (t.packT) { const nx = t.packT.find(x => !packStat(x).complete) || t.packT[0]; return startPractice({ mode: "pack", t: nx }); }
+  if (t.qz) { const g = stage(t.u); return g.k === "lock" ? pathGo("pPack", g.need[0]) : g.k === "packs" ? pathGo("pPack", t.u) : pathGo(g.k === "fix" ? "pFix" : "pTest", t.u); }
+  if (t.fix) return pathGo("pFix", t.u);
+  if (t.book) { save(); return startPractice({ mode: "wrong" }); }
   pathGo("pPack", t.u);
 }
 function planCard() {
-  const d = dkey(), p = PLAN[d], used = usedMin();
-  if (d > "2026-12-02") return "";
-  const all = Object.keys(PLAN).filter(k => k >= d).map(k => { const x = PLAN[k], dt = new Date(k + "T00:00:00"), wd = "日一二三四五六"[dt.getDay()];
-    return `<li><b class="n" style="width:auto;padding:0 6px">${dt.getMonth() + 1}/${dt.getDate()}（${wd}）</b><span>${x.sheet ? "📝 " + SHEET_TXT : "📱 " + x.title + "（約 " + BUDGET + " 分鐘）"}</span><span></span></li>`; }).join("");
+  const d = dkey(), p = PLAN[d], used = usedMin(), wdN = new Date().getDay();
+  if (d > "2027-01-20") return "";
+  const all = Object.keys(PLAN).filter(k => k >= d).map(k => { const x = PLAN[k], dt = new Date(k + "T00:00:00"), wd = "日一二三四五六"[dt.getDay()], ok = x.tasks.every(taskDone);
+    return `<li><b class="n" style="width:auto;padding:0 6px">${dt.getMonth() + 1}/${dt.getDate()}（${wd}）</b><span>${x.title}（約 ${BUDGET} 分鐘）</span><span>${ok ? '<span class="pill ok">完成</span>' : ""}</span></li>`; }).join("");
   let body;
   if (p && p.tasks) {
     const done = p.tasks.filter(taskDone).length;
     body = `<div class="row" style="justify-content:space-between"><b>今天地理：${p.title}</b><span class="pill ${used >= BUDGET ? "ok" : "info"}">已用 ${used} / ${BUDGET} 分鐘</span></div>
       <div class="bar" style="margin-top:6px"><i style="width:${Math.min(100, Math.round(used * 100 / BUDGET))}%"></i></div>
-      <ul class="tasks" style="margin-top:8px">${p.tasks.map((t, i) => { const ok = taskDone(t); return `<li><b class="n">${ok ? "✓" : i + 1}</b><span>${t.t}<br><span class="muted" style="font-size:.85rem">約 ${t.min} 分鐘</span></span>${ok ? '<span class="pill ok">完成</span>' : `<button class="btn sm ghost" data-run="${i}">開始</button>`}</li>`; }).join("")}</ul>
-      ${done === p.tasks.length ? '<div class="banner" style="margin-top:8px"><b>今天的地理任務完成 ✓</b> 回總入口複習別科。</div>' : used >= BUDGET ? '<div class="banner" style="margin-top:8px"><b>今天地理已經 60 分鐘了。</b>沒做完的任務留到明天，先去複習別科。</div>' : ""}`;
-  } else if (p && p.sheet) body = `<b>今天是平日：地理不用上網</b><p style="margin-top:6px">晚自習寫<b>${SHEET_TXT}</b>（約 15 分鐘）。</p><p style="margin-top:6px"><a class="btn sm" href="fill-maps.pdf" target="_blank" rel="noopener">打開填圖練習卷（PDF，請爸爸印出）</a></p>`;
-  else body = `<b>今天沒有排地理任務。</b><p class="muted" style="margin-top:4px">可以做錯題本，或照下面的複習路線繼續。</p>`;
-  return `<div class="sheet plan"><div class="label">今日地理任務（週末每天約 ${BUDGET} 分鐘）</div><div style="margin-top:8px">${body}</div>
-    <details style="margin-top:10px"><summary class="muted">看段考前的完整計畫</summary><ul class="tasks" style="margin-top:6px">${all}</ul><p class="muted" style="margin-top:6px">紙本填圖練習卷：<a href="fill-maps.pdf" target="_blank" rel="noopener">fill-maps.pdf</a></p></details></div>`;
+      <ul class="tasks" style="margin-top:8px">${p.tasks.map((t, i) => { const ok = taskDone(t); return `<li><b class="n">${ok ? "✓" : i + 1}</b><span>${t.t}<br><span class="muted" style="font-size:.85rem">約 ${t.min} 分鐘</span></span>${ok ? '<span class="pill ok">完成</span>' : `<button class="btn sm ${i === p.tasks.findIndex(x => !taskDone(x)) ? "red" : "ghost"}" data-run="${i}">開始</button>`}</li>`; }).join("")}</ul>
+      ${done === p.tasks.length ? '<div class="banner" style="margin-top:8px"><b>今天的地理任務完成 ✓</b> 回總入口複習別科。</div>' : used >= BUDGET ? '<div class="banner" style="margin-top:8px"><b>今天地理已經 60 分鐘了。</b>沒做完的任務留到下一次，先去複習別科。</div>' : ""}`;
+  } else if (wdN === 5) body = `<b>今天週五：休息，不用上網複習。</b>`;
+  else if (wdN >= 1 && wdN <= 4) body = `<b>今天是平日：地理不用上網</b><p style="margin-top:6px">晚自習可以寫<b>${SHEET_TXT}</b>（約 15 分鐘）。</p><p style="margin-top:6px"><a class="btn sm" href="${SHEET_PDF}" target="_blank" rel="noopener">打開填圖練習卷（PDF，請爸爸印）</a></p>`;
+  else body = `<b>今天沒有排地理任務。</b><p class="muted" style="margin-top:4px">可以做錯題本，或照下面的計畫先做下一次的任務。</p>`;
+  return `<div class="sheet plan"><div class="label">週末地理任務（只排週六、週日，每天約 ${BUDGET} 分鐘）</div><div style="margin-top:8px">${body}</div>
+    <details style="margin-top:10px"><summary class="muted">看期末考前的完整計畫（到 1/17）</summary><ul class="tasks" style="margin-top:6px">${all}</ul><p class="muted" style="margin-top:6px">紙本填圖練習卷：<a href="${SHEET_PDF}" target="_blank" rel="noopener">${SHEET_PDF}</a>（第 3～4 課的舊卷：<a href="fill-maps.pdf" target="_blank" rel="noopener">fill-maps.pdf</a>）</p></details></div>`;
 }
 function applyHash() {
   const h = new URLSearchParams((location.hash || "").slice(1)); if (!h.toString()) return;
@@ -2317,9 +3739,32 @@ function applyHash() {
   if (tab && ["home", "learn", "practice", "book", "quiz"].includes(tab)) { S.tab = tab; if (tab === "quiz") S.sub.quiz = "test"; if (tab === "practice") S.sub.practice = "types"; if (tab === "learn") S.sub.learn = "map"; }
   S.pm = null; try { history.replaceState(null, "", location.pathname); } catch (e) {}
 }
+function buildX() {
+  const U = S.U.X, n = U.quizzes.length, last = U.quizzes[n - 1], used = new Set(U.quizzes.flatMap(r => r.ids)), set = n % 2 === 0 ? 1 : 2;
+  const fr = q => used.has(q.id) ? 0 : 1, pick = [], add = id => { if (id && !pick.includes(id)) pick.push(id); };
+  const MAIN = [...B5, ...B6], REV = [...BR, ...B3, ...B4], singles = [];
+  if (last) for (const id of last.wrong) { const q = Q[id]; if (!q || q.sec || singles.length >= 12) continue;
+    const pool = [...MAIN, ...REV].filter(x => x.t === q.t && x.id !== id && !singles.includes(x.id)); const alt = pool.find(x => fr(x)) || pool.find(x => !last.ids.includes(x.id)); if (alt) singles.push(alt.id); }
+  const take = (arr, want) => {
+    const have = () => singles.filter(id => arr.some(q => q.id === id)).length;
+    const types = [...new Set(arr.map(q => q.t))];
+    shuffle(types).forEach(t => { if (have() < want && !singles.some(id => Q[id].t === t)) { const c = shuffle(arr.filter(q => q.t === t && !singles.includes(q.id))).sort((a, b) => fr(b) - fr(a))[0]; if (c) singles.push(c.id); } });
+    shuffle(arr.filter(q => !singles.includes(q.id))).sort((a, b) => fr(b) - fr(a) || (b.s >= 2) - (a.s >= 2)).forEach(q => { if (have() < want) singles.push(q.id); });
+  };
+  take(MAIN, 22); take(REV, 10);
+  const ord = { "5": 0, "6": 1, "R": 2, "3": 3, "4": 4 };
+  shuffle(singles.slice(0, 32)).sort((a, b) => ord[Q[a].u] - ord[Q[b].u]).forEach(add);
+  const by = sec => BX.filter(q => q.sec === sec);
+  const groups = sec => { const g = {}; by(sec).forEach(q => (g[q.g] = g[q.g] || []).push(q)); return Object.values(g); };
+  const pickG = (sec, k) => shuffle(groups(sec)).sort((a, b) => fr(b[0]) - fr(a[0]) || (b[0].p === set) - (a[0].p === set)).slice(0, k).forEach(g => g.forEach(q => add(q.id)));
+  pickG("題組", 3); pickG("閱讀素養", 2);
+  by("填圖").filter(q => q.p === set).forEach(q => add(q.id));
+  return pick;
+}
 
-function buildW() {
-  const U = S.U.W, n = U.quizzes.length, last = U.quizzes[n - 1], used = new Set(U.quizzes.flatMap(r => r.ids)), set = n % 2 === 0 ? 1 : 2;
+function buildW(u) {
+  if (u === "X") return buildX();
+  u = u || "W"; const U = S.U[u], n = U.quizzes.length, last = U.quizzes[n - 1], used = new Set(U.quizzes.flatMap(r => r.ids)), set = n % 2 === 0 ? 1 : 2;
   const WBK = window.BANKW || [], by = sec => WBK.filter(q => q.sec === sec), fr = q => used.has(q.id) ? 0 : 1;
   const pick = [], add = id => { if (id && !pick.includes(id)) pick.push(id); };
   const singles = [];
@@ -2339,11 +3784,11 @@ function vHome() {
   const flags = typesU(u).filter(t => S.tf[t.id]);
   const rd = readiness(u);
   view.innerHTML = `<div class="section">
-    ${S.rel !== REL ? `<div class="banner"><div class="label">地理網站上線（${REL_TXT}）</div><ul>
-      <li><b>範圍：講義 p.29～54</b>（第 3 課臺灣的地形、第 4 課臺灣的海域、第二次段考評量）。</li>
-      <li><b>講義裡錯的題目</b>已經放進錯題本，每題都有 2 道同觀念的類題；錯過的題型會優先練。</li>
-      <li><b>必背的圖都做成動畫</b>：地形分布圖、五大山脈、等高線、國家公園、海岸、離島。看完要切到「自己背」背到全對。</li>
-      <li>每天照上面的「今日地理任務」做，大約 60 分鐘。</li></ul>
+    ${S.rel !== REL ? `<div class="banner"><div class="label">期末考版上線（${REL_TXT}）</div><ul>
+      <li><b>新增第 5 課 臺灣的氣候、第 6 課 臺灣的水文</b>（講義 p.55～81，含第三次段考評量）。每個觀念都有可以動手操作的互動圖：三種降水、高低氣壓、風向練習、天氣圖、氣候圖計算機、季風、集水區、荒溪型河川、河川水庫填圖。</li>
+      <li><b>全冊複習</b>：第 1～2 課（比例尺、時區計算機）、第 3、4 課；之前的作答紀錄和錯題本都保留。</li>
+      <li><b>期末華盛頓模擬卷</b>和<b>期末考模擬</b>：第 5～6 課約 70%、全冊約 30%。</li>
+      <li>只排週六、週日（週五休息），每天約 60 分鐘，照「週末地理任務」做。</li></ul>
       <div><button class="btn sm" id="relOk">知道了</button></div></div>` : ""}
     ${planCard()}
     ${isMid(u) ? midCard(u) : isPU(u) ? pathCard(u) : ""}
@@ -2392,7 +3837,7 @@ function vHome() {
     };
   };
 }
-function load2() { const f = fresh(); for (const k in f) if (S[k] === undefined) S[k] = f[k]; for (const u in f.U) if (!S.U[u]) S.U[u] = f.U[u]; if (!UNITS[S.unit]) S.unit = "3"; S.mig1 = true; seed(); }
+function load2() { const f = fresh(); for (const k in f) if (S[k] === undefined) S[k] = f[k]; for (const u in f.U) if (!S.U[u]) S.U[u] = f.U[u]; if (!UNITS[S.unit]) S.unit = "5"; S.mig1 = true; seed(); }
 
 /* ========== 學習 ========== */
 const LEARN = window.LEARN_EXTRA || {};
@@ -2438,7 +3883,7 @@ function vPractice() {
   let h = subtabs("practice", [["types", "題型地圖"], ["run", "練習"]]);
   if (S.sub.practice === "types") {
     const open = openIn(q => inU(q, S.unit)).length;
-    if (isMid(S.unit)) { const fs = fixStat(S.unit); h += `<div class="section"><div class="sheet"><div class="label">期中考的練習</div><p style="margin-top:6px">題型練習在各課做（第 3 課、第 4 課）。這裡放期中考模擬錯的題型：每型 2～6 題，換題目練到全對。</p>
+    if (isMid(S.unit)) { const fs = fixStat(S.unit); h += `<div class="section"><div class="sheet"><div class="label">${UNITS[S.unit].name}的練習</div><p style="margin-top:6px">題型練習在各課做（${UNITS[S.unit].secs.map(s => UNITS[s].name.split("：").pop().split(" ")[0]).join("、")}）。這裡放模擬考錯的題型：每型 2～6 題，換題目練到全對。</p>
       ${fs && !fs.complete ? `<div class="tree" style="margin-top:8px">${fs.ts.map(x => `<button class="node" data-fx="${x.t}"><span class="pill ${x.complete ? "ok" : "warn"}">${x.complete ? "完成" : x.done + "/" + x.tot}</span><span><span class="k">${TYPE[x.t].name}</span><span class="s">${UNITS[TYPE[x.t].u].name}</span></span><span></span></button>`).join("")}</div>` : '<p class="muted" style="margin-top:6px">目前沒有要練的錯題題型。</p>'}
       <div class="row" style="margin-top:8px">${UNITS[S.unit].secs.map(s => `<button class="btn sm ghost" data-unit2="${s}">${UNITS[s].name.split(" ")[0]}</button>`).join("")}</div></div></div>`; view.innerHTML = h; bindGlobal(); return; }
     const P = isPU(S.unit) ? unitPacks(S.unit) : null;
@@ -2551,6 +3996,7 @@ function vBook() {
 let confirmSubmit = false, tick = null;
 function vQuiz() {
   const u = S.unit, U = S.U[u];
+  if (S.sub.quiz === "result" && !U.quizzes.length) S.sub.quiz = "test";
   let h = subtabs("quiz", [["test", "測驗"], ["rec", "成績紀錄"]]);
   if (S.sub.quiz === "result") h = subtabs("quiz", [["test", "測驗"], ["rec", "成績紀錄"]]) + resultView(U.quizzes.find(r => r.n === S.view) || U.quizzes[U.quizzes.length - 1]);
   else if (S.sub.quiz === "rec") h += recView();
@@ -2563,7 +4009,7 @@ function quizStart() {
   if (!testUnlocked(u) && (isPU(u) || isMid(u))) {
     const g = stage(u);
     if (g.k === "fix") return `<div class="section qwrap"><div class="lock"><h2>先練會錯的題型，再重考</h2><p>上次錯的 ${g.fs.ts.length} 個題型，還剩 ${g.fs.left} 題、約 ${g.fs.min} 分鐘。錯 1 題練 2 題、錯 2 題練 4 題、錯 3 題以上練 6 題；題數固定，答錯的那題最後再做一次，不會再加題。</p><div>${g.fs.ts.map(x => `<div class="wb"><div class="q">${TYPE[x.t].name}</div><span class="pill ${x.complete ? "ok" : "warn"}">${x.complete ? "完成" : x.done + "/" + x.tot}</span></div>`).join("")}</div><button class="btn red" data-path="pFix" data-u="${u}">開始錯題題型練習</button></div></div>`;
-    if (g.k === "lock") return `<div class="section qwrap"><div class="lock"><h2>期中考模擬還沒解鎖</h2><p>第 3、4 課的題型練習都完成就解鎖。還差：</p><div>${g.need.map(s => `<div class="wb"><div class="q">${UNITS[s].name}</div><button class="btn sm ghost" data-unit2="${s}">前往</button></div>`).join("")}</div></div></div>`;
+    if (g.k === "lock") return `<div class="section qwrap"><div class="lock"><h2>${UNITS[u].name}模擬還沒解鎖</h2><p>${UNITS[u].lockTxt || "第 3、4 課"}的題型練習都完成（或考過單元測驗）就解鎖。還差：</p><div>${g.need.map(s => `<div class="wb"><div class="q">${UNITS[s].name}</div><button class="btn sm ghost" data-unit2="${s}">前往</button></div>`).join("")}</div></div></div>`;
     return `<div class="section qwrap"><div class="lock"><h2>單元測驗還沒解鎖</h2><p>本節每個題型都練完就解鎖（完成 ${g.P.done}/${g.P.tot} 型，還剩 ${g.P.left} 題、約 ${g.P.min} 分鐘）。</p><div>${g.P.ts.map(([t, p]) => `<div class="wb"><div class="q">${t.name}</div><span class="pill ${p.complete ? "ok" : p.done ? "warn" : "gray"}">${p.complete ? "完成" : p.done + "/" + p.tot}</span></div>`).join("")}</div><button class="btn red" data-path="pPack" data-u="${u}">繼續題型練習</button></div></div>`;
   }
   if (!testUnlocked(u)) {
@@ -2571,9 +4017,9 @@ function quizStart() {
     return `<div class="section qwrap"><div class="lock"><h2>第 1 次測驗還沒開放</h2><p>每個題型的基礎層和進階層都練完（正確率 80% 以上、錯題清空）就會開放。先把題型一個一個練熟，測驗才考得出真實力。</p><div>${rows}</div><button class="btn" id="toPractice">去題型練習</button></div></div>`;
   }
   if (isPU(u) || isMid(u)) {
-    const mid = isMid(u), WW = u === "W", nm = WW ? "華盛頓模擬卷" : mid ? "期中考模擬" : "單元測驗", n = U.quizzes.length + 1;
+    const mid = isMid(u), WW = u === "W" || u === "X", nm = u === "X" ? "期末華盛頓模擬卷" : WW ? "華盛頓模擬卷" : u === "F" ? "期末考模擬" : mid ? "期中考模擬" : "單元測驗", n = U.quizzes.length + 1;
     return `<div class="section qwrap"><div class="sheet"><h2>${WW ? "" : UNITS[u].name + "｜"}${nm}（第 ${n} 次）</h2>
-    <p style="margin-top:8px">${WW ? "照第一次段考的格式：單選 32 題、題組 6 題、閱讀素養 4 題（每題 2 分），填圖 16 格（每格 1 分），共 100 分。<b>限時 45 分鐘</b>，不看筆記，寫完再檢查一次「不、錯誤、最低」等字。<br>" : ""}${WW ? "" : TEST_N + " 題，一題 2 分，共 100 分。"}${WW ? "" : mid ? "基礎 35%、進階 35%、困難 30%，範圍第 3、4 課。" : "基礎＋進階混考，每個題型都會考到，至少 20% 是拉分題。"}${WW ? "" : "像段考一樣不看筆記，<b>建議 45 分鐘內寫完</b>，剩下時間檢查。"}</p>
+    <p style="margin-top:8px">${WW ? "照第一次段考的格式：單選 32 題、題組 6 題、閱讀素養 4 題（每題 2 分），填圖 16 格（每格 1 分），共 100 分。<b>限時 45 分鐘</b>，不看筆記，寫完再檢查一次「不、錯誤、最低」等字。<br>" : ""}${WW ? "" : TEST_N + " 題，一題 2 分，共 100 分。"}${WW ? "" : mid ? "基礎 35%、進階 35%、困難 30%，範圍" + (UNITS[u].rangeTxt || "第 3、4 課") + "。" : "基礎＋進階混考，每個題型都會考到，至少 20% 是拉分題。"}${WW ? "" : "像段考一樣不看筆記，<b>建議 45 分鐘內寫完</b>，剩下時間檢查。"}</p>
     <p class="muted" style="margin-top:6px">${last ? `每次都換題目；上次錯的題型改用不同題目再考（最多 ${WRONG_CAP} 題，占 40%）。` : "交卷後立刻批改，分數和錯題都會記錄。"}</p>
     <div class="row" style="margin-top:10px"><button class="btn red" id="qStart" data-kind="${WW ? "w" : mid ? "mid" : "unit"}">開始${nm}</button><span class="pill ${rd[1]}">${rd[0]}</span></div></div>
     ${U.quizzes.length ? `<button class="btn ghost" id="toRec">看成績紀錄（${U.quizzes.length} 次）</button>` : ""}</div>`;
@@ -2587,9 +4033,9 @@ function quizStart() {
 function quizRun() {
   const U = S.U[S.unit], z = U.qz, i = z.cur, q = Q[z.ids[i]], ord = z.orders[i], n = Object.keys(z.ans).length, L = "ABCD";
   const left = z.ids.length - n;
-  return `<div class="section qwrap"><div class="row" style="justify-content:space-between"><b>${z.kind === "w" ? "華盛頓模擬卷" : z.kind === "mid" ? "期中考模擬" : z.kind === "unit" ? "單元測驗" : "測驗"}（第 ${U.quizzes.length + 1} 次）｜已作答 ${n}/${z.ids.length}</b><span class="muted" id="clock"></span></div>
+  return `<div class="section qwrap"><div class="row" style="justify-content:space-between"><b>${z.kind === "w" || z.kind === "mid" ? UNITS[S.unit].name : z.kind === "mid" ? "期中考模擬" : z.kind === "unit" ? "單元測驗" : "測驗"}（第 ${U.quizzes.length + 1} 次）｜已作答 ${n}/${z.ids.length}</b><span class="muted" id="clock"></span></div>
     <div class="sheetgrid">${z.ids.map((_, j) => `<button data-j="${j}" class="${z.ans[j] != null ? "done" : ""} ${j === i ? "cur" : ""}" aria-label="第 ${j + 1} 題">${j + 1}</button>`).join("")}</div>
-    <div class="qcard"><div class="qmeta"><span>第 ${i + 1} 題</span>${q.sec ? `<span class="pill gray">${q.sec}・${q.pt || 2} 分</span>` : ""}${stars(q.s)}<span>${TYPE[q.t].name}</span></div><div class="qtext">${q.q}</div>${fig(q)}
+    <div class="qcard"><div class="qmeta"><span>第 ${i + 1} 題</span>${q.sec || z.kind === "w" ? `<span class="pill gray">${q.sec || "單選"}・${q.pt || 2} 分</span>` : ""}${stars(q.s)}<span>${TYPE[q.t].name}</span></div><div class="qtext">${q.q}</div>${fig(q)}
       <div class="opts">${ord.map((oi, k) => `<button class="opt ${z.ans[i] === oi ? "sel" : ""}" data-qa="${oi}"><span class="L">(${L[k]})</span><span>${q.o[oi]}</span></button>`).join("")}</div></div>
     <div class="row" style="justify-content:space-between"><button class="btn ghost" id="qPrev" ${i === 0 ? "disabled" : ""}>上一題</button>
       ${i < z.ids.length - 1 ? `<button class="btn" id="qNext">下一題</button>` : ""}<button class="btn red" id="qSub">交卷</button></div>
@@ -2599,7 +4045,7 @@ function submitQuiz() {
   const u = S.unit, U = S.U[u], z = U.qz, ans = {}, wrong = [], types = {};
   let correct = 0, pts = 0, tot = 0;
   z.ids.forEach((id, j) => {
-    const q = Q[id], ok = z.ans[j] === q.a, pw = q.pt || 1; tot += pw; if (ok) pts += pw;
+    const q = Q[id], ok = z.ans[j] === q.a, pw = q.pt || (z.kind === "w" ? 2 : 1); tot += pw; if (ok) pts += pw;
     ans[id] = z.ans[j] == null ? null : z.ans[j];
     types[q.t] = types[q.t] || [0, 0]; types[q.t][1]++;
     if (ok) { correct++; types[q.t][0]++; } else wrong.push(id);
@@ -2613,7 +4059,7 @@ function resultView(r) {
   const u = S.unit, prev = S.U[u].quizzes.find(x => x.n === r.n - 1), rd = readiness(u), L = "ABCD";
   const typeRows = Object.keys(r.types || {}).sort((a, b) => (TYPE[a] ? TYPE[a].i : 0) - (TYPE[b] ? TYPE[b].i : 0)).map(t => { const [o, n] = r.types[t]; return `<tr><td>${TYPE[t] ? TYPE[t].name : t}</td><td>${o}/${n}</td><td>${n ? Math.round(o * 100 / n) : 0}%</td></tr>`; }).join("");
   return `<div class="section qwrap">
-    <div class="shot"><div class="label">意帆｜${r.kind === "w" ? "" : UNITS[u].name + "｜"}${r.kind === "w" ? "華盛頓模擬卷" : r.kind === "mid" ? "期中考模擬" : r.kind === "unit" ? "單元測驗" : "測驗"} 第 ${r.n} 次｜${fmtD(r.date)}</div>
+    <div class="shot"><div class="label">意帆｜${r.kind === "w" ? "" : UNITS[u].name + "｜"}${r.kind === "w" ? UNITS[u].name : r.kind === "mid" ? "期中考模擬" : r.kind === "unit" ? "單元測驗" : "測驗"} 第 ${r.n} 次｜${fmtD(r.date)}</div>
       <div class="score">${r.score}<small> / 100</small></div>
       <div>答對 ${r.correct}/${r.total} 題｜用時 ${r.dur} 分鐘${prev ? `｜上次 ${prev.score} 分（${r.score - prev.score >= 0 ? "+" : ""}${r.score - prev.score}）` : ""}</div>
       <div><span class="pill ${rd[1]}">${rd[0]}</span></div>
@@ -2653,7 +4099,7 @@ function bindQuiz() {
   on("toPractice", () => go("practice", "types"));
   on("toRec", () => go("quiz", "rec"));
   on("toBook", () => go("book"));
-  on("qStart", () => { const b = $("#qStart"), kind = b && b.dataset.kind, ids = kind === "w" ? buildW() : kind === "mid" ? buildMid() : kind === "unit" ? buildUnitTest(u) : buildQuiz(u, 50); U.qz = { ids, orders: ids.map(id => orderFor(Q[id])), ans: {}, start: Date.now(), cur: 0, kind: kind || null }; save(); render(); });
+  on("qStart", () => { const b = $("#qStart"), kind = b && b.dataset.kind, ids = kind === "w" ? buildW(u) : kind === "mid" ? buildMid(u) : kind === "unit" ? buildUnitTest(u) : buildQuiz(u, 50); U.qz = { ids, orders: ids.map(id => orderFor(Q[id])), ans: {}, start: Date.now(), cur: 0, kind: kind || null }; save(); render(); });
   view.querySelectorAll("[data-path]").forEach(b => b.onclick = () => pathGo(b.dataset.path, b.dataset.u));
   view.querySelectorAll("[data-rec]").forEach(b => b.onclick = () => { S.view = +b.dataset.rec; S.sub.quiz = "result"; save(); render(); window.scrollTo(0, 0); });
   view.querySelectorAll("[data-qr]").forEach(b => b.onclick = () => { const x = st(b.dataset.qr); x.rs = x.rs || []; x.rs.push({ r: b.dataset.r, at: Date.now(), src: "測驗" + S.view }); save(); render(); });
