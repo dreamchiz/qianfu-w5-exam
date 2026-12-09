@@ -11,8 +11,8 @@ window.YF = (function () {
   const BASE = "/qianfu-w5-exam/";
   const SUBJECTS = [
     { id: "chi", name: "國文", icon: "文", path: "yifan-chinese/", ls: "yf_chi_v2", key: "yifan-chinese-Tz4pW8qLx2Nf6Rk9Vb3m", min: 40, ready: 1,
-      scope: "國一上全冊，重點第 7～9 課＋自學選文（已上線：第 7 課 兒時記趣；第 8、9 課與自學選文陸續加入）",
-      units: [["L7", "第 7 課 兒時記趣"], ["L4", "第 4 課 論語選"], ["L5", "第 5 課 背影"], ["L6", "第 6 課 心囚"], ["Y2", "語文常識（二）閱讀導航"], ["MK", "段考模擬考"]], mock: "MK" },
+      scope: "國一上全冊，重點第 7～9 課＋自學選文（已上線：第 7 課 兒時記趣、第 8 課 朋友相交；第 9、10 課與自學選文陸續加入）",
+      units: [["L7", "第 7 課 兒時記趣"], ["L8", "第 8 課 朋友相交"], ["L4", "第 4 課 論語選"], ["L5", "第 5 課 背影"], ["L6", "第 6 課 心囚"], ["Y2", "語文常識（二）閱讀導航"], ["MK", "段考模擬考"]], mock: "MK" },
     { id: "sci", name: "自然", icon: "自", path: "yifan-science/", ls: "yf_sci_v2", key: "yifan-science-L5u8vJ6NqlqBwfEfrXSLd-41", min: 60, ready: 1, weak: 1,
       scope: "第 4 章 生物體的運輸作用（4-1～4-4）",
       units: [["4-1", "4-1 植物的運輸構造"], ["4-2", "4-2 植物體內物質的運輸"], ["4-3", "4-3 人體的心血管系統"], ["4-4", "4-4 人體的循環系統"], ["M", "期中考模擬"]], mock: "M",
