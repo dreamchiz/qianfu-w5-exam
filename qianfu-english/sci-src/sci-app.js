@@ -652,6 +652,7 @@ function sciRun(cfg){
       '<div class="bar mint" style="margin:-2px 0 12px"><i style="width:'+Math.round(doneN/total*100)+'%"></i></div>'+
       '<div id="sciq" data-qid="'+id+'"></div><p class="muted" style="text-align:center;margin-top:10px;font-size:13px">還有 '+remain+" 題 · 約 "+Math.max(1,Math.round(remain*25/60))+" 分鐘</p>";
     sciAsk($("#sciq"),q,cfg.mode,ok=>{
+      if(typeof tAns==="function")tAns(ok);
       if(st.first[id]===undefined){
         st.first[id]=ok;
         if(ok)sciMarkRight(id);else{sciMarkWrong(id);st.wrongIds.push(id);}

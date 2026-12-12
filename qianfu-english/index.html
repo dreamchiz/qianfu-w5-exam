@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="qf-build" content="sci-20261206-122525">
+<meta name="qf-build" content="sci-20261212-075736">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>English Talent Season · 千賦的英文闖關</title>
 <style>
@@ -649,6 +649,16 @@ button.tw.tnc{border:2.5px solid #E53935;color:#C62828;background:#FFF5F5}
 .tnline .gap{font-size:20px;font-weight:800}
 .tlbtn{white-space:nowrap;font-size:14px;padding:10px 8px}
 .tnvh{font-size:17px!important;font-weight:700;color:#7A5B00!important}
+
+/* ===== 複習時間 ===== */
+.ttbar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);margin:4px 0}
+.ttbar span{flex:0 0 76px;color:var(--soft)}
+.ttbar i{display:block;height:10px;border-radius:5px;background:var(--mint);min-width:2px}
+.ttbar b{flex:0 0 auto;font-size:12px;margin-left:auto}
+.tttab{width:100%;border-collapse:collapse;font-size:13px;color:var(--ink)}
+.tttab th{text-align:left;font-size:12px;color:var(--soft);padding:4px 3px;border-bottom:1px solid var(--line)}
+.tttab td{padding:6px 3px;border-bottom:1px solid var(--line);vertical-align:top}
+.tttab td i{font-style:normal;font-size:12px;color:var(--soft)}
 </style>
 </head>
 <body>
@@ -2986,7 +2996,7 @@ function syncMerge(a,b,bNewer,path){
   if(typeof a==="number"&&typeof b==="number")return Math.max(a,b);
   return bNewer?b:a;
 }
-const SYNC_SAFE={vscore:1,home:1,map:1,gram:1,miss:1,book:1,badge:1,ghist:1,set:1,sci:1,verbs:1};
+const SYNC_SAFE={vscore:1,home:1,map:1,gram:1,miss:1,book:1,badge:1,ghist:1,set:1,sci:1,verbs:1,time:1};
 function syncSafe(){return SYNC_SAFE[V.n]&&!V.run;}
 function syncDot(state){
   const d=document.getElementById("syncdot");if(!d)return;
@@ -3201,8 +3211,8 @@ document.addEventListener("click",e=>{
 
 /* ==================== 導覽 ==================== */
 let V={n:"home"};
-const NAVKEY={vscore:"map",map:"map",lesson:"map",term:"map",final:"map",verbs:"map",badge:"map",home:"home",gram:"gram",gunit:"gram",ghist:"gram",miss:"miss",book:"book",set:"set",sci:"home"};
-const PARENT={vscore:"map",lesson:"map",term:"map",final:"map",verbs:"map",badge:"map",map:"home",gram:"home",gunit:"gram",ghist:"gram",sci:"home"};
+const NAVKEY={vscore:"map",map:"map",lesson:"map",term:"map",final:"map",verbs:"map",badge:"map",home:"home",gram:"gram",gunit:"gram",ghist:"gram",miss:"miss",book:"book",set:"set",sci:"home",time:"set"};
+const PARENT={vscore:"map",lesson:"map",term:"map",final:"map",verbs:"map",badge:"map",map:"home",gram:"home",gunit:"gram",ghist:"gram",sci:"home",time:"set"};
 function setTop(title,back){
   $("#title").textContent=title;
   $("#back").classList.toggle("hide",!back);
@@ -3212,12 +3222,12 @@ let TEST_LOCK=false;
 window.addEventListener("beforeunload",e=>{if(TEST_LOCK){e.preventDefault();e.returnValue="";}});
 function go(v){
   if(TEST_LOCK&&!(v&&v._keep)){if(!confirm("考試還沒考完！現在離開，這次就不算分數。確定要離開嗎？"))return;TEST_LOCK=false;}
-  try{speechSynthesis.cancel();}catch(e){}if(typeof gAnimTok!=="undefined")gAnimTok++;V=v;
+  RQ.clear();RQL.clear();try{speechSynthesis.cancel();}catch(e){}if(typeof gAnimTok!=="undefined")gAnimTok++;V=v;
   if(SYNC.deferred&&SYNC_SAFE[v.n])syncSoon(400);window.scrollTo(0,0);
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",
     b.dataset.v===(NAVKEY[v.n]||v.n)));
   ({map:renderMap,lesson:renderLesson,term:()=>renderTerm(V.ti||0),final:renderFinalMock,verbs:renderVerbs,book:renderBook,
-    miss:renderMiss,badge:()=>{renderBadge();app.insertAdjacentHTML("beforeend",sciBadgeHtml());},set:renderSet,home:renderHome,sci:renderSci,vscore:renderVScore,gram:renderGram,gunit:renderGUnit,ghist:renderGHist}[v.n])();
+    miss:renderMiss,badge:()=>{renderBadge();app.insertAdjacentHTML("beforeend",sciBadgeHtml());},set:renderSet,home:renderHome,sci:renderSci,time:renderTime,vscore:renderVScore,gram:renderGram,gunit:renderGUnit,ghist:renderGHist}[v.n])();
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go({n:b.dataset.v}));
 $("#back").onclick=()=>{
@@ -3403,6 +3413,7 @@ function renderQ(q,d,onDone,extra){
     $("#qbox").querySelectorAll(".opt").forEach((b,k)=>{b.disabled=true;
       if(q.opts[k].ok)b.classList.add("right");else if(b===btn)b.classList.add("wrong");else b.classList.add("fade");});
     const sp=$("#sp");if(sp){sp.disabled=true;sp.style.borderColor=ok?"var(--mint)":"var(--coral)";}
+    tAns(ok);if(!ok)qwAdd(d,q.type);
     say(d.w);
     $("#vd").innerHTML=picHtml(d.w,"sm")+'<div class="verdict '+(ok?"ok":"no")+'"><strong>'+
       (ok?"答對了！":"正確答案："+q.ans)+"</strong>"+d.w+" · "+d.zh+" · "+d.def+"</div>"+
@@ -3460,7 +3471,7 @@ function runStage(wi){
         '<div class="bar mint" style="flex:1"><i style="width:'+(k<s?100:0)+'%"></i></div>').join("")+"</div>"+
       '<div id="qbox"></div>';
     renderQ(buildQ(d,type,l.words,sIdx),d,ok=>{
-      if(ok){p.stage[wi][s]=true;s++;save();}else{addMiss(d);toast("這一關再試一次");}
+      if(ok){p.stage[wi][s]=true;s++;save();}else{addMiss(d);if(rqOK("st"+wi+"_"+s))toast("這一關再試一次");else{toast("這一關錯三次了，先換別的，下次再練");return go({...V});}}
       step();
     });
   }
@@ -3474,7 +3485,7 @@ function buildMixedQueue(l){
     list.push(type==="sentence_fill"?{wi,type,sIdx:Math.random()<.5?0:1}:{wi,type})));
   return shuffle(list);
 }
-function runMixed(l){
+function runMixedOld(l){
   const p=P(l.id);
   if(!p.mixedDone){
     if(!p.mixedQueue||!p.mixedQueue.length){p.mixedQueue=buildMixedQueue(l);p.mixedTotal=p.mixedQueue.length;save();}
@@ -3542,7 +3553,7 @@ function tierQuestions(l,t){
 }
 function paneTest(){
   const l=L(V.lid),p=P(l.id);
-  let html='<p class="muted" style="margin:14px 0 10px">三關由易到難，每一關都要全部答對才能過關；答錯的題目會重新排進本場考試，直到全對為止。最終測驗要 <b>96 分以上</b>才算通過，本課才算完全通關；沒過的話，下次會先考上次錯的題目。</p>';
+  let html='<p class="muted" style="margin:14px 0 10px">三關由易到難，每一關都要全部答對才能過關；答錯的題目本場最多再考 2 次，還是錯就先放進錯題本，下次先考。最終測驗要 <b>96 分以上</b>才算通過，本課才算完全通關；沒過的話，下次會先考上次錯的題目。</p>';
   for(let t=0;t<3;t++){
     const locked=t>0&&!p.tier[t-1],done=p.tier[t];
     html+='<button class="wrow '+(done?"done":"")+'"'+(locked?" disabled":"")+
@@ -3566,8 +3577,8 @@ function finalOrder(list,wrongKeys){
 function runTier(t){
   const l=L(V.lid),p=P(l.id);
   let queue=tierQuestions(l,t);
-  if(t===2)queue=finalOrder(queue,p.finWrong);
-  const firstWrong=new Set();
+  queue=finalOrder(queue,t===2?p.finWrong:p["tw"+t]);
+  const firstWrong=new Set(),left=new Set();rqReset();
   const total=queue.length,seenFirst=new Set(),wrongWords=new Set();
   let firstCorrect=0;const t0=Date.now();
   TEST_LOCK=true;
@@ -3579,19 +3590,19 @@ function runTier(t){
     $("#pane").innerHTML='<div class="qhead"><span>'+TIER_NAME[t]+" · 剩餘 "+(queue.length+1)+' 題</span><span>已答對 <b>'+firstCorrect+"</b></span></div><div id=\"qbox\"></div>";
     renderQ(Object.assign(buildQ(q.d,q.type,l.words,q.sIdx),{nohint:1}),q.d,ok=>{
       if(ok){if(firstTime)firstCorrect++;}
-      else{if(firstTime)firstWrong.add(key);queue.push(q);addMiss(q.d);wrongWords.add(q.d.w);toast("答錯了，這題會再考一次");}
+      else{if(firstTime)firstWrong.add(key);addMiss(q.d);wrongWords.add(q.d.w);if(rqOK(key)){queue.push(q);toast("答錯了，這題會再考一次");}else{left.add(key);toast("這題錯三次了，先放進錯題本，下次先考");}}
       step();
     });
   }
   function finish(){
     TEST_LOCK=false;
     const first=Math.round(firstCorrect/total*100);
-    const pass=t<2||first>=FINAL_PASS;
-    if(t===2){p.finWrong=[...firstWrong];p.finLast=first;}
+    const pass=t<2?left.size===0:first>=FINAL_PASS;
+    if(t===2){p.finWrong=[...firstWrong];p.finLast=first;}else p["tw"+t]=[...firstWrong];
     if(pass)p.tier[t]=true;
     save();
     vRecord(TIER_NAME[t],l.id,first,total,[...wrongWords],Math.round((Date.now()-t0)/1000));
-    const msg=t<2?"錯的題目重考到全對，本關已通過。":pass?"達到 "+FINAL_PASS+" 分，最終測驗通過！":"還沒到 "+FINAL_PASS+" 分，最終測驗還沒通過。錯的 "+firstWrong.size+" 題下次會先考，練好再挑戰！";
+    const msg=t<2?(left.size?"有 "+left.size+" 題錯了三次，先放進錯題本，本關還沒通過；下次再考時這些題會先出。":"錯的題目重考到全對，本關已通過。"):pass?"達到 "+FINAL_PASS+" 分，最終測驗通過！":"還沒到 "+FINAL_PASS+" 分，最終測驗還沒通過。錯的 "+firstWrong.size+" 題下次會先考，練好再挑戰！";
     $("#pane").innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">'+(first===100?"🏆":pass?"🏅":"💪")+"</div>"+
       '<div style="font-size:18px;font-weight:800">'+TIER_NAME[t]+(t===2?"（"+FINAL_PASS+" 分及格）":"")+"</div>"+
       '<div class="score">'+first+'<span> 分</span></div>'+
@@ -3680,7 +3691,7 @@ function renderMiss(){
   const list=Object.values(S.miss);
   app.innerHTML="<h2>錯題本</h2>"+mtabs+
     '<p class="muted">複習、混合複習、測驗、段考、總模考答錯的字都會留在這裡，連續答對兩次才會移除。</p>'+
-    (list.length?'<div class="row"><button class="btn gold" id="go">開始反覆練習（'+list.length+" 字）</button></div>"+
+    (list.length?'<div class="row"><button class="btn gold" id="go">練一輪（'+Math.min(list.length,tRoundN("miss",8,25))+" 字，約 "+tEst(Math.min(list.length,tRoundN("miss",8,25)),"miss")+" 分鐘）</button></div>"+(list.length>tRoundN("miss",8,25)?'<p class="muted" style="font-size:13px">錯最多次的字先練；一輪練完就可以停，剩下的下次再練。</p>':"")+
       "<div style='margin-top:14px'>"+list.map(m=>'<div class="item"><div class="top"><b>'+m.w+"</b>"+
       "<i>"+m.pos+'</i><em>'+m.zh+"</em></div>"+
       '<p>錯過 '+m.n+" 次 ｜ 目前連續答對 "+m.streak+" / 2</p></div>").join("")+"</div>"
@@ -3690,7 +3701,7 @@ function renderMiss(){
     '<button class="wrow" data-nwl="'+x.l.id+'"><b>Week '+x.l.week+"</b> <i>"+x.n+" 個生字要訂正</i><span style=\"margin-left:auto\">▶</span></button>").join(""));
   app.querySelectorAll("[data-nwl]").forEach(b=>b.onclick=()=>{go({n:"lesson",lid:b.dataset.nwl,tab:"nw"});nwDrill(L(b.dataset.nwl));});
   app.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>go({n:"miss",mt:b.dataset.mt}));
-  if(list.length)$("#go").onclick=()=>drill(shuffle(list));
+  if(list.length)$("#go").onclick=()=>drill(missRound(list));
 }
 function drill(queue){
   setTop("錯題練習",false);
@@ -3708,7 +3719,7 @@ function drill(queue){
     const pool=LESSONS.flatMap(l=>l.words);
     app.innerHTML='<div class="qhead"><span>第 '+(i+1)+" / "+queue.length+" 字</span><span>連續答對 "+m.streak+"/2</span></div>"+
       '<div id="qbox"></div>';
-    renderQ(buildQ(m,shuffle(ALL_TYPES)[0],pool),m,ok=>{
+    renderQ(buildQ(m,missType(m),pool),m,ok=>{
       const k=m.w.toLowerCase();
       if(S.miss[k]){
         if(ok){S.miss[k].streak++;if(S.miss[k].streak>=2){delete S.miss[k];toast(m.w+" 已移出錯題本 ✓");}}
@@ -3771,6 +3782,7 @@ function renderSet(){
   app.innerHTML="<h2>設定</h2>"+
     (MEMORY_ONLY?'<div class="empty" style="margin-bottom:14px">⚠️ 這個環境無法寫入瀏覽器儲存<br>進度只會存在這次開啟期間。</div>':"")+
     syncLine+
+    '<div class="row"><button class="btn gold" id="tset">⏱️ 複習時間紀錄（家長看）</button></div>'+
     '<h3 style="margin-top:20px">備份進度</h3>'+
     '<p class="muted">按「產生備份碼」，把整段文字複製後，用 LINE 或記事本存起來。換裝置時貼到下面的匯入欄即可還原。</p>'+
     '<div class="row"><button class="btn gold" id="ex">產生備份碼</button></div>'+
@@ -3781,6 +3793,7 @@ function renderSet(){
     '<div class="row"><button class="btn" id="im">匯入</button></div>'+
     '<div class="row" style="margin-top:24px"><button class="btn" id="rs" style="color:var(--coral)">清除所有進度</button></div>';
   $("#synow").onclick=async()=>{$("#synow").disabled=true;$("#synow").textContent="同步中…";await syncNow(false);toast(SYNC.err?"同步失敗："+SYNC.err:"已同步 ✓");renderSet();};
+  $("#tset").onclick=()=>go({n:"time"});
   $("#ex").onclick=()=>{
     const t=$("#exta");t.value=JSON.stringify(S);t.classList.remove("hide");$("#exrow").classList.remove("hide");
     t.focus();t.select();
@@ -4037,7 +4050,7 @@ function vbQuestion(box,d,pos,opt,onDone){
     locked=true;
     const ans={},res={};
     ins.forEach(el=>{const k=+el.dataset.k;ans[k]=el.value.trim();res[k]=vbCheck(d.f[k],el.value);});
-    const ok=ins.every(el=>res[+el.dataset.k]);
+    const ok=ins.every(el=>res[+el.dataset.k]);tAns(ok);
     if(!opt.feedback){onDone(ok,ans);return;}
     ins.forEach(el=>{const k=+el.dataset.k;el.disabled=true;el.classList.add(res[k]?"right":"wrong");
       if(!res[k])el.parentNode.querySelector(".vbfix").innerHTML="✓ "+esc3(vbShow(d.f[k]));});
@@ -4138,7 +4151,7 @@ function vbPractice(g){
   const list=VB.filter(d=>d.g===g),v=VB3();
   let queue=shuffle(list).map(d=>({id:d.id,pos:vbPickPos(d.id)}));
   let total=queue.length;const first={};let firstOk=0,cleared=0;
-  vbRun("複習 第 "+g+" 組");
+  vbRun("複習 第 "+g+" 組");rqReset();
   step();
   function step(){
     if(!queue.length)return finish();
@@ -4150,7 +4163,9 @@ function vbPractice(g){
       const isFirst=!first[it.id];first[it.id]=1;
       v.lp[it.id]=it.pos;
       if(ok){cleared++;if(isFirst)firstOk++;if(vbHitMiss(it.id,true))toast(d.f[0]+" 訂正完成 ✓");}
-      else{vbAddMiss(it.id);const np=[0,1,2].filter(p=>p!==it.pos);queue.splice(Math.min(queue.length,2),0,{id:it.id,pos:np[Math.random()*2|0]});total++;toast("這個字等一下會再出現");}
+      else{vbAddMiss(it.id);
+        if(rqOK("vb"+it.id)){const np=[0,1,2].filter(p=>p!==it.pos);queue.splice(Math.min(queue.length,2),0,{id:it.id,pos:np[Math.random()*2|0]});total++;toast("這個字等一下會再出現");}
+        else toast("這個字先記在錯題本，之後再練");}
       save();step();
     });
   }
@@ -4182,7 +4197,7 @@ function vbBuildTest(){
 }
 function vbTest(){
   if(vbGroupsDone()<VB_GROUPS.length-1){toast("先把 15 組複習做完");go({n:"verbs"});return;}
-  const v=VB3(),Q=vbBuildTest(),res=[],t0=Date.now(),lastN=v.lastWrong.length;
+  const v=VB3(),Q=vbBuildTest(),res=[],t0=Date.now(),lastN=v.lastWrong.length;rqReset();
   let i=0;
   vbRun("動詞三態測驗");TEST_LOCK=true;document.body.classList.add("vbtesting");
   step();
@@ -4235,13 +4250,14 @@ function vbTest(){
 
 /* ---------- 錯題訂正：每個字要用兩種不同的給法各答對一次 ---------- */
 function vbDrill(ids){
-  ids=ids.filter(id=>VBI[id]);
+  const vm=VB3().miss;
+  ids=ids.filter(id=>VBI[id]).sort((a,b)=>((vm[b]||{}).w||0)-((vm[a]||{}).w||0)).slice(0,Math.max(5,Math.min(10,Math.round(tRoundN("verbs",10,20)/2))));
   if(!ids.length){go({n:"verbs"});return;}
   let queue=[];
   shuffle(ids).forEach(id=>{queue.push({id,pos:vbPickPos(id),r:1});});
   shuffle(ids).forEach(id=>{queue.push({id,pos:-1,r:2});});
   const v=VB3(),done={};let cleared=0;
-  vbRun("動詞三態錯題");
+  vbRun("動詞三態錯題");rqReset();
   step();
   function step(){
     if(!queue.length)return finish();
@@ -4252,6 +4268,7 @@ function vbDrill(ids){
     vbQuestion($("#qbox"),d,it.pos,{help:true,feedback:true,label:"錯題訂正（每個字要答對 2 次）"},ok=>{
       queue.shift();v.lp[it.id]=it.pos;
       if(ok){cleared++;if(vbHitMiss(it.id,true)){done[it.id]=1;toast(d.f[0].replace(/\s*\(.*\)/,"")+" 訂正完成 ✓");}}
+      else if(!rqOK("vbd"+it.id)){vbHitMiss(it.id,false);vbAddMiss(it.id);queue=queue.filter(x=>x.id!==it.id);toast("這個字先休息，下次再訂正");}
       else{vbHitMiss(it.id,false);vbAddMiss(it.id);
         const before=queue.length;queue=queue.filter(x=>x.id!==it.id);
         const np=[0,1,2].filter(p=>p!==it.pos);
@@ -4439,7 +4456,7 @@ function runRecite(wi){
       say(en);
       rcMC(head()+'<p class="muted" style="margin:-4px 0 8px;font-size:13px">還剩 '+queue.length+" 個關鍵字</p>",
         '<p class="qtype">這個字是什麼意思？</p><p class="qtext big">'+en+"</p>",
-        opts,opts.indexOf(zh),en+" = "+zh,ok=>{const x=queue.shift();if(!ok)queue.push(x);ask();});
+        opts,opts.indexOf(zh),en+" = "+zh,ok=>{const x=queue.shift();if(!ok&&rqOK(x))queue.push(x);ask();});
     }
   }
   function doCard(st){
@@ -4503,14 +4520,14 @@ function runReciteTest(){
   let queue=[];
   l.words.forEach((d,wi)=>["def","ex0","ex1","d2w"].forEach(m=>queue.push({wi,m})));
   queue=shuffle(queue);
-  const total=queue.length,wrongSet=new Set();let firstOk=0;const seen=new Set();
+  const total=queue.length,wrongSet=new Set();let firstOk=0;const seen=new Set();rqReset();
   step();
   function head(){const done=total-queue.length;
     return '<div class="qhead"><span>背誦測驗 · 還剩 '+queue.length+" 題</span><span>已過 "+done+" / "+total+"</span></div>"+
       '<div class="bar" style="margin-bottom:12px"><i style="width:'+(done/total*100)+'%"></i></div>';}
   function step(){
     if(!queue.length){
-      rc.test=true;save();
+      if(rqLeft()){rqEnd("背誦測驗");return;}rc.test=true;save();
       $("#pane").innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">🏅</div>'+
         '<div style="font-size:21px;font-weight:800">背誦測驗全部通過！</div>'+
         '<p style="color:var(--soft);font-size:14px;margin-top:8px">'+total+" 題全對（第一次就答對 "+Math.round(firstOk/total*100)+"%）。</p>"+
@@ -4520,7 +4537,7 @@ function runReciteTest(){
       toast("背誦測驗通過 🎉");return;
     }
     const it=queue[0],d=l.words[it.wi],key=it.wi+it.m,first=!seen.has(key);seen.add(key);
-    const done=ok=>{const x=queue.shift();if(ok){if(first)firstOk++;}else{queue.push(x);wrongSet.add(d.w);}step();};
+    const done=ok=>{const x=queue.shift();if(ok){if(first)firstOk++;}else{if(rqOK(x))queue.push(x);wrongSet.add(d.w);}step();};
     if(it.m==="d2w"){
       rcWrite(head(),'<p class="qtype">看 definition，寫出單字</p><p class="qtext">'+d.def+"</p>",d.w,false,done);
     }else if(it.m==="def"){
@@ -4714,7 +4731,7 @@ function runStage2(wi){
       toast("第 "+s+" 關完成！");
       queue=shuffle(rvStageQs(l,wi,s));
     }
-    rvAsk(l,queue[0],head(),ok=>{const x=queue.shift();if(!ok)queue.push(x);step();});
+    rvAsk(l,queue[0],head(),ok=>{const x=queue.shift();if(!ok&&rqOK(x))queue.push(x);step();});
   }
 }
 function runMixed2(l){
@@ -4736,7 +4753,7 @@ function runMixed2(l){
     const cleared=total-queue.length;
     const head='<div class="qhead"><span>混合複習 · 還剩 '+queue.length+' 題</span><span>已過 '+cleared+" / "+total+"</span></div>"+
       '<div class="bar" style="margin-bottom:12px"><i style="width:'+(cleared/total*100)+'%"></i></div>';
-    rvAsk(l,queue[0],head,ok=>{const x=queue.shift();if(!ok)queue.push(x);if(persist)save();step();});
+    rvAsk(l,queue[0],head,ok=>{const x=queue.shift();if(!ok&&rqOK(x))queue.push(x);if(persist)save();step();});
   }
 }
 
@@ -4816,7 +4833,7 @@ function runMerged(wi){
       const off=Math.random()*4|0;
       let queue=shuffle(rvItems(l,wi).map((_,ii)=>({k:"item",wi,ii,type:MG_WTYPES[(ii+off)%4]})));
       const ask=()=>{if(!queue.length)return advance();
-        rvAsk(l,queue[0],head(" · 還剩 "+queue.length+" 題"),ok=>{const x=queue.shift();if(!ok)queue.push(x);ask();});};
+        rvAsk(l,queue[0],head(" · 還剩 "+queue.length+" 題"),ok=>{const x=queue.shift();if(!ok&&rqOK(x))queue.push(x);ask();});};
       ask();return;
     }
     if(st.k==="card")return mgCard(l,d,st.t,head(),advance);
@@ -4834,11 +4851,11 @@ function runMergedTest(l){
     queue.push({k:"full",wi,t:"ex"+(Math.random()*2|0)});
   });
   queue=shuffle(queue);
-  const total=queue.length,seen=new Set(),wrongSet=new Set();let firstOk=0;
+  const total=queue.length,seen=new Set(),wrongSet=new Set();let firstOk=0;rqReset();
   step();
   function step(){
     if(!queue.length){
-      mg.testDone=true;save();
+      if(rqLeft()){rqEnd("綜合測驗");return;}mg.testDone=true;save();
       $("#pane").innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">🏅</div>'+
         '<div style="font-size:21px;font-weight:800">綜合測驗全部通過！</div>'+
         '<p style="color:var(--soft);font-size:14px;margin-top:8px">'+total+" 題全對（第一次就答對 "+Math.round(firstOk/total*100)+"%）。</p>"+
@@ -4850,7 +4867,7 @@ function runMergedTest(l){
     const done=total-queue.length;
     const head='<div class="qhead"><span>綜合測驗 · 還剩 '+queue.length+" 題</span><span>已過 "+done+" / "+total+"</span></div>"+
       '<div class="bar" style="margin-bottom:12px"><i style="width:'+(done/total*100)+'%"></i></div>';
-    const cb=ok=>{const x=queue.shift();if(ok){if(first)firstOk++;}else{queue.push(x);wrongSet.add(d.w);}step();};
+    const cb=ok=>{const x=queue.shift();if(ok){if(first)firstOk++;}else{if(rqOK(x))queue.push(x);wrongSet.add(d.w);}step();};
     if(q.k==="vocab")rvAsk(l,{k:"item",wi:q.wi,ii:q.ii,type:q.type},head,cb);
     else mgFull(d,q.t,head,cb);
   }
@@ -5787,6 +5804,7 @@ function gAsk(box,it,o){
     return;
   }
   function finish(ok,got){
+    tAns(ok);
     if(test){o.onDone(ok,got);return;}
     const full=gFull(it),rule=GRULE[it.r];
     const w=G().wrong[it.id];
@@ -5847,7 +5865,7 @@ function gDemo(box,demo){
 /* ---------- 練習佇列：答錯放回後面，直到全對 ---------- */
 function gRun(list,o){
   /* o: {title, from, onEnd(firstOk,total), wrongBook:true} */
-  const queue=list.slice(),first={},total=list.length;
+  const queue=list.slice(),first={},total=list.length;rqReset();
   let done=0;
   V.run=true;
   step();
@@ -5859,7 +5877,7 @@ function gRun(list,o){
     gAsk(app,it,{mode:"practice",head,onDone:ok=>{
       if(!(it.id in first)){first[it.id]=ok;if(!ok&&o.from)gAddWrong(it.id,o.from);}
       if(o.onEach)o.onEach(it,ok);
-      if(ok)done++;else queue.splice(Math.min(queue.length,2),0,it);
+      if(ok)done++;else if(rqOK(it.id||it))queue.splice(Math.min(queue.length,2),0,it);else{done++;toast("這題先放進錯題本，下次再練");}
       save();step();
     }});
   }
@@ -6091,7 +6109,7 @@ function gRunTest(list,per,title,record,back){
 /* ---------- 錯題練習：連續答對 2 次才訂正 ---------- */
 function gDrill(ids,back){
   const w=G().wrong;
-  let queue=shuffle(ids.filter(id=>w[id]&&!w[id].fixed));
+  let queue=shuffle(ids.filter(id=>w[id]&&!w[id].fixed).sort((a,b)=>(w[b].n||0)-(w[a].n||0)).slice(0,tRoundN("g:",6,15)));rqReset();
   const total=queue.length;
   V.run=true;
   step();
@@ -6099,7 +6117,7 @@ function gDrill(ids,back){
     if(!queue.length){
       V.run=false;
       app.innerHTML='<div class="paper result" style="margin-top:20px"><div class="badgebig">🔁</div>'+
-        '<div style="font-size:20px;font-weight:800">這一輪錯題訂正完了</div><p style="color:var(--soft);font-size:14px;margin-top:8px">'+total+" 題都已經連續答對 2 次。</p></div>"+
+        '<div style="font-size:20px;font-weight:800">這一輪錯題訂正完了</div><p style="color:var(--soft);font-size:14px;margin-top:8px">'+(gActiveWrong().length?"這一輪練了 "+total+" 題；還有 "+gActiveWrong().length+" 題沒訂正，下次再練。":total+" 題都訂正完了 👏")+"</p></div>"+
         '<div class="row"><button class="btn gold" id="gbk">回去</button></div>';
       $("#gbk").onclick=back;return;
     }
@@ -6107,8 +6125,8 @@ function gDrill(ids,back){
     const fixedN=total-queue.length-1;
     const head='<div class="qhead"><span>錯題訂正 · 已訂正 '+fixedN+" / "+total+'</span><span>連續答對 <b>'+rec.streak+"</b> / 2</span></div>";
     gAsk(app,it,{mode:"practice",head,onDone:ok=>{
-      if(ok){rec.streak++;if(rec.streak>=2){rec.fixed=true;rec.fixedAt=Date.now();toast("訂正完成 ✓");}else queue.splice(Math.min(queue.length,2),0,id);}
-      else{rec.streak=0;rec.n++;queue.splice(Math.min(queue.length,2),0,id);}
+      if(ok){rec.streak++;if(rec.streak>=2){rec.fixed=true;rec.fixedAt=Date.now();toast("訂正完成 ✓");}else if(rqOK(id))queue.splice(Math.min(queue.length,2),0,id);}
+      else{rec.streak=0;rec.n++;if(rqOK(id))queue.splice(Math.min(queue.length,2),0,id);}
       save();step();
     }});
   }
@@ -6161,7 +6179,7 @@ function renderHome(){
   setTop("千賦的英文學習",false);
   const vw=Object.keys(S.miss||{}).length,gw=gActiveWrong().length,sw=sciActiveWrong().length;
   const pv=seasonPct(),pg=gramPct();
-  app.innerHTML='<div class="season"><span class="marq">ENGLISH TALENT SEASON</span><h1>千賦的英文學習</h1><p>華盛頓小學四年級 · 2026 Fall</p></div>'+
+  app.innerHTML='<div class="season"><span class="marq">ENGLISH TALENT SEASON</span><h1>千賦的英文學習</h1><p>華盛頓小學四年級 · 2026 Fall</p></div>'+ttHomeLine()+
     ((vw+gw+sw)?'<button class="tile" id="hmiss" style="margin:14px 0 4px;background:#FFE3DE"><div class="h"><b>🔁 錯題本還有 '+(vw+gw+sw)+" 題</b><span>去訂正</span></div>"+
       '<div class="sub" style="margin-bottom:0">單字 '+vw+" ｜ 文法 "+gw+(sw?" ｜ 自然 "+sw:"")+"</div></button>":"")+
     (gDueRules().length?'<button class="tile" id="hwarm" style="margin:10px 0 4px;background:#FFF1C9"><div class="h"><b>☀️ 今日文法暖身</b><span>3 分鐘</span></div><div class="sub" style="margin-bottom:0">複習之前學過的文法觀念</div></button>':"")+
@@ -6175,6 +6193,7 @@ function renderHome(){
     }).join("")+"</div>";
   app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go({n:b.dataset.go}));
   $("#hverb").onclick=()=>go({n:"verbs"});
+  if($("#htime"))$("#htime").onclick=()=>go({n:"time"});
   if(vw+gw+sw)$("#hmiss").onclick=()=>go({n:"miss",mt:vw?"v":gw?"g":"s"});
   if($("#hwarm"))$("#hwarm").onclick=()=>{V={n:"gram",run:true};document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="gram"));setTop("文法 Grammar",true);gWarmup();};
 }
@@ -6937,6 +6956,243 @@ function tnToy(){
 }
 function tnToyFrom(v){V=Object.assign(v,{run:true});document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="gram"));tnToy();}
 
+/* ==================== 複習時間紀錄＋適量的一輪 ====================
+   S.tl = {s:{場次ID:{s:開始,e:最後,a:有效秒數,q:答題,k:答對,u:{單元:秒},x:{單元|活動:{s:秒,q:題,v:輪}}}},
+           lab:{單元:名稱}, cfg:{min:每輪目標分鐘}, old:{單元:秒}（太舊的場次併成總數）}
+   有效時間：畫面開著、90 秒內有點擊或打字才算；超過 15 分鐘沒動作就算下一次複習 */
+const TT={last:Date.now(),cur:null,tick:5,idle:90,gap:15*60,lastSave:0,lastX:""};
+function TL(){
+  if(!S.tl)S.tl={};
+  const t=S.tl;t.s=t.s||{};t.lab=t.lab||{};t.cfg=t.cfg||{};t.old=t.old||{};
+  return t;
+}
+["click","keydown","touchstart","input"].forEach(ev=>document.addEventListener(ev,()=>{TT.last=Date.now();},{passive:true,capture:true}));
+function ttClean(s){return String(s||"").replace(/第\s*\d+\s*\/\s*\d+\s*[題字個]?/g,"").replace(/(還剩|剩餘|已過|完成|還有|已訂正|這一輪)\s*\d+.*$/,"").replace(/\s+/g," ").trim();}
+function ttCtx(){
+  const n=V.n,title=($("#title")&&$("#title").textContent)||"";
+  const qh=document.querySelector("#app .qhead span");
+  const qa=qh?ttClean(qh.textContent.split(" · ")[0]):"";
+  let u="menu",ul="選單／首頁",a=title;
+  if(n==="lesson"){const l=L(V.lid);u="w:"+V.lid;ul="單字 Week "+(l?l.week:V.lid);a=({card:"單字卡",stage:"複習",dict:"默寫",nw:"課文生字",test:"測驗",recite:"背誦"})[V.tab]||V.tab||"單字卡";}
+  else if(n==="term"){u="term"+(V.ti||0);ul="單字 段考 "+((V.ti||0)+1);a="段考";}
+  else if(n==="final"){u="final";ul="單字 學期總模考";a="總模考";}
+  else if(n==="verbs"){u="verbs";ul="動詞三態";a=V.run?title:"列表";}
+  else if(n==="gunit"){const g=GUN(V.u);u="g:"+V.u;ul="文法 "+(g?g.title:V.u);
+    a=V.run?(title.indexOf("·")>-1?title.replace(/^.*·\s*/,"").replace(/\s*\/\s*\d+$/,""):"練習"):(({path:"路線",type:"題型練習",test:"單元測驗",memo:"記憶卡",rule:"觀念",book:"課本練習"})[V.tab]||"路線");}
+  else if(n==="gram"){u="g:home";ul="文法 首頁";a=V.run?title:"首頁";}
+  else if(n==="sci"){u="sci:"+(V.u||"home");let nm=V.u||"首頁";try{const su=SU(V.u);if(su)nm=su.title||su.t||su.name||V.u;}catch(e){}ul="自然 "+nm;a=V.p||"首頁";}
+  else if(n==="miss"){u="miss";ul="錯題本";a=title==="錯題本"?"列表":title;}
+  else if(n==="book"){u="book";ul="生字本";a="生字本";}
+  else if(n==="time"){u="menu";a="複習時間";}
+  if(qa&&qa!==a)a=a+" · "+qa;
+  return {u,ul,a:String(a).slice(0,40)};
+}
+function ttSess(now){
+  const t=TL();let s=TT.cur&&t.s[TT.cur];
+  if(!s){/* 重新整理網頁：接續 15 分鐘內的上一場 */
+    let best=null;Object.keys(t.s).forEach(k=>{if(!best||t.s[k].e>t.s[best].e)best=k;});
+    if(best&&now-t.s[best].e<TT.gap*1000){TT.cur=best;s=t.s[best];}
+  }
+  if(!s||now-(s.e||0)>TT.gap*1000){
+    TT.cur=String(now);s=t.s[TT.cur]={s:now,e:now,a:0,q:0,k:0,u:{},x:{}};TT.lastX="";
+    const ks=Object.keys(t.s).sort((a,b)=>t.s[a].s-t.s[b].s);
+    while(ks.length>240){const k=ks.shift(),o=t.s[k];Object.keys(o.u||{}).forEach(u=>{t.old[u]=(t.old[u]||0)+o.u[u];});delete t.s[k];}
+  }
+  s.u=s.u||{};s.x=s.x||{};
+  return s;
+}
+function ttX(s,c){const k=c.u+"|"+c.a;return s.x[k]||(s.x[k]={s:0,q:0,v:0});}
+setInterval(()=>{
+  try{
+    const now=Date.now();
+    if(document.visibilityState!=="visible"||now-TT.last>TT.idle*1000)return;
+    const s=ttSess(now),c=ttCtx();
+    s.a+=TT.tick;s.e=now;s.u[c.u]=(s.u[c.u]||0)+TT.tick;
+    const xk=c.u+"|"+c.a+"#"+TT.cur,x=ttX(s,c);x.s+=TT.tick;
+    if(TT.lastX!==xk){x.v++;TT.lastX=xk;}
+    TL().lab[c.u]=c.ul;
+    if(now-TT.lastSave>60000){TT.lastSave=now;save();}
+  }catch(e){}
+},5000);
+/* 每答一題呼叫一次（答題數、答對數，用來算每題要幾秒） */
+function tAns(ok){
+  try{const now=Date.now();TT.last=now;const s=ttSess(now),c=ttCtx(),x=ttX(s,c);s.q++;x.q++;if(ok)s.k++;s.e=now;}catch(e){}
+}
+/* 最近 3 週，某個區塊平均每題幾秒（至少 30 題才算數） */
+function ttSecPerQ(pre){
+  const t=TL(),since=Date.now()-21*864e5;let sec=0,q=0;
+  Object.values(t.s).forEach(se=>{if(se.s<since)return;Object.keys(se.x||{}).forEach(k=>{const x=se.x[k];if(k.indexOf(pre)===0&&x.q>0){sec+=x.s;q+=x.q;}});});
+  return q>=30?sec/q:null;
+}
+function ttTarget(){return (TL().cfg.min||10)*60;}
+/* 一輪幾題：目標時間 ÷ 他實際每題秒數（還沒資料時用 20 秒） */
+function tRoundN(pre,min,max){const spq=ttSecPerQ(pre)||20;return Math.max(min||8,Math.min(max||30,Math.round(ttTarget()/spq)));}
+function tEst(n,pre){const spq=ttSecPerQ(pre)||20;return Math.max(1,Math.round(n*spq/60));}
+/* 同一輪裡，同一題最多出 3 次（答錯再考 2 次），之後先放進錯題本，下一輪先出 */
+const RQ=new Map(),RQL=new Set();const RQ_MAX=3;
+function rqReset(){RQ.clear();RQL.clear();}
+function rqOK(k){const n=(RQ.get(k)||0)+1;RQ.set(k,n);if(n<RQ_MAX)return true;RQL.add(k);return false;}
+function rqLeft(){return RQL.size;}
+function rqEnd(name,back){
+  app.querySelector("#pane")?($("#pane").innerHTML=rqEndHtml(name)):(app.innerHTML=rqEndHtml(name));
+  $("#bk").onclick=back||(()=>go({...V,run:false}));
+}
+function rqEndHtml(name){
+  return '<div class="paper result" style="margin-top:16px"><div class="badgebig">⏸️</div><div style="font-size:20px;font-weight:800">'+name+"這一輪先到這裡</div>"+
+    '<p style="color:var(--soft);font-size:14px;margin-top:8px">有 '+RQL.size+" 題錯了三次，已經放進錯題本。<br>先去休息一下或練別的，下次再考這些題就好。</p></div>"+
+    '<div class="row"><button class="btn gold" id="bk">回到列表</button></div>';
+}
+/* 單字：記下「哪個字的哪種題型」錯過，複習時錯的題型先出 */
+function qwAdd(d,type){if(!d||!d.w||!type)return;S.qw=S.qw||{};const k=d.w.toLowerCase()+"|"+type;S.qw[k]=(S.qw[k]||0)+1;}
+function qwN(w,type){return (S.qw||{})[String(w).toLowerCase()+"|"+type]||0;}
+function missType(m){
+  let best=null,n=0;ALL_TYPES.forEach(t=>{const c=qwN(m.w,t);if(c>n){n=c;best=t;}});
+  if(best&&!(best==="listen"&&!("speechSynthesis" in window)))return best;
+  return shuffle(ALL_TYPES)[0];
+}
+function missRound(list){
+  const N=Math.min(list.length,tRoundN("miss",8,25));
+  return shuffle(list.slice().sort((a,b)=>(b.n||0)-(a.n||0)||(a.streak||0)-(b.streak||0)).slice(0,N));
+}
+function mixedPrio(q,l){
+  const mw=new Set(Object.keys(S.miss||{}));
+  const sc=x=>{const d=l.words[x.wi];return qwN(d.w,x.type)*3+(mw.has(d.w.toLowerCase())?1:0);};
+  return q.map((x,i)=>({x,i,s:sc(x)})).sort((a,b)=>b.s-a.s||a.i-b.i).map(o=>o.x);
+}
+
+/* ---------- 單字混合複習：一輪一輪來，每輪約 10 分鐘，錯的先出 ---------- */
+function runMixed(l){
+  const p=P(l.id);
+  if(p.mixedDone)return mixedFree();
+  if(!p.mixedQueue||!p.mixedQueue.length){p.mixedQueue=mixedPrio(buildMixedQueue(l),l);p.mixedTotal=p.mixedQueue.length;save();}
+  const N=Math.min(p.mixedQueue.length,tRoundN("w:",10,30));
+  let asked=0,ok1=0;rqReset();
+  step();
+  function step(){
+    if(!p.mixedQueue.length){
+      p.mixedDone=true;p.mixedQueue=[];save();
+      $("#pane").innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">🔀</div>'+
+        '<div style="font-size:21px;font-weight:800">混合複習全部答對！</div>'+
+        '<p class="muted" style="color:var(--soft);margin-top:6px">全課單字綜合複習已經完全掌握。</p></div>'+
+        '<div class="row"><button class="btn gold" id="bk">回到複習列表</button></div>';
+      $("#bk").onclick=()=>go({...V});toast("混合複習全對，完成！🎉");return;
+    }
+    if(asked>=N){
+      $("#pane").innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">✅</div>'+
+        '<div style="font-size:21px;font-weight:800">這一輪完成！</div>'+
+        '<div class="score">'+ok1+"<span> / "+asked+"</span></div>"+
+        '<p style="color:var(--soft);font-size:14px;margin-top:6px">混合複習還剩 '+p.mixedQueue.length+" 題，下次繼續（錯的題目會先出）。</p></div>"+
+        '<div class="row"><button class="btn" id="bk">回到複習列表</button><button class="btn gold" id="again">再一輪（約 '+tEst(Math.min(N,p.mixedQueue.length),"w:")+" 分鐘）</button></div>";
+      $("#bk").onclick=()=>go({...V});$("#again").onclick=()=>runMixed(l);return;
+    }
+    const item=p.mixedQueue[0],d=l.words[item.wi];
+    $("#pane").innerHTML='<div class="qhead"><span>混合複習 · 這一輪 '+(asked+1)+" / "+N+'</span><span>全部還剩 '+p.mixedQueue.length+" 題</span></div>"+
+      '<div class="bar" style="margin-bottom:12px"><i style="width:'+(asked/N*100)+'%"></i></div><div id="qbox"></div>';
+    renderQ(buildQ(d,item.type,l.words,item.sIdx),d,ok=>{
+      p.mixedQueue.shift();asked++;
+      if(ok)ok1++;
+      else{addMiss(d);
+        if(rqOK(item)){p.mixedQueue.splice(Math.min(p.mixedQueue.length,2),0,item);toast("答錯了，這題等一下再考");}
+        else{p.mixedQueue.splice(Math.max(0,Math.min(p.mixedQueue.length,N-asked)),0,item);toast("這題下一輪先考");}}
+      save();step();
+    });
+  }
+  function mixedFree(){
+    const all=mixedPrio(shuffle(buildMixedQueue(l)),l),N2=Math.min(all.length,tRoundN("w:",10,30)),queue=all.slice(0,N2);
+    let i=0,score=0;fstep();
+    function fstep(){
+      if(i>=queue.length){
+        $("#pane").innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">🔀</div>'+
+          '<div class="score">'+score+"<span>/"+queue.length+"</span></div>"+
+          '<p style="color:var(--soft);font-size:14px;margin-top:8px">已經完全掌握過混合複習了，這是額外練習（錯過的題型先出），不影響進度。</p></div>'+
+          '<div class="row"><button class="btn gold" id="bk">回到複習列表</button></div>';
+        $("#bk").onclick=()=>go({...V});return;
+      }
+      const item=queue[i],d=l.words[item.wi];
+      $("#pane").innerHTML='<div class="qhead"><span>混合複習（加練）· 第 '+(i+1)+" / "+queue.length+' 題</span><span>答對 <b>'+score+"</b></span></div>"+
+        '<div class="bar" style="margin-bottom:12px"><i style="width:'+(i/queue.length*100)+'%"></i></div><div id="qbox"></div>';
+      renderQ(buildQ(d,item.type,l.words,item.sIdx),d,ok=>{if(ok)score++;else addMiss(d);i++;fstep();});
+    }
+  }
+}
+
+/* ---------- 家長：複習時間紀錄 ---------- */
+const TT_WD="日一二三四五六";
+function ttFmt(sec){const m=Math.round(sec/60);return m<60?m+" 分":Math.floor(m/60)+" 小時 "+(m%60)+" 分";}
+function ttHM(t){const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+function ttMD(t){const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+"（"+TT_WD[d.getDay()]+"）";}
+function ttDay0(t){const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();}
+function ttSessions(days){const t=TL(),since=days?ttDay0(Date.now())-(days-1)*864e5:0;return Object.values(t.s).filter(s=>s.a>=30&&s.s>=since).sort((a,b)=>b.s-a.s);}
+function ttLab(u){return TL().lab[u]||u;}
+function ttAgg(ss){
+  const U={},X={};
+  ss.forEach(s=>{
+    Object.keys(s.u||{}).forEach(u=>{const o=U[u]||(U[u]={s:0,n:0,last:0});o.s+=s.u[u];o.n++;o.last=Math.max(o.last,s.e);});
+    Object.keys(s.x||{}).forEach(k=>{const x=s.x[k],o=X[k]||(X[k]={s:0,q:0,v:0});o.s+=x.s;o.q+=x.q;o.v+=Math.max(1,x.v);});
+  });
+  return {U,X};
+}
+function ttHomeLine(){
+  const ss=ttSessions(1);if(!ss.length)return "";
+  const sec=ss.reduce((a,s)=>a+s.a,0),first=ss[ss.length-1].s;
+  return '<button class="tile" id="htime" style="margin:10px 0 4px;background:#E9F7EF"><div class="h"><b>⏱️ 今天複習 '+ttFmt(sec)+"</b><span>"+ttHM(first)+" 開始</span></div>"+
+    '<div class="sub" style="margin-bottom:0">'+ss.length+" 次 · 點這裡看每個單元花多少時間</div></button>";
+}
+function renderTime(){
+  setTop("⏱️ 複習時間",true);
+  const t=TL(),tgt=ttTarget()/60,all=ttSessions(0),wk=ttSessions(7),td=ttSessions(1),two=ttSessions(14);
+  const sum=a=>a.reduce((x,s)=>x+s.a,0);
+  let h="<h2>複習時間紀錄</h2>"+
+    '<p class="muted">網頁開著、90 秒內有作答或點擊才算時間；超過 15 分鐘沒動作，就算下一次複習。</p>'+
+    '<div class="paper"><div class="vbstat" style="display:flex;gap:8px">'+
+    [["今天",sum(td)],["最近 7 天",sum(wk)],["平均每次",wk.length?sum(wk)/wk.length:0]].map(x=>'<div style="flex:1;text-align:center;background:rgba(36,28,26,.05);border-radius:10px;padding:8px 2px"><b style="display:block;font-size:18px;color:var(--ink)">'+ttFmt(x[1])+'</b><span style="font-size:12px;color:var(--soft)">'+x[0]+"</span></div>").join("")+"</div>";
+  /* 最近 7 天每天 */
+  const d0=ttDay0(Date.now());let bars="";
+  for(let i=6;i>=0;i--){const a=d0-i*864e5,b=a+864e5,sec=all.filter(s=>s.s>=a&&s.s<b).reduce((x,s)=>x+s.a,0);
+    bars+='<div class="ttbar"><span>'+ttMD(a)+'</span><i style="width:'+Math.min(100,sec/60/60*100)+'%"></i><b>'+(sec?ttFmt(sec):"—")+"</b></div>";}
+  h+='<div style="margin-top:10px">'+bars+"</div></div>";
+  /* 設定：一輪多久 */
+  h+='<div class="paper" style="margin-top:12px"><div style="font-weight:800;color:var(--ink);margin-bottom:4px">每一輪的目標時間</div>'+
+    '<p style="font-size:13px;color:var(--soft);margin:0 0 8px">混合複習、錯題本等練習會依千賦實際每題花的秒數，自動決定一輪幾題，做完一輪就停，不會一直寫不完。</p>'+
+    '<div class="tndial" style="margin:0">'+[6,8,10,12,15].map(m=>'<button class="tnd'+(m===tgt?" on":"")+'" data-tmin="'+m+'">'+m+" 分</button>").join("")+"</div>"+
+    '<p style="font-size:13px;color:var(--soft);margin:8px 0 0">目前每題平均：單字 '+(ttSecPerQ("w:")?Math.round(ttSecPerQ("w:"))+" 秒":"資料還不夠")+"、文法 "+(ttSecPerQ("g:")?Math.round(ttSecPerQ("g:"))+" 秒":"資料還不夠")+"、動詞三態 "+(ttSecPerQ("verbs")?Math.round(ttSecPerQ("verbs"))+" 秒":"資料還不夠")+"</p></div>";
+  /* 每次複習 */
+  h+='<h3 style="margin-top:18px">🕘 每次複習（何時開始、多久、做了什麼）</h3>';
+  if(!all.length)h+='<div class="empty">還沒有紀錄<br>千賦下次打開網站練習，就會開始記錄</div>';
+  h+=all.slice(0,30).map(s=>{const us=Object.keys(s.u||{}).filter(u=>u!=="menu"&&s.u[u]>=30).sort((a,b)=>s.u[b]-s.u[a]);
+    return '<div class="item"><div class="top"><b>'+ttMD(s.s)+" "+ttHM(s.s)+"–"+ttHM(s.e)+"</b><i>"+ttFmt(s.a)+"</i></div>"+
+      "<p>"+(us.length?us.slice(0,4).map(u=>ttLab(u)+" "+ttFmt(s.u[u])).join("、"):"只有瀏覽選單")+(s.q?" ｜ 答 "+s.q+" 題，對 "+Math.round(s.k/s.q*100)+"%":"")+"</p></div>";}).join("");
+  /* 各單元 */
+  const A=ttAgg(all);
+  const us=Object.keys(A.U).filter(u=>u!=="menu"&&A.U[u].s>=60).sort((a,b)=>A.U[b].s-A.U[a].s);
+  if(us.length){
+    h+='<h3 style="margin-top:18px">📚 各單元累計</h3><div class="paper"><table class="tttab"><tr><th>單元</th><th>總時間</th><th>次數</th><th>平均每次</th><th>最近</th></tr>'+
+      us.map(u=>{const o=A.U[u];return "<tr><td>"+ttLab(u)+"</td><td>"+ttFmt(o.s+(t.old[u]||0))+"</td><td>"+o.n+"</td><td>"+ttFmt(o.s/o.n)+"</td><td>"+ttMD(o.last).replace(/（.）/,"")+"</td></tr>";}).join("")+"</table></div>";
+  }
+  /* 各活動：一輪多久、每題幾秒 */
+  const xs=Object.keys(A.X).filter(k=>k.indexOf("menu|")!==0&&A.X[k].s>=60).sort((a,b)=>A.X[b].s-A.X[a].s).slice(0,30);
+  if(xs.length){
+    h+='<h3 style="margin-top:18px">⏳ 每一種練習：一輪多久？（用來調整設計）</h3><p class="muted">目標一輪約 '+tgt+" 分鐘。⚠️ 偏長＝平均一輪超過 "+Math.round(tgt*1.5)+" 分鐘；💨 偏短＝不到 "+Math.max(1,Math.round(tgt*0.25))+" 分鐘就結束。</p>"+
+      '<div class="paper"><table class="tttab"><tr><th>練習</th><th>平均一輪</th><th>每題</th><th>輪數</th></tr>'+
+      xs.map(k=>{const o=A.X[k],u=k.split("|")[0],act=k.slice(u.length+1),per=o.s/o.v;
+        const flag=o.q>0&&per>tgt*90?" ⚠️ 偏長":o.q>0&&per<tgt*15?" 💨 偏短":"";
+        return "<tr><td>"+ttLab(u)+"<br><i>"+act+"</i></td><td>"+ttFmt(per)+flag+"</td><td>"+(o.q?Math.round(o.s/o.q)+" 秒":"—")+"</td><td>"+o.v+"</td></tr>";}).join("")+"</table></div>";
+  }
+  h+='<div class="row"><button class="btn gold" id="ttcopy">📋 複製最近 14 天摘要（貼給 Claude 調整用）</button></div><textarea class="rc-ta hide" id="ttta" readonly></textarea>';
+  app.innerHTML=h;
+  app.querySelectorAll("[data-tmin]").forEach(b=>b.onclick=()=>{TL().cfg.min=+b.dataset.tmin;save();toast("每一輪目標改成 "+b.dataset.tmin+" 分鐘");renderTime();});
+  $("#ttcopy").onclick=()=>{
+    const A2=ttAgg(two),s2=two;
+    let txt="千賦複習時間摘要（最近 14 天，至 "+ttMD(Date.now())+"）\n總計 "+ttFmt(sum(s2))+"，"+s2.length+" 次，平均每次 "+ttFmt(s2.length?sum(s2)/s2.length:0)+"；每輪目標 "+tgt+" 分\n";
+    txt+="\n[每次] "+s2.slice(0,20).map(s=>ttMD(s.s)+ttHM(s.s)+" "+ttFmt(s.a)+(s.q?"/"+s.q+"題":"")).join("；")+"\n";
+    txt+="\n[單元] "+Object.keys(A2.U).filter(u=>u!=="menu"&&A2.U[u].s>=60).sort((a,b)=>A2.U[b].s-A2.U[a].s).map(u=>ttLab(u)+" "+ttFmt(A2.U[u].s)+"/"+A2.U[u].n+"次").join("；")+"\n";
+    txt+="\n[練習] "+Object.keys(A2.X).filter(k=>k.indexOf("menu|")!==0&&A2.X[k].s>=60).sort((a,b)=>A2.X[b].s-A2.X[a].s).slice(0,25).map(k=>{const o=A2.X[k],u=k.split("|")[0];return ttLab(u)+"·"+k.slice(u.length+1)+" 一輪"+ttFmt(o.s/o.v)+(o.q?" 每題"+Math.round(o.s/o.q)+"秒":"")+" ×"+o.v;}).join("；");
+    const ta=$("#ttta");ta.value=txt;ta.classList.remove("hide");ta.focus();ta.select();
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>toast("已複製，可以貼給 Claude")).catch(()=>toast("請長按文字手動複製"));
+    else toast("請長按文字手動複製");
+  };
+}
+
 const GSTEPS=[["anim","🎬","看動畫","按 ▶ 播放，遇到 🤔 先猜猜看"],["chant","🗣️","唸口訣","聽一次，再大聲唸出來"],["tasks","✋","動手變","選出對的，或點出錯的字"],
   ["robot","🤖","教小賦","小賦常講錯，你當小老師教他"],["memo","🎴","記憶卡","過關！收下這張記憶卡"]];
 const gIsFlow=u=>!!GFLOW[u.rules[0].id];
@@ -7680,8 +7936,8 @@ function renderVScore(){
     '<div class="paper"><div style="font-weight:800;margin-bottom:6px">各測驗最高分</div>'+Object.keys(best).map(k=>'<div class="psum"><b style="flex:1;color:var(--ink)">'+k+"</b><span>"+best[k]+" 分</span></div>").join("")+"</div>"+
     '<h3 style="margin-top:18px">每一次的分數</h3>'+h.slice().reverse().map(vHistRow).join("")
     :'<div class="empty">還沒有單字測驗的紀錄<br>考完測驗，分數就會記在這裡</div>')+
-    '<div class="row"><button class="btn" id="vsg">🧩 看文法成績紀錄</button></div>';
-  $("#vsg").onclick=()=>go({n:"ghist"});
+    '<div class="row"><button class="btn" id="vsg">🧩 看文法成績紀錄</button><button class="btn" id="vst">⏱️ 複習時間</button></div>';
+  $("#vsg").onclick=()=>go({n:"ghist"});$("#vst").onclick=()=>go({n:"time"});
 }
 
 /* ---------- 課文生字的題目 ---------- */
@@ -7750,7 +8006,7 @@ function nwCards(l,i){
     if(nx>=0)nwCards(l,nx);else if(i<ws.length-1)nwCards(l,i+1);else paneNW();};
 }
 function nwRunQueue(l,list,title,onEach,onEnd){
-  const ws=nwWords(l);let queue=list.slice();const total=list.length;let done=0;
+  const ws=nwWords(l);let queue=list.slice();const total=list.length;let done=0;rqReset();
   step();
   function step(){
     if(!queue.length)return onEnd();
@@ -7758,7 +8014,7 @@ function nwRunQueue(l,list,title,onEach,onEnd){
     $("#pane").innerHTML='<div class="qhead" style="margin-top:12px"><span>'+title+'</span><span>完成 <b>'+done+"</b> / "+total+'</span></div><div class="bar mint" style="margin:-4px 0 12px"><i style="width:'+Math.round(done/total*100)+'%"></i></div><div id="qbox"></div>';
     renderQ(nwQ(it.x,it.type,ws),nwD(it.x),ok=>{
       if(onEach)onEach(it,ok);
-      if(ok)done++;else queue.splice(Math.min(queue.length,3),0,it);
+      if(ok)done++;else if(rqOK(it))queue.splice(Math.min(queue.length,3),0,it);else done++;
       save();step();
     });
     window.scrollTo(0,0);
@@ -7810,16 +8066,16 @@ function nwTest(l){
 function nwDrill(l,only){
   const ws=nwWords(l),np=NWP(l);
   const types=["pic","sent","listen","e2c"];
-  let queue=shuffle((only||Object.keys(np.wrong)).filter(w=>w in np.wrong).map(w=>ws.find(x=>x.w===w)).filter(Boolean));
+  let queue=shuffle((only||Object.keys(np.wrong)).filter(w=>w in np.wrong).map(w=>ws.find(x=>x.w===w)).filter(Boolean)).slice(0,tRoundN("w:",6,15));rqReset();
   const total=queue.length;
   step();
   function step(){
-    if(!queue.length){$("#pane").innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">🔁</div><div style="font-size:20px;font-weight:800">錯的生字都訂正完了！</div></div><div class="row"><button class="btn gold" id="bk">回到生字路線</button></div>';$("#bk").onclick=()=>paneNW();return;}
+    if(!queue.length){$("#pane").innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">🔁</div><div style="font-size:20px;font-weight:800">'+(Object.keys(np.wrong).length?"這一輪練完了，還有 "+Object.keys(np.wrong).length+" 個下次再練":"錯的生字都訂正完了！")+'</div></div><div class="row"><button class="btn gold" id="bk">回到生字路線</button></div>';$("#bk").onclick=()=>paneNW();return;}
     const x=queue.shift(),st=np.wrong[x.w]||0;
     $("#pane").innerHTML='<div class="qhead" style="margin-top:12px"><span>錯的生字 · 還有 '+(queue.length+1)+' 個</span><span>連續答對 <b>'+st+'</b> / 2</span></div><div id="qbox"></div>';
     renderQ(nwQ(x,types[Math.floor(Math.random()*types.length)],ws),nwD(x),ok=>{
-      if(ok){np.wrong[x.w]=st+1;if(np.wrong[x.w]>=2){delete np.wrong[x.w];toast("訂正完成 ✓");}else queue.splice(Math.min(queue.length,2),0,x);}
-      else{np.wrong[x.w]=0;queue.splice(Math.min(queue.length,2),0,x);}
+      if(ok){np.wrong[x.w]=st+1;if(np.wrong[x.w]>=2){delete np.wrong[x.w];toast("訂正完成 ✓");}else if(rqOK(x.w))queue.splice(Math.min(queue.length,2),0,x);}
+      else{np.wrong[x.w]=0;if(rqOK(x.w))queue.splice(Math.min(queue.length,2),0,x);}
       save();step();
     });
     window.scrollTo(0,0);
@@ -9188,6 +9444,7 @@ function sciRun(cfg){
       '<div class="bar mint" style="margin:-2px 0 12px"><i style="width:'+Math.round(doneN/total*100)+'%"></i></div>'+
       '<div id="sciq" data-qid="'+id+'"></div><p class="muted" style="text-align:center;margin-top:10px;font-size:13px">還有 '+remain+" 題 · 約 "+Math.max(1,Math.round(remain*25/60))+" 分鐘</p>";
     sciAsk($("#sciq"),q,cfg.mode,ok=>{
+      if(typeof tAns==="function")tAns(ok);
       if(st.first[id]===undefined){
         st.first[id]=ok;
         if(ok)sciMarkRight(id);else{sciMarkWrong(id);st.wrongIds.push(id);}

@@ -118,6 +118,58 @@ rep('$("#gdeck").onclick=()=>go({n:"gunit",u:u.id,tab:"memo"});',
 rep("'<div class=\"paper\" id=\"cbox\"></div>'+",
     "(r.tl&&st[0]===\"anim\"?'<div class=\"paper\" style=\"padding:8px 10px\">'+tlHTML({mark:r.tl})+'</div>':'')+'<div class=\"paper\" id=\"cbox\"></div>'+")
 
+# 5) 複習時間紀錄＋每一輪適量（錯題先出、同一題一輪最多 3 次）
+rep("</style>", rd("tt.css") + "</style>")
+rep("function runMixed(l){", "function runMixedOld(l){")
+rep("const GSTEPS=[", rd("tt-app.js") + "\nconst GSTEPS=[")
+rep('if(ok){p.stage[wi][s]=true;s++;save();}else{addMiss(d);toast("這一關再試一次");}',
+    'if(ok){p.stage[wi][s]=true;s++;save();}else{addMiss(d);if(rqOK("st"+wi+"_"+s))toast("這一關再試一次");else{toast("這一關錯三次了，先換別的，下次再練");return go({...V});}}')
+rep("const firstWrong=new Set();", "const firstWrong=new Set(),left=new Set();rqReset();")
+rep('else{if(firstTime)firstWrong.add(key);queue.push(q);addMiss(q.d);wrongWords.add(q.d.w);toast("答錯了，這題會再考一次");}',
+    'else{if(firstTime)firstWrong.add(key);addMiss(q.d);wrongWords.add(q.d.w);if(rqOK(key)){queue.push(q);toast("答錯了，這題會再考一次");}else{left.add(key);toast("這題錯三次了，先放進錯題本，下次先考");}}')
+rep("const pass=t<2||first>=FINAL_PASS;", "const pass=t<2?left.size===0:first>=FINAL_PASS;")
+rep("if(t===2)queue=finalOrder(queue,p.finWrong);", "queue=finalOrder(queue,t===2?p.finWrong:p[\"tw\"+t]);")
+rep("if(t===2){p.finWrong=[...firstWrong];p.finLast=first;}", "if(t===2){p.finWrong=[...firstWrong];p.finLast=first;}else p[\"tw\"+t]=[...firstWrong];")
+rep('const msg=t<2?"錯的題目重考到全對，本關已通過。":', 'const msg=t<2?(left.size?"有 "+left.size+" 題錯了三次，先放進錯題本，本關還沒通過；下次再考時這些題會先出。":"錯的題目重考到全對，本關已通過。"):')
+rep("每一關都要全部答對才能過關；答錯的題目會重新排進本場考試，直到全對為止。", "每一關都要全部答對才能過關；答錯的題目本場最多再考 2 次，還是錯就先放進錯題本，下次先考。")
+h = h.replace("const x=queue.shift();if(!ok)queue.push(x);", "const x=queue.shift();if(!ok&&rqOK(x))queue.push(x);")
+h = h.replace("else{queue.push(x);wrongSet.add(d.w);}", "else{if(rqOK(x))queue.push(x);wrongSet.add(d.w);}")
+rep("const total=queue.length,wrongSet=new Set();let firstOk=0;const seen=new Set();", "const total=queue.length,wrongSet=new Set();let firstOk=0;const seen=new Set();rqReset();")
+rep("const total=queue.length,seen=new Set(),wrongSet=new Set();let firstOk=0;", "const total=queue.length,seen=new Set(),wrongSet=new Set();let firstOk=0;rqReset();")
+rep("rc.test=true;save();", "if(rqLeft()){rqEnd(\"背誦測驗\");return;}rc.test=true;save();")
+rep("mg.testDone=true;save();", "if(rqLeft()){rqEnd(\"綜合測驗\");return;}mg.testDone=true;save();")
+rep("const queue=list.slice(),first={},total=list.length;", "const queue=list.slice(),first={},total=list.length;rqReset();")
+rep("if(ok)done++;else queue.splice(Math.min(queue.length,2),0,it);", "if(ok)done++;else if(rqOK(it.id||it))queue.splice(Math.min(queue.length,2),0,it);else{done++;toast(\"這題先放進錯題本，下次再練\");}")
+rep("let queue=list.slice();const total=list.length;let done=0;", "let queue=list.slice();const total=list.length;let done=0;rqReset();")
+rep("if(ok)done++;else queue.splice(Math.min(queue.length,3),0,it);", "if(ok)done++;else if(rqOK(it))queue.splice(Math.min(queue.length,3),0,it);else done++;")
+rep("let queue=shuffle(ids.filter(id=>w[id]&&!w[id].fixed));", "let queue=shuffle(ids.filter(id=>w[id]&&!w[id].fixed).sort((a,b)=>(w[b].n||0)-(w[a].n||0)).slice(0,tRoundN(\"g:\",6,15)));rqReset();")
+rep("else queue.splice(Math.min(queue.length,2),0,id);}", "else if(rqOK(id))queue.splice(Math.min(queue.length,2),0,id);}")
+rep("else{rec.streak=0;rec.n++;queue.splice(Math.min(queue.length,2),0,id);}", "else{rec.streak=0;rec.n++;if(rqOK(id))queue.splice(Math.min(queue.length,2),0,id);}")
+rep("'+total+\" 題都已經連續答對 2 次。</p></div>\"", "'+(gActiveWrong().length?\"這一輪練了 \"+total+\" 題；還有 \"+gActiveWrong().length+\" 題沒訂正，下次再練。\":total+\" 題都訂正完了 👏\")+\"</p></div>\"")
+rep("let queue=shuffle((only||Object.keys(np.wrong)).filter(w=>w in np.wrong).map(w=>ws.find(x=>x.w===w)).filter(Boolean));",
+    "let queue=shuffle((only||Object.keys(np.wrong)).filter(w=>w in np.wrong).map(w=>ws.find(x=>x.w===w)).filter(Boolean)).slice(0,tRoundN(\"w:\",6,15));rqReset();")
+rep("else queue.splice(Math.min(queue.length,2),0,x);}", "else if(rqOK(x.w))queue.splice(Math.min(queue.length,2),0,x);}")
+rep("else{np.wrong[x.w]=0;queue.splice(Math.min(queue.length,2),0,x);}", "else{np.wrong[x.w]=0;if(rqOK(x.w))queue.splice(Math.min(queue.length,2),0,x);}")
+rep("錯的生字都訂正完了！", "'+(Object.keys(np.wrong).length?\"這一輪練完了，還有 \"+Object.keys(np.wrong).length+\" 個下次再練\":\"錯的生字都訂正完了！\")+'")
+rep('$("#go").onclick=()=>drill(shuffle(list));', '$("#go").onclick=()=>drill(missRound(list));')
+rep("'<div class=\"row\"><button class=\"btn gold\" id=\"go\">開始反覆練習（'+list.length+\" 字）</button></div>\"",
+    "'<div class=\"row\"><button class=\"btn gold\" id=\"go\">練一輪（'+Math.min(list.length,tRoundN(\"miss\",8,25))+\" 字，約 \"+tEst(Math.min(list.length,tRoundN(\"miss\",8,25)),\"miss\")+\" 分鐘）</button></div>\"+(list.length>tRoundN(\"miss\",8,25)?'<p class=\"muted\" style=\"font-size:13px\">錯最多次的字先練；一輪練完就可以停，剩下的下次再練。</p>':\"\")")
+rep("renderQ(buildQ(m,shuffle(ALL_TYPES)[0],pool),m,ok=>{", "renderQ(buildQ(m,missType(m),pool),m,ok=>{")
+rep('const sp=$("#sp");if(sp){sp.disabled=true;sp.style.borderColor=ok?"var(--mint)":"var(--coral)";}',
+    'const sp=$("#sp");if(sp){sp.disabled=true;sp.style.borderColor=ok?"var(--mint)":"var(--coral)";}\n    tAns(ok);if(!ok)qwAdd(d,q.type);')
+rep("function finish(ok,got){", "function finish(ok,got){\n    tAns(ok);")
+rep("try{speechSynthesis.cancel();}catch(e){}if(typeof gAnimTok", "RQ.clear();RQL.clear();try{speechSynthesis.cancel();}catch(e){}if(typeof gAnimTok")
+rep("set:renderSet,home:renderHome,sci:renderSci,", "set:renderSet,home:renderHome,sci:renderSci,time:renderTime,")
+rep('ghist:"gram",miss:"miss",book:"book",set:"set",sci:"home"};', 'ghist:"gram",miss:"miss",book:"book",set:"set",sci:"home",time:"set"};')
+rep('gram:"home",gunit:"gram",ghist:"gram",sci:"home"};', 'gram:"home",gunit:"gram",ghist:"gram",sci:"home",time:"set"};')
+rep("ghist:1,set:1,sci:1,verbs:1};", "ghist:1,set:1,sci:1,verbs:1,time:1};")
+rep("<h1>千賦的英文學習</h1><p>華盛頓小學四年級 · 2026 Fall</p></div>'+", "<h1>千賦的英文學習</h1><p>華盛頓小學四年級 · 2026 Fall</p></div>'+ttHomeLine()+")
+rep('$("#hverb").onclick=()=>go({n:"verbs"});', '$("#hverb").onclick=()=>go({n:"verbs"});\n  if($("#htime"))$("#htime").onclick=()=>go({n:"time"});')
+rep("'<h3 style=\"margin-top:20px\">備份進度</h3>'+", "'<div class=\"row\"><button class=\"btn gold\" id=\"tset\">⏱️ 複習時間紀錄（家長看）</button></div>'+\n    '<h3 style=\"margin-top:20px\">備份進度</h3>'+")
+rep('  $("#ex").onclick=()=>{', '  $("#tset").onclick=()=>go({n:"time"});\n  $("#ex").onclick=()=>{')
+rep("'<div class=\"row\"><button class=\"btn\" id=\"vsg\">🧩 看文法成績紀錄</button></div>';", "'<div class=\"row\"><button class=\"btn\" id=\"vsg\">🧩 看文法成績紀錄</button><button class=\"btn\" id=\"vst\">⏱️ 複習時間</button></div>';")
+rep('$("#vsg").onclick=()=>go({n:"ghist"});', '$("#vsg").onclick=()=>go({n:"ghist"});$("#vst").onclick=()=>go({n:"time"});')
+
 import time
 BUILD = time.strftime("sci-%Y%m%d-%H%M%S")
 rep('<meta name="viewport"', '<meta name="qf-build" content="' + BUILD + '">\n<meta name="viewport"')

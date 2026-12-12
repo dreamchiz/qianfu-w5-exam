@@ -84,7 +84,7 @@ function vbQuestion(box,d,pos,opt,onDone){
     locked=true;
     const ans={},res={};
     ins.forEach(el=>{const k=+el.dataset.k;ans[k]=el.value.trim();res[k]=vbCheck(d.f[k],el.value);});
-    const ok=ins.every(el=>res[+el.dataset.k]);
+    const ok=ins.every(el=>res[+el.dataset.k]);tAns(ok);
     if(!opt.feedback){onDone(ok,ans);return;}
     ins.forEach(el=>{const k=+el.dataset.k;el.disabled=true;el.classList.add(res[k]?"right":"wrong");
       if(!res[k])el.parentNode.querySelector(".vbfix").innerHTML="✓ "+esc3(vbShow(d.f[k]));});
@@ -185,7 +185,7 @@ function vbPractice(g){
   const list=VB.filter(d=>d.g===g),v=VB3();
   let queue=shuffle(list).map(d=>({id:d.id,pos:vbPickPos(d.id)}));
   let total=queue.length;const first={};let firstOk=0,cleared=0;
-  vbRun("複習 第 "+g+" 組");
+  vbRun("複習 第 "+g+" 組");rqReset();
   step();
   function step(){
     if(!queue.length)return finish();
@@ -197,7 +197,9 @@ function vbPractice(g){
       const isFirst=!first[it.id];first[it.id]=1;
       v.lp[it.id]=it.pos;
       if(ok){cleared++;if(isFirst)firstOk++;if(vbHitMiss(it.id,true))toast(d.f[0]+" 訂正完成 ✓");}
-      else{vbAddMiss(it.id);const np=[0,1,2].filter(p=>p!==it.pos);queue.splice(Math.min(queue.length,2),0,{id:it.id,pos:np[Math.random()*2|0]});total++;toast("這個字等一下會再出現");}
+      else{vbAddMiss(it.id);
+        if(rqOK("vb"+it.id)){const np=[0,1,2].filter(p=>p!==it.pos);queue.splice(Math.min(queue.length,2),0,{id:it.id,pos:np[Math.random()*2|0]});total++;toast("這個字等一下會再出現");}
+        else toast("這個字先記在錯題本，之後再練");}
       save();step();
     });
   }
@@ -229,7 +231,7 @@ function vbBuildTest(){
 }
 function vbTest(){
   if(vbGroupsDone()<VB_GROUPS.length-1){toast("先把 15 組複習做完");go({n:"verbs"});return;}
-  const v=VB3(),Q=vbBuildTest(),res=[],t0=Date.now(),lastN=v.lastWrong.length;
+  const v=VB3(),Q=vbBuildTest(),res=[],t0=Date.now(),lastN=v.lastWrong.length;rqReset();
   let i=0;
   vbRun("動詞三態測驗");TEST_LOCK=true;document.body.classList.add("vbtesting");
   step();
@@ -282,13 +284,14 @@ function vbTest(){
 
 /* ---------- 錯題訂正：每個字要用兩種不同的給法各答對一次 ---------- */
 function vbDrill(ids){
-  ids=ids.filter(id=>VBI[id]);
+  const vm=VB3().miss;
+  ids=ids.filter(id=>VBI[id]).sort((a,b)=>((vm[b]||{}).w||0)-((vm[a]||{}).w||0)).slice(0,Math.max(5,Math.min(10,Math.round(tRoundN("verbs",10,20)/2))));
   if(!ids.length){go({n:"verbs"});return;}
   let queue=[];
   shuffle(ids).forEach(id=>{queue.push({id,pos:vbPickPos(id),r:1});});
   shuffle(ids).forEach(id=>{queue.push({id,pos:-1,r:2});});
   const v=VB3(),done={};let cleared=0;
-  vbRun("動詞三態錯題");
+  vbRun("動詞三態錯題");rqReset();
   step();
   function step(){
     if(!queue.length)return finish();
@@ -299,6 +302,7 @@ function vbDrill(ids){
     vbQuestion($("#qbox"),d,it.pos,{help:true,feedback:true,label:"錯題訂正（每個字要答對 2 次）"},ok=>{
       queue.shift();v.lp[it.id]=it.pos;
       if(ok){cleared++;if(vbHitMiss(it.id,true)){done[it.id]=1;toast(d.f[0].replace(/\s*\(.*\)/,"")+" 訂正完成 ✓");}}
+      else if(!rqOK("vbd"+it.id)){vbHitMiss(it.id,false);vbAddMiss(it.id);queue=queue.filter(x=>x.id!==it.id);toast("這個字先休息，下次再訂正");}
       else{vbHitMiss(it.id,false);vbAddMiss(it.id);
         const before=queue.length;queue=queue.filter(x=>x.id!==it.id);
         const np=[0,1,2].filter(p=>p!==it.pos);
