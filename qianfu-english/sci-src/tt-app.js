@@ -2,13 +2,21 @@
    S.tl = {s:{場次ID:{s:開始,e:最後,a:有效秒數,q:答題,k:答對,u:{單元:秒},x:{單元|活動:{s:秒,q:題,v:輪}}}},
            lab:{單元:名稱}, cfg:{min:每輪目標分鐘}, old:{單元:秒}（太舊的場次併成總數）}
    有效時間：畫面開著、90 秒內有點擊或打字才算；超過 15 分鐘沒動作就算下一次複習 */
-const TT={last:Date.now(),cur:null,tick:5,idle:90,gap:15*60,lastSave:0,lastX:""};
+const TT={last:Date.now(),cur:null,tick:5,idle:90,gap:15*60,lastSave:0,lastX:"",tail:0,tailU:"",tailX:""};
 function TL(){
   if(!S.tl)S.tl={};
   const t=S.tl;t.s=t.s||{};t.lab=t.lab||{};t.cfg=t.cfg||{};t.old=t.old||{};
   return t;
 }
-["click","keydown","touchstart","input"].forEach(ev=>document.addEventListener(ev,()=>{TT.last=Date.now();},{passive:true,capture:true}));
+["click","keydown","touchstart","input"].forEach(ev=>document.addEventListener(ev,()=>{TT.last=Date.now();TT.tail=0;},{passive:true,capture:true}));
+/* 最後一次操作 30 秒後還在算的時間，如果之後就沒再動（離開或發呆），把它扣回來 */
+function ttDropTail(){
+  if(!TT.tail)return;
+  try{const t=TL(),s=t.s[TT.cur];if(s){s.a=Math.max(0,s.a-TT.tail);if(s.u[TT.tailU])s.u[TT.tailU]=Math.max(0,s.u[TT.tailU]-TT.tail);
+    const x=s.x[TT.tailX];if(x)x.s=Math.max(0,x.s-TT.tail);s.e=TT.last+30000;}}catch(e){}
+  TT.tail=0;
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")ttDropTail();});
 function ttClean(s){return String(s||"").replace(/第\s*\d+\s*\/\s*\d+\s*[題字個]?/g,"").replace(/(還剩|剩餘|已過|完成|還有|已訂正|這一輪)\s*\d+.*$/,"").replace(/\s+/g," ").trim();}
 function ttCtx(){
   const n=V.n,title=($("#title")&&$("#title").textContent)||"";
@@ -47,8 +55,10 @@ function ttX(s,c){const k=c.u+"|"+c.a;return s.x[k]||(s.x[k]={s:0,q:0,v:0});}
 setInterval(()=>{
   try{
     const now=Date.now();
-    if(document.visibilityState!=="visible"||now-TT.last>TT.idle*1000)return;
+    if(document.visibilityState!=="visible")return;
+    if(now-TT.last>TT.idle*1000){ttDropTail();return;}
     const s=ttSess(now),c=ttCtx();
+    if(now-TT.last>30000){TT.tail+=TT.tick;TT.tailU=c.u;TT.tailX=c.u+"|"+c.a;}
     s.a+=TT.tick;s.e=now;s.u[c.u]=(s.u[c.u]||0)+TT.tick;
     const xk=c.u+"|"+c.a+"#"+TT.cur,x=ttX(s,c);x.s+=TT.tick;
     if(TT.lastX!==xk){x.v++;TT.lastX=xk;}
@@ -58,7 +68,7 @@ setInterval(()=>{
 },5000);
 /* 每答一題呼叫一次（答題數、答對數，用來算每題要幾秒） */
 function tAns(ok){
-  try{const now=Date.now();TT.last=now;const s=ttSess(now),c=ttCtx(),x=ttX(s,c);s.q++;x.q++;if(ok)s.k++;s.e=now;}catch(e){}
+  try{const now=Date.now();TT.last=now;TT.tail=0;const s=ttSess(now),c=ttCtx(),x=ttX(s,c);s.q++;x.q++;if(ok)s.k++;s.e=now;}catch(e){}
 }
 /* 最近 3 週，某個區塊平均每題幾秒（至少 30 題才算數） */
 function ttSecPerQ(pre){
@@ -68,20 +78,26 @@ function ttSecPerQ(pre){
 }
 function ttTarget(){return (TL().cfg.min||10)*60;}
 /* 一輪幾題：目標時間 ÷ 他實際每題秒數（還沒資料時用 20 秒） */
-function tRoundN(pre,min,max){const spq=ttSecPerQ(pre)||20;return Math.max(min||8,Math.min(max||30,Math.round(ttTarget()/spq)));}
+function tRoundN(pre,min,max){max=Math.round((max||30)*1.4);const spq=ttSecPerQ(pre)||20;return Math.max(min||8,Math.min(max||30,Math.round(ttTarget()/spq)));}
 function tEst(n,pre){const spq=ttSecPerQ(pre)||20;return Math.max(1,Math.round(n*spq/60));}
 /* 同一輪裡，同一題最多出 3 次（答錯再考 2 次），之後先放進錯題本，下一輪先出 */
 const RQ=new Map(),RQL=new Set();const RQ_MAX=3;
 function rqReset(){RQ.clear();RQL.clear();}
 function rqOK(k){const n=(RQ.get(k)||0)+1;RQ.set(k,n);if(n<RQ_MAX)return true;RQL.add(k);return false;}
 function rqLeft(){return RQL.size;}
-function rqEnd(name,back){
+function rqKey(x){return x&&typeof x==="object"?(x.k||"")+"|"+x.wi+"|"+(x.m||x.t||""):String(x);}
+function rqFirst(key,queue){const f=new Set((S.rqf||{})[key]||[]);if(!f.size)return queue;return queue.filter(x=>f.has(rqKey(x))).concat(queue.filter(x=>!f.has(rqKey(x))));}
+function rqDone(key){if(S.rqf&&S.rqf[key]){delete S.rqf[key];}}
+let RQ_OKN=null;
+function rqEnd(name,back,key,okN){
+  if(key){S.rqf=S.rqf||{};S.rqf[key]=[...RQL].map(rqKey);save();}
+  RQ_OKN=okN==null?null:okN;
   app.querySelector("#pane")?($("#pane").innerHTML=rqEndHtml(name)):(app.innerHTML=rqEndHtml(name));
   $("#bk").onclick=back||(()=>go({...V,run:false}));
 }
 function rqEndHtml(name){
-  return '<div class="paper result" style="margin-top:16px"><div class="badgebig">⏸️</div><div style="font-size:20px;font-weight:800">'+name+"這一輪先到這裡</div>"+
-    '<p style="color:var(--soft);font-size:14px;margin-top:8px">有 '+RQL.size+" 題錯了三次，已經放進錯題本。<br>先去休息一下或練別的，下次再考這些題就好。</p></div>"+
+  return '<div class="paper result" style="margin-top:16px"><div class="badgebig">👍</div><div style="font-size:20px;font-weight:800">做得很好！'+name+"這一輪先到這裡</div>"+
+    '<p style="color:var(--soft);font-size:14px;margin-top:8px">'+(RQ_OKN!=null?"答對 "+RQ_OKN+" 題。":"")+"有 "+RQL.size+" 題還不熟，已經放進錯題本，下次考的時候會先考它。<br>先去休息一下或練別的吧！</p></div>"+
     '<div class="row"><button class="btn gold" id="bk">回到列表</button></div>';
 }
 /* 單字：記下「哪個字的哪種題型」錯過，複習時錯的題型先出 */
@@ -191,12 +207,13 @@ function renderTime(){
   /* 最近 7 天每天 */
   const d0=ttDay0(Date.now());let bars="";
   for(let i=6;i>=0;i--){const a=d0-i*864e5,b=a+864e5,sec=all.filter(s=>s.s>=a&&s.s<b).reduce((x,s)=>x+s.a,0);
-    bars+='<div class="ttbar"><span>'+ttMD(a)+'</span><i style="width:'+Math.min(100,sec/60/60*100)+'%"></i><b>'+(sec?ttFmt(sec):"—")+"</b></div>";}
+    bars+='<div class="ttbar"><span>'+ttMD(a)+'</span><i style="width:'+Math.min(100,sec/60/60*100)+'%;'+(sec?"":"display:none")+'"></i><b>'+(sec?ttFmt(sec):"—")+"</b></div>";}
   h+='<div style="margin-top:10px">'+bars+"</div></div>";
   /* 設定：一輪多久 */
   h+='<div class="paper" style="margin-top:12px"><div style="font-weight:800;color:var(--ink);margin-bottom:4px">每一輪的目標時間</div>'+
     '<p style="font-size:13px;color:var(--soft);margin:0 0 8px">混合複習、錯題本等練習會依千賦實際每題花的秒數，自動決定一輪幾題，做完一輪就停，不會一直寫不完。</p>'+
-    '<div class="tndial" style="margin:0">'+[6,8,10,12,15].map(m=>'<button class="tnd'+(m===tgt?" on":"")+'" data-tmin="'+m+'">'+m+" 分</button>").join("")+"</div>"+
+    '<div class="tndial" style="margin:0;flex-wrap:nowrap">'+[6,8,10,12,15].map(m=>'<button class="tnd'+(m===tgt?" on":"")+'" style="min-width:0;padding:10px 2px" data-tmin="'+m+'">'+m+" 分</button>").join("")+"</div>"+
+    '<p style="font-size:13px;color:var(--ink);margin:8px 0 0">目前一輪：單字混合複習 '+tRoundN("w:",10,30)+" 題、單字錯題本 "+tRoundN("miss",8,25)+" 字、文法錯題 "+tRoundN("g:",6,15)+" 題、動詞錯題 "+Math.max(5,Math.min(10,Math.round(tRoundN("verbs",10,20)/2)))+" 字</p>"+
     '<p style="font-size:13px;color:var(--soft);margin:8px 0 0">目前每題平均：單字 '+(ttSecPerQ("w:")?Math.round(ttSecPerQ("w:"))+" 秒":"資料還不夠")+"、文法 "+(ttSecPerQ("g:")?Math.round(ttSecPerQ("g:"))+" 秒":"資料還不夠")+"、動詞三態 "+(ttSecPerQ("verbs")?Math.round(ttSecPerQ("verbs"))+" 秒":"資料還不夠")+"</p></div>";
   /* 每次複習 */
   h+='<h3 style="margin-top:18px">🕘 每次複習（何時開始、多久、做了什麼）</h3>';
@@ -214,8 +231,8 @@ function renderTime(){
   /* 各活動：一輪多久、每題幾秒 */
   const xs=Object.keys(A.X).filter(k=>k.indexOf("menu|")!==0&&A.X[k].s>=60).sort((a,b)=>A.X[b].s-A.X[a].s).slice(0,30);
   if(xs.length){
-    h+='<h3 style="margin-top:18px">⏳ 每一種練習：一輪多久？（用來調整設計）</h3><p class="muted">目標一輪約 '+tgt+" 分鐘。⚠️ 偏長＝平均一輪超過 "+Math.round(tgt*1.5)+" 分鐘；💨 偏短＝不到 "+Math.max(1,Math.round(tgt*0.25))+" 分鐘就結束。</p>"+
-      '<div class="paper"><table class="tttab"><tr><th>練習</th><th>平均一輪</th><th>每題</th><th>輪數</th></tr>'+
+    h+='<h3 style="margin-top:18px">⏳ 每一種練習：做一次多久？（用來調整設計）</h3><p class="muted">目標一輪約 '+tgt+" 分鐘。⚠️ 偏長＝平均一次超過 "+Math.round(tgt*1.5*10)/10+" 分鐘；💨 偏短＝不到 "+Math.round(tgt*0.25*10)/10+" 分鐘就結束。</p>"+
+      '<div class="paper"><table class="tttab"><tr><th>練習</th><th>平均一次</th><th>每題</th><th>次數</th></tr>'+
       xs.map(k=>{const o=A.X[k],u=k.split("|")[0],act=k.slice(u.length+1),per=o.s/o.v;
         const flag=o.q>0&&per>tgt*90?" ⚠️ 偏長":o.q>0&&per<tgt*15?" 💨 偏短":"";
         return "<tr><td>"+ttLab(u)+"<br><i>"+act+"</i></td><td>"+ttFmt(per)+flag+"</td><td>"+(o.q?Math.round(o.s/o.q)+" 秒":"—")+"</td><td>"+o.v+"</td></tr>";}).join("")+"</table></div>";

@@ -290,7 +290,7 @@ function vbDrill(ids){
   let queue=[];
   shuffle(ids).forEach(id=>{queue.push({id,pos:vbPickPos(id),r:1});});
   shuffle(ids).forEach(id=>{queue.push({id,pos:-1,r:2});});
-  const v=VB3(),done={};let cleared=0;
+  const v=VB3(),done={};let cleared=0,total=queue.length;
   vbRun("動詞三態錯題");rqReset();
   step();
   function step(){
@@ -313,7 +313,7 @@ function vbDrill(ids){
   function finish(){
     const left=vbActiveMiss().length;
     app.innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">🔁</div>'+
-      '<div style="font-size:20px;font-weight:800">這一輪訂正完了</div>'+
+      '<div style="font-size:20px;font-weight:800">這一輪練完了！</div>'+
       '<p style="color:var(--soft);font-size:14px;margin-top:8px">'+(left?"錯題本還有 "+left+" 個字":"錯題本清空了 👏")+"</p></div>"+
       '<div class="row">'+(left?'<button class="btn gold" id="vbmore">繼續訂正</button>':"")+'<button class="btn" id="vbhome">回動詞三態</button></div>';
     if($("#vbmore"))$("#vbmore").onclick=()=>vbDrill(vbActiveMiss());
