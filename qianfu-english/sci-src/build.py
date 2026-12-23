@@ -253,6 +253,7 @@ rep('GU.forEach(u=>{if(u.id==="u3"||u.id==="u4")u.exam=true;});', 'GU.forEach(u=
 rep("<b>📌 這次段考：Week 14–16</b>", "<b>📌 期末考 1/7（四）：Week 10–16</b>")
 rep("先練 ✅ 現在完成式、⚖️ too 和 enough（金框的兩個單元）", "四個單元都考：⏰ 現在簡單式、🚣 副詞的順序、✅ 現在完成式、⚖️ too / enough（金框）")
 rep('sub:"📌 段考範圍：Week 14–16 現在完成式、too / enough"', 'sub:"📌 期末考 1/7：W10–16 現在簡單式、副詞、現在完成式、too / enough"')
+rep('<b style="color:#E0523F">📌 這次段考範圍</b>', '<b style="color:#E0523F">📌 期末考範圍（1/7）</b>')
 rep('sub:"Wonders 4.1-2 · 每週單字、默寫、段考"', 'sub:"📌 期末考 1/6：Week 10–15 單字（英文解釋配對、句子填空）"')
 
 import time

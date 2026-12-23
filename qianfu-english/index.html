@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="qf-build" content="sci-20261223-124233">
+<meta name="qf-build" content="sci-20261223-130937">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>English Talent Season · 千賦的英文闖關</title>
 <style>
@@ -6011,7 +6011,7 @@ function renderGram(){
     const p=gUnitProg(u.id),up=GUp(u.id);
     h+='<div class="stop '+(p.done?"done":"open")+'"><div class="dot">'+(p.done?"★":"")+'</div>'+
       '<button class="tile" data-gu="'+u.id+'"'+(u.exam?' style="box-shadow:0 0 0 3px var(--gold)"':"")+'><div class="h"><b>'+u.icon+" "+u.title+"</b><span>"+(up.testPassed?"✓ "+up.testBest+" 分":pct(p.all)+"%")+"</span></div>"+
-      '<div class="sub">'+(u.exam?'<b style="color:#E0523F">📌 這次段考範圍</b> · ':"")+u.week+" · "+u.en+" · "+u.page+"</div>"+
+      '<div class="sub">'+(u.exam?'<b style="color:#E0523F">📌 期末考範圍（1/7）</b> · ':"")+u.week+" · "+u.en+" · "+u.page+"</div>"+
       '<div class="bar"><i style="width:'+pct(p.all)+'%"></i></div></button></div>';
   });
   h+='<div class="stop '+(g.big.passed?"done":"")+'"><div class="dot">'+(g.big.passed?"🏅":"")+"</div>"+
