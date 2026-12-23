@@ -34,6 +34,7 @@ function ttCtx(){
   else if(n==="miss"){u="miss";ul="錯題本";a=title==="錯題本"?"列表":title;}
   else if(n==="book"){u="book";ul="生字本";a="生字本";}
   else if(n==="time"){u="menu";a="複習時間";}
+  else if(n==="wk"){u="wk:1223";ul="週考複習 12/23";a=WK_ACT[V.m||"home"]||"首頁";}
   if(qa&&qa!==a)a=a+" · "+qa;
   return {u,ul,a:String(a).slice(0,40)};
 }

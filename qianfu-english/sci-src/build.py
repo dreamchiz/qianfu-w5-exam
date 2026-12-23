@@ -173,6 +173,21 @@ rep('  $("#ex").onclick=()=>{', '  $("#tset").onclick=()=>go({n:"time"});\n  $("
 rep("'<div class=\"row\"><button class=\"btn\" id=\"vsg\">🧩 看文法成績紀錄</button></div>';", "'<div class=\"row\"><button class=\"btn\" id=\"vsg\">🧩 看文法成績紀錄</button><button class=\"btn\" id=\"vst\">⏱️ 複習時間</button></div>';")
 rep('$("#vsg").onclick=()=>go({n:"ghist"});', '$("#vsg").onclick=()=>go({n:"ghist"});$("#vst").onclick=()=>go({n:"time"});')
 
+# 6) 週考複習（12/23 講義）：空白考題、100 分通關、錯題練到會、預估／實際複習時間
+rep("</style>", rd("wk.css") + "</style>")
+rep("const GSTEPS=[", rd("wk-app.js") + "\nconst GSTEPS=[")
+rep("time:renderTime,", "time:renderTime,wk:renderWk,")
+rep('if(!confirm("考試還沒考完！現在離開，這次就不算分數。確定要離開嗎？"))return;TEST_LOCK=false;}',
+    'if(!confirm(WK_LIVE?"考試還沒考完！現在離開會記成「沒考完」，答錯的題目還是要先練。確定要離開嗎？":"考試還沒考完！現在離開，這次就不算分數。確定要離開嗎？"))return;TEST_LOCK=false;wkLeave();}')
+rep('sci:"home",time:"set"};', 'sci:"home",time:"set",wk:"home"};', 2)
+rep("ghist:1,set:1,sci:1,verbs:1,time:1};", "ghist:1,set:1,sci:1,verbs:1,time:1,wk:1};")
+rep('  if(V.n==="verbs"&&V.run){go({n:"verbs"});return;}\n', '  if(V.n==="verbs"&&V.run){go({n:"verbs"});return;}\n  if(V.n==="wk"&&V.m&&V.m!=="home"){go({n:"wk"});return;}\n')
+rep('if(lid==="vb3")return "動詞三態";', 'if(lid==="vb3")return "動詞三態";\n  if(lid==="wk1223")return "週考複習 12/23";')
+rep("<h1>千賦的英文學習</h1><p>華盛頓小學四年級 · 2026 Fall</p></div>'+ttHomeLine()+", "<h1>千賦的英文學習</h1><p>華盛頓小學四年級 · 2026 Fall</p></div>'+ttHomeLine()+wkTile(\"hwk\")+")
+rep('  if($("#htime"))$("#htime").onclick=()=>go({n:"time"});', '  if($("#htime"))$("#htime").onclick=()=>go({n:"time"});\n  if($("#hwk"))$("#hwk").onclick=()=>go({n:"wk"});')
+rep("""    '<div class="vtools"><button class="btn" id="tverb">""", """    wkTile("mwk")+'<div class="vtools"><button class="btn" id="tverb">""")
+rep('  $("#tverb").onclick=()=>go({n:"verbs",vtab:"study",vi:0});', '  $("#tverb").onclick=()=>go({n:"verbs",vtab:"study",vi:0});\n  $("#mwk").onclick=()=>go({n:"wk"});')
+
 import time
 BUILD = time.strftime("sci-%Y%m%d-%H%M%S")
 rep('<meta name="viewport"', '<meta name="qf-build" content="' + BUILD + '">\n<meta name="viewport"')
