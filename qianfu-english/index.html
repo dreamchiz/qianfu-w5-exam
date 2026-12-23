@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="qf-build" content="sci-20261223-122842">
+<meta name="qf-build" content="sci-20261223-124233">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>English Talent Season · 千賦的英文闖關</title>
 <style>
@@ -746,6 +746,8 @@ button.tw.tnc{border:2.5px solid #E53935;color:#C62828;background:#FFF5F5}
 .fixbtns{position:sticky;bottom:-14px;background:var(--paper);padding:4px 0 10px;margin-bottom:-14px}
 .fixrow{display:flex;gap:8px}
 .fixrow .btn{flex:1}
+.exdays{margin-top:8px;font-size:14px;line-height:1.8;background:#F4ECDA;border-radius:8px;padding:6px 10px}
+.exdays i{font-style:normal;color:#B3261E;font-weight:700;font-size:13px}
 </style>
 </head>
 <body>
@@ -3453,13 +3455,15 @@ function paneCard(){
 /* ==================== 題目產生器（共用：複習六關 / 混合複習 / 三級測驗 / 段考 / 總模考 / 錯題本） ==================== */
 const TYPE_LABEL={
   e2c:"英翻中（選擇）",
+  def_word:"看英文解釋，選出單字",
   listen:"聽力（拼字默寫）",
   def_mc:"definition（翻譯選擇）",
   def_fill:"definition（填空 · 中翻英默寫）",
   c2e:"中翻英（填空 · 默寫）",
   sentence_fill:"造句（填空 · 中翻英默寫）"
 };
-const ALL_TYPES=["e2c","def_mc","c2e","def_fill","sentence_fill","listen"];
+const ALL_TYPES=["e2c","def_mc","c2e","def_fill","sentence_fill","listen","def_word"];
+const EXAM_TYPES=["def_word","sentence_fill"]; // 學校期末考：單字與英文解釋配對、文意字彙
 function buildQ(d,type,pool,sIdx){
   const others=shuffle(pool.filter(x=>x.w!==d.w)).slice(0,3);
   const mix=()=>shuffle(others.concat([d]));
@@ -3471,6 +3475,9 @@ function buildQ(d,type,pool,sIdx){
       input:true,ans:d.w,type};
   if(type==="def_mc")
     return {label,body:'<p class="qtext">'+d.def+"</p>",opts:mix().map(o=>({t:o.defZh,ok:o.w===d.w})),ans:d.defZh,type};
+  if(type==="def_word"){
+    if(d.def.toLowerCase().indexOf(d.w.toLowerCase())>-1)return buildQ(d,"def_fill",pool,sIdx); /* 解釋裡有答案就換題型 */
+    return {label,body:'<p class="qtext">'+d.def+"</p>",opts:mix().map(o=>({t:o.w,ok:o.w===d.w})),ans:d.w,type};}
   if(type==="def_fill")
     return {label,body:'<p class="qtext">'+d.defZh+"</p>",input:true,ans:d.w,type};
   if(type==="c2e")
@@ -3724,7 +3731,7 @@ function renderFinalMock(){
 function runBigTest(words,progKey,title){
   const prog=P(progKey),passPct=/^term\d$/.test(progKey)?termPass(+progKey.slice(4)):100,need=Math.ceil(words.length*passPct/100),host=$("#pane");
   const lw=new Set(prog.lastWrong||[]);
-  const qs=shuffle(words.filter(d=>lw.has(d.w))).concat(shuffle(words.filter(d=>!lw.has(d.w)))).map(d=>({d,type:shuffle(ALL_TYPES)[0]}));
+  const qs=shuffle(words.filter(d=>lw.has(d.w))).concat(shuffle(words.filter(d=>!lw.has(d.w)))).map((d,i)=>({d,type:progKey==="term2"?EXAM_TYPES[i%2]:shuffle(ALL_TYPES)[0]}));
   let i=0,score=0,combo=0,wrong=[],t0=Date.now();
   host.innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">🏆</div>'+
     '<div style="font-size:21px;font-weight:800">'+title+"</div>"+
@@ -5991,8 +5998,8 @@ function renderGram(){
     '<p class="muted" style="margin:10px 0 0">每課：觀念 → 課本練習 → 題型練習 → 單元測驗（100 分才過）</p></div>';
   if(wr.length)h+='<button class="tile" id="gwr" style="margin:12px 0;background:#FFE3DE"><div class="h"><b>🔁 文法錯題 '+wr.length+' 題</b><span>去訂正</span></div>'+
     '<div class="sub" style="margin-bottom:0">連續答對 2 次才算訂正；有錯題的單元測驗會先鎖住</div></button>';
-  h+='<div class="tile" style="margin:12px 0;background:#FFF6DC;cursor:default"><div class="h"><b>📌 這次段考：Week 14–16</b></div>'+
-    '<div class="sub" style="margin-bottom:0">先練 ✅ 現在完成式、⚖️ too 和 enough（金框的兩個單元）</div></div>';
+  h+='<div class="tile" style="margin:12px 0;background:#FFF6DC;cursor:default"><div class="h"><b>📌 期末考 1/7（四）：Week 10–16</b></div>'+
+    '<div class="sub" style="margin-bottom:0">四個單元都考：⏰ 現在簡單式、🚣 副詞的順序、✅ 現在完成式、⚖️ too / enough（金框）</div></div>';
   h+='<button class="tile tntile" id="gtn"><div class="h"><b>🕰️ 秒懂英語 8 大時態</b><span>'+(GUp("u5").testPassed?"✓ 基本過關":"🆕")+'</span></div><div class="sub" style="margin-bottom:6px">你媽<span class="tnc">天天</span>揍你、<span class="tnc">昨天</span>揍了你、<span class="tnc">正在</span>揍你…</div><div class="sub" style="margin-bottom:0">動詞的第一個字管時間，後面管樣子 ▶</div></button>'+
     '<div class="row" style="margin-top:-4px"><button class="btn" id="gtoy">🎛️ 時態變身機（自由玩）</button></div>';
   const due=gDueRules();
@@ -6265,8 +6272,8 @@ function renderGHist(){
 
 /* ==================== 頁面：首頁（分類） ==================== */
 const CATS=[
-  {k:"vocab",ic:"🔤",name:"單字 Vocabulary",sub:"Wonders 4.1-2 · 每週單字、默寫、段考",go:"map"},
-  {k:"gram",ic:"🧩",name:"文法 Grammar",sub:"📌 段考範圍：Week 14–16 現在完成式、too / enough",go:"gram"},
+  {k:"vocab",ic:"🔤",name:"單字 Vocabulary",sub:"📌 期末考 1/6：Week 10–15 單字（英文解釋配對、句子填空）",go:"map"},
+  {k:"gram",ic:"🧩",name:"文法 Grammar",sub:"📌 期末考 1/7：W10–16 現在簡單式、副詞、現在完成式、too / enough",go:"gram"},
   {k:"phon",ic:"🔊",name:"自然發音 Phonics",sub:"即將加入"},
   {k:"read",ic:"📖",name:"閱讀 Reading",sub:"即將加入"},
   {k:"sci",ic:"🔬",name:"自然 Science",sub:"🆕 Natural Resources 自然資源 · 每關約 10 分鐘",go:"sci"},
@@ -7668,10 +7675,12 @@ function exOpen(pt){return EXP(pt.id).last.filter(w=>S.miss&&S.miss[w.toLowerCas
 function exPartsPassed(){return EXAM.parts.filter(x=>!x.big).every(x=>EXP(x.id).pass);}
 function exPct(){const ls=exLessons();if(!ls.length)return 0;let s=0;ls.forEach(l=>{const p=lessonProg(l);s+=NWSRC[l.id]?(p.all*2+nwPct(l))/3:p.all;});
   return .7*s/ls.length+.3*EXAM.parts.filter(x=>EXP(x.id).pass).length/EXAM.parts.length;}
+const EXAM_DAYS=[["12/29（二）","寫作 Writing",new Date(2026,11,29)],["1/6（三）","閱讀 Reading（含單字）、自然發音 Phonics",new Date(2027,0,6)],["1/7（四）","文法 Grammar",new Date(2027,0,7)]];
+function exDaysTo(d){const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5);}
 function exTile(id){
   const done=EXAM.parts.filter(x=>EXP(x.id).pass).length;
   return '<button class="tile extile" id="'+id+'"><div class="h"><b>📌 期末考 單字 Week 10–15</b><span>'+pct(exPct())+"%</span></div>"+
-    '<div class="sub" style="margin-bottom:6px">6 課 · 60 個單字＋課文生字 · 模擬考過了 '+done+" / "+EXAM.parts.length+"</div>"+
+    '<div class="sub" style="margin-bottom:6px">'+(exDaysTo(EXAM_DAYS[1][2])>0?"1/6（三）考，還有 "+exDaysTo(EXAM_DAYS[1][2])+" 天 · ":"")+"6 課 60 個單字 · 模擬考過了 "+done+" / "+EXAM.parts.length+"</div>"+
     '<div class="bar"><i style="width:'+pct(exPct())+'%"></i></div></button>';
 }
 function renderExam(){
@@ -7680,6 +7689,8 @@ function renderExam(){
   const ls=exLessons();
   let h='<div class="paper exhead"><b>📌 這次期末考的單字範圍：Week 10–15</b>'+
     '<div class="sub2">'+[...new Set(ls.map(l=>l.title))].join("、")+"</div>"+
+    '<div class="sub2">考法：<b>單字與英文解釋配對</b>、<b>句子填空（文意字彙）</b>；模擬考和段考 3 都用這兩種題型。</div>'+
+    '<div class="exdays">'+EXAM_DAYS.map(x=>{const n=exDaysTo(x[2]);return '<div><b>'+x[0]+"</b> "+x[1]+(n>0?' <i>還有 '+n+" 天</i>":n===0?" <i>今天</i>":"")+"</div>";}).join("")+"</div>"+
     '<div class="sub2">每一課：單字卡 → 複習 → 測驗（W12–15 還有課文生字，在各課的「課文生字」練）。各課做完，再做下面的模擬考（考 60 個重點單字）。Week 16–17 不在這次範圍。</div></div>'+
     '<h3 style="margin-top:16px">① 每一課</h3><div class="exweeks">';
   ls.forEach(l=>{const p=lessonProg(l),nw=NWSRC[l.id]?nwPct(l):null;
@@ -7714,8 +7725,9 @@ function exQueue(pt){
         b=shuffle(ws.filter(d=>!last.has(d.w.toLowerCase())&&S.miss[d.w.toLowerCase()])),
         c=shuffle(ws.filter(d=>!last.has(d.w.toLowerCase())&&!S.miss[d.w.toLowerCase()]));
   let q=a.concat(b,c);if(pt.n)q=q.slice(0,pt.n);
-  const types=ALL_TYPES.filter(t=>t!=="listen"||("speechSynthesis" in window));
-  return q.map(d=>({d,type:shuffle(types)[0]}));
+  /* 題型跟學校期末考一樣：看英文解釋選單字、句子填空（文意字彙），兩種輪流 */
+  const k0=Math.random()<.5?0:1;
+  return q.map((d,i)=>({d,type:EXAM_TYPES[(i+k0)%EXAM_TYPES.length]}));
 }
 function exRun(pt){
   setTop("📌 "+exPartName(pt.id),true);
@@ -7768,7 +7780,7 @@ function fixVocab(words,back){
 }
 function missFull(m){for(const l of LESSONS){const d=l.words.find(x=>x.w.toLowerCase()===String(m.w).toLowerCase());if(d)return d;}return m;}
 function missQType(m,d){
-  const can=t=>(t!=="def_mc"&&t!=="def_fill"||d.def)&&(t!=="sentence_fill"||(d.ex&&d.ex.length))&&(t!=="listen"||("speechSynthesis" in window));
+  const can=t=>(t!=="def_mc"&&t!=="def_fill"&&t!=="def_word"||d.def)&&(t!=="sentence_fill"||(d.ex&&d.ex.length))&&(t!=="listen"||("speechSynthesis" in window));
   const t=typeof missType==="function"?missType(m):shuffle(ALL_TYPES)[0];
   return can(t)?t:shuffle(ALL_TYPES.filter(can).concat(["e2c","c2e"]).filter(can))[0];
 }
@@ -8264,7 +8276,7 @@ te4:{
   {s:"The volume is too low. = The volume isn't low enough.",ok:false,bad:9,fix:["high","low","small"],why:["too low 換成相反的 not high enough","low 照抄就好","volume 是音量所以用 low"],good:"The volume is too low. = The volume isn't high enough."}
  ]}
 });
-GU.forEach(u=>{if(u.id==="u3"||u.id==="u4")u.exam=true;});
+GU.forEach(u=>{if(/^u[1-4]$/.test(u.id))u.exam=true;}); // 期末考 W10–16 四個單元（12-23 學校範圍單）
 
 const VPIC_RAW=`
 accountable|🙋‍♂️🧹|pulse

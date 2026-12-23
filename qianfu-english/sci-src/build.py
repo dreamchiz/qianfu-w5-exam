@@ -242,6 +242,19 @@ rep("""    "。<br><b>必須滿分才算通過。</b></p></div>\"""",
 rep("    if(score>prog.best){prog.best=score;save();}", "    if(score>prog.best)prog.best=score;\n    prog.lastWrong=wrong.map(d=>d.w);save();")
 rep('(full?"滿分通過！榮譽已入手。":', '(full?(passPct<100?passPct+" 分以上，通過！榮譽已入手。":"滿分通過！榮譽已入手。"):')
 
+# 9) 學校期末考範圍單（12-23）：單字題型「看英文解釋選單字」＋句子填空；文法期末考 W10–16 四個單元
+rep('const ALL_TYPES=["e2c","def_mc","c2e","def_fill","sentence_fill","listen"];',
+    'const ALL_TYPES=["e2c","def_mc","c2e","def_fill","sentence_fill","listen","def_word"];\nconst EXAM_TYPES=["def_word","sentence_fill"]; // 學校期末考：單字與英文解釋配對、文意字彙')
+rep('  e2c:"英翻中（選擇）",', '  e2c:"英翻中（選擇）",\n  def_word:"看英文解釋，選出單字",')
+rep('  if(type==="def_fill")', '  if(type==="def_word"){\n    if(d.def.toLowerCase().indexOf(d.w.toLowerCase())>-1)return buildQ(d,"def_fill",pool,sIdx); /* 解釋裡有答案就換題型 */\n    return {label,body:\'<p class="qtext">\'+d.def+"</p>",opts:mix().map(o=>({t:o.w,ok:o.w===d.w})),ans:d.w,type};}\n  if(type==="def_fill")')
+rep(".concat(shuffle(words.filter(d=>!lw.has(d.w)))).map(d=>({d,type:shuffle(ALL_TYPES)[0]}));",
+    ".concat(shuffle(words.filter(d=>!lw.has(d.w)))).map((d,i)=>({d,type:progKey===\"term2\"?EXAM_TYPES[i%2]:shuffle(ALL_TYPES)[0]}));")
+rep('GU.forEach(u=>{if(u.id==="u3"||u.id==="u4")u.exam=true;});', 'GU.forEach(u=>{if(/^u[1-4]$/.test(u.id))u.exam=true;}); // 期末考 W10–16 四個單元（12-23 學校範圍單）')
+rep("<b>📌 這次段考：Week 14–16</b>", "<b>📌 期末考 1/7（四）：Week 10–16</b>")
+rep("先練 ✅ 現在完成式、⚖️ too 和 enough（金框的兩個單元）", "四個單元都考：⏰ 現在簡單式、🚣 副詞的順序、✅ 現在完成式、⚖️ too / enough（金框）")
+rep('sub:"📌 段考範圍：Week 14–16 現在完成式、too / enough"', 'sub:"📌 期末考 1/7：W10–16 現在簡單式、副詞、現在完成式、too / enough"')
+rep('sub:"Wonders 4.1-2 · 每週單字、默寫、段考"', 'sub:"📌 期末考 1/6：Week 10–15 單字（英文解釋配對、句子填空）"')
+
 import time
 BUILD = time.strftime("sci-%Y%m%d-%H%M%S")
 rep('<meta name="viewport"', '<meta name="qf-build" content="' + BUILD + '">\n<meta name="viewport"')

@@ -27,3 +27,5 @@
 .fixbtns{position:sticky;bottom:-14px;background:var(--paper);padding:4px 0 10px;margin-bottom:-14px}
 .fixrow{display:flex;gap:8px}
 .fixrow .btn{flex:1}
+.exdays{margin-top:8px;font-size:14px;line-height:1.8;background:#F4ECDA;border-radius:8px;padding:6px 10px}
+.exdays i{font-style:normal;color:#B3261E;font-weight:700;font-size:13px}

@@ -29,10 +29,12 @@ function exOpen(pt){return EXP(pt.id).last.filter(w=>S.miss&&S.miss[w.toLowerCas
 function exPartsPassed(){return EXAM.parts.filter(x=>!x.big).every(x=>EXP(x.id).pass);}
 function exPct(){const ls=exLessons();if(!ls.length)return 0;let s=0;ls.forEach(l=>{const p=lessonProg(l);s+=NWSRC[l.id]?(p.all*2+nwPct(l))/3:p.all;});
   return .7*s/ls.length+.3*EXAM.parts.filter(x=>EXP(x.id).pass).length/EXAM.parts.length;}
+const EXAM_DAYS=[["12/29（二）","寫作 Writing",new Date(2026,11,29)],["1/6（三）","閱讀 Reading（含單字）、自然發音 Phonics",new Date(2027,0,6)],["1/7（四）","文法 Grammar",new Date(2027,0,7)]];
+function exDaysTo(d){const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5);}
 function exTile(id){
   const done=EXAM.parts.filter(x=>EXP(x.id).pass).length;
   return '<button class="tile extile" id="'+id+'"><div class="h"><b>📌 期末考 單字 Week 10–15</b><span>'+pct(exPct())+"%</span></div>"+
-    '<div class="sub" style="margin-bottom:6px">6 課 · 60 個單字＋課文生字 · 模擬考過了 '+done+" / "+EXAM.parts.length+"</div>"+
+    '<div class="sub" style="margin-bottom:6px">'+(exDaysTo(EXAM_DAYS[1][2])>0?"1/6（三）考，還有 "+exDaysTo(EXAM_DAYS[1][2])+" 天 · ":"")+"6 課 60 個單字 · 模擬考過了 "+done+" / "+EXAM.parts.length+"</div>"+
     '<div class="bar"><i style="width:'+pct(exPct())+'%"></i></div></button>';
 }
 function renderExam(){
@@ -41,6 +43,8 @@ function renderExam(){
   const ls=exLessons();
   let h='<div class="paper exhead"><b>📌 這次期末考的單字範圍：Week 10–15</b>'+
     '<div class="sub2">'+[...new Set(ls.map(l=>l.title))].join("、")+"</div>"+
+    '<div class="sub2">考法：<b>單字與英文解釋配對</b>、<b>句子填空（文意字彙）</b>；模擬考和段考 3 都用這兩種題型。</div>'+
+    '<div class="exdays">'+EXAM_DAYS.map(x=>{const n=exDaysTo(x[2]);return '<div><b>'+x[0]+"</b> "+x[1]+(n>0?' <i>還有 '+n+" 天</i>":n===0?" <i>今天</i>":"")+"</div>";}).join("")+"</div>"+
     '<div class="sub2">每一課：單字卡 → 複習 → 測驗（W12–15 還有課文生字，在各課的「課文生字」練）。各課做完，再做下面的模擬考（考 60 個重點單字）。Week 16–17 不在這次範圍。</div></div>'+
     '<h3 style="margin-top:16px">① 每一課</h3><div class="exweeks">';
   ls.forEach(l=>{const p=lessonProg(l),nw=NWSRC[l.id]?nwPct(l):null;
@@ -75,8 +79,9 @@ function exQueue(pt){
         b=shuffle(ws.filter(d=>!last.has(d.w.toLowerCase())&&S.miss[d.w.toLowerCase()])),
         c=shuffle(ws.filter(d=>!last.has(d.w.toLowerCase())&&!S.miss[d.w.toLowerCase()]));
   let q=a.concat(b,c);if(pt.n)q=q.slice(0,pt.n);
-  const types=ALL_TYPES.filter(t=>t!=="listen"||("speechSynthesis" in window));
-  return q.map(d=>({d,type:shuffle(types)[0]}));
+  /* 題型跟學校期末考一樣：看英文解釋選單字、句子填空（文意字彙），兩種輪流 */
+  const k0=Math.random()<.5?0:1;
+  return q.map((d,i)=>({d,type:EXAM_TYPES[(i+k0)%EXAM_TYPES.length]}));
 }
 function exRun(pt){
   setTop("📌 "+exPartName(pt.id),true);
@@ -129,7 +134,7 @@ function fixVocab(words,back){
 }
 function missFull(m){for(const l of LESSONS){const d=l.words.find(x=>x.w.toLowerCase()===String(m.w).toLowerCase());if(d)return d;}return m;}
 function missQType(m,d){
-  const can=t=>(t!=="def_mc"&&t!=="def_fill"||d.def)&&(t!=="sentence_fill"||(d.ex&&d.ex.length))&&(t!=="listen"||("speechSynthesis" in window));
+  const can=t=>(t!=="def_mc"&&t!=="def_fill"&&t!=="def_word"||d.def)&&(t!=="sentence_fill"||(d.ex&&d.ex.length))&&(t!=="listen"||("speechSynthesis" in window));
   const t=typeof missType==="function"?missType(m):shuffle(ALL_TYPES)[0];
   return can(t)?t:shuffle(ALL_TYPES.filter(can).concat(["e2c","c2e"]).filter(can))[0];
 }
