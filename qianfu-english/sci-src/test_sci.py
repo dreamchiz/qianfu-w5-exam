@@ -129,7 +129,8 @@ def main():
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
         ctx = br.new_context(viewport={"width": 375, "height": 760}, device_scale_factor=2, has_touch=False)
-        page = ctx.new_page()
+        ctx.add_init_script("addEventListener('load',()=>{window.fixPrompt=function(){}})")  # 訂正清單另外在 test_ex.py 測
+    page = ctx.new_page()
         page.on("pageerror", lambda e: errors.append("pageerror: " + str(e)))
         page.on("console", lambda m: errors.append("console: " + m.text) if m.type == "error" else None)
         page.route("**/firestore.googleapis.com/**", fs_route)

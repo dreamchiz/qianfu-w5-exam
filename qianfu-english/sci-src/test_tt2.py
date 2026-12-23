@@ -5,6 +5,7 @@ exec(open("test_tt.py").read().split("with sync_playwright() as p:")[0])
 with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 375, "height": 812})
     ctx.route("**/*", block); ctx.route("**/firestore.googleapis.com/**", fs_route)
+    ctx.add_init_script("addEventListener('load',()=>{window.fixPrompt=function(){}})")  # 訂正清單另外在 test_ex.py 測
     page = ctx.new_page(); page.on("pageerror", lambda e: errors.append(str(e))); page.on("dialog", lambda d: d.accept())
     page.clock.install(); page.goto(URL); page.clock.run_for(2000)
     # 1) 動詞錯題訂正

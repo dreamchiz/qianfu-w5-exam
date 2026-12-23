@@ -66,6 +66,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={"width": 375, "height": 812}, device_scale_factor=2)
     ctx.route("**/*", block); ctx.route("**/firestore.googleapis.com/**", fs_route)
+    ctx.add_init_script("addEventListener('load',()=>{window.fixPrompt=function(){}})")  # 訂正清單另外在 test_ex.py 測
     page = ctx.new_page()
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("dialog", lambda d: d.accept())

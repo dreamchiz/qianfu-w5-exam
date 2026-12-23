@@ -188,6 +188,41 @@ rep('  if($("#htime"))$("#htime").onclick=()=>go({n:"time"});', '  if($("#htime"
 rep("""    '<div class="vtools"><button class="btn" id="tverb">""", """    wkTile("mwk")+'<div class="vtools"><button class="btn" id="tverb">""")
 rep('  $("#tverb").onclick=()=>go({n:"verbs",vtab:"study",vi:0});', '  $("#tverb").onclick=()=>go({n:"verbs",vtab:"study",vi:0});\n  $("#mwk").onclick=()=>go({n:"wk"});')
 
+# 7) 期末考單字範圍 W10–15（範圍標示、分段模擬考）＋每次測驗後的錯題訂正清單
+rep("</style>", rd("ex.css") + "</style>")
+rep("const GSTEPS=[", rd("ex-app.js") + "\nconst GSTEPS=[")
+rep("time:renderTime,wk:renderWk,", "time:renderTime,wk:renderWk,exam:renderExam,")
+rep('sci:"home",time:"set",wk:"home"};', 'sci:"home",time:"set",wk:"home",exam:"map"};', 2)
+rep("time:1,wk:1};", "time:1,wk:1,exam:1};")
+rep('  if(V.n==="wk"&&V.m&&V.m!=="home"){go({n:"wk"});return;}\n', '  if(V.n==="wk"&&V.m&&V.m!=="home"){go({n:"wk"});return;}\n  if(V.n==="exam"&&V.part!==undefined){go({n:"exam"});return;}\n')
+rep('if(lid==="wk1223")return "週考複習 12/23";', 'if(lid==="wk1223")return "週考複習 12/23";\n  if(/^ex\\d$/.test(lid))return exPartName(lid);')
+rep("  S.vhist.push({d:Date.now(),lid:lid,kind:kind,score:score,n:total,wrong:(wrong||[]).slice(0,60),sec:sec||0});\n  save();\n}",
+    "  S.vhist.push({d:Date.now(),lid:lid,kind:kind,score:score,n:total,wrong:(wrong||[]).slice(0,60),sec:sec||0});\n  save();\n  try{fixFrom(kind,lid,wrong);}catch(e){}\n}")
+rep("gunit:renderGUnit,ghist:renderGHist}[v.n])();\n}", "gunit:renderGUnit,ghist:renderGHist}[v.n])();\n  try{fixAfterGo();}catch(e){}\n}")
+rep('G().hist.push({d:Date.now(),u:u.id,kind:"單元測驗",score:res.score,sec:res.sec,wrong:res.wrong,ans:res.ans});',
+    'G().hist.push({d:Date.now(),u:u.id,kind:"單元測驗",score:res.score,sec:res.sec,wrong:res.wrong,ans:res.ans});try{fixSoon("g",res.wrong);}catch(e){}')
+rep('g.hist.push({d:Date.now(),u:"big",kind:"文法大考",score:res.score,sec:res.sec,wrong:res.wrong,ans:res.ans});',
+    'g.hist.push({d:Date.now(),u:"big",kind:"文法大考",score:res.score,sec:res.sec,wrong:res.wrong,ans:res.ans});try{fixSoon("g",res.wrong);}catch(e){}')
+rep("ttHomeLine()+wkTile(\"hwk\")+", "ttHomeLine()+exTile(\"hex\")+wkTile(\"hwk\")+")
+rep('  if($("#hwk"))$("#hwk").onclick=()=>go({n:"wk"});', '  if($("#hwk"))$("#hwk").onclick=()=>go({n:"wk"});\n  if($("#hex"))$("#hex").onclick=()=>go({n:"exam"});')
+rep('if(vw+gw+sw)$("#hmiss").onclick=()=>go({n:"miss",mt:vw?"v":gw?"g":"s"});', 'if($("#hmiss"))$("#hmiss").onclick=()=>fixPrompt(null,null,true);')
+rep("((vw+gw+sw)?'<button class=\"tile\" id=\"hmiss\"", "(fixTotal()?'<button class=\"tile\" id=\"hmiss\"")
+rep("錯題本還有 '+(vw+gw+sw)+\" 題</b>", "錯題本還有 '+fixTotal()+\" 題</b>")
+rep("'<div class=\"sub\" style=\"margin-bottom:0\">單字 '+vw+\" ｜ 文法 \"+gw+(sw?\" ｜ 自然 \"+sw:\"\")+\"</div></button>\"",
+    "'<div class=\"sub\" style=\"margin-bottom:0\">'+fixList().slice(0,3).map(x=>x.name.replace(/（.*）/,\"\")+\" \"+x.n).join(\" ｜ \")+(fixList().length>3?\" …\":\"\")+\"</div></button>\"")
+rep("function drill(queue){", "function drillOld(queue){")
+rep('if(!confirm(WK_LIVE?', 'if(!confirm((WK_LIVE||EX_LIVE)?')
+rep('TEST_LOCK=false;wkLeave();}', 'TEST_LOCK=false;wkLeave();exLeave();}')
+rep("RQ.clear();RQL.clear();try{speechSynthesis.cancel();}catch(e){}if(typeof gAnimTok", "RQ.clear();RQL.clear();fixCancel();try{speechSynthesis.cancel();}catch(e){}if(typeof gAnimTok")
+rep('$("#bk").onclick=()=>paneNW();return;}', '$("#bk").onclick=()=>{paneNW();try{fixAfterGo(true);}catch(e){}};return;}')
+rep("""    wkTile("mwk")+'<div class="vtools">""", """    exTile("mex")+wkTile("mwk")+'<div class="vtools">""")
+rep('  $("#mwk").onclick=()=>go({n:"wk"});', '  $("#mwk").onclick=()=>go({n:"wk"});\n  $("#mex").onclick=()=>go({n:"exam"});')
+rep("""'</div><div class="sub">'+l.title+" · "+l.words.length+" 字</div>"+""",
+    """'</div><div class="sub">'+l.title+" · "+l.words.length+" 字"+(exInRange(w)?'<b class="extag">📌 期末考</b>':(w>15?'<span class="exout">不在這次期末考</span>':""))+"</div>"+""")
+rep("""    '<p class="muted">複習、混合複習、測驗、段考、總模考答錯的字都會留在這裡，連續答對兩次才會移除。</p>'+""",
+    """    '<div class="row"><button class="btn gold" id="fixord">📋 照順序訂正（期末考 W10–15 的先）</button></div>'+
+    '<p class="muted">複習、混合複習、測驗、段考、總模考答錯的字都會留在這裡，連續答對兩次才會移除。</p>'+""")
+
 import time
 BUILD = time.strftime("sci-%Y%m%d-%H%M%S")
 rep('<meta name="viewport"', '<meta name="qf-build" content="' + BUILD + '">\n<meta name="viewport"')

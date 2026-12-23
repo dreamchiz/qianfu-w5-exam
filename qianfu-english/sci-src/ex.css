@@ -1,0 +1,29 @@
+/* ===== 期末考範圍＋訂正清單 ===== */
+.extile{margin:12px 0 4px;background:#E3F0FF}
+.exhead{margin-top:14px;font-size:15px;line-height:1.6}
+.exhead .sub2{font-size:13.5px;color:var(--soft);margin-top:4px}
+.exweeks{display:flex;flex-direction:column;gap:8px}
+.exweeks .tile{margin:0}
+.exfix{background:#FFE3DE!important}
+.extag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#E0523F;color:#fff;font-size:13px;font-weight:800;vertical-align:1px}
+.exout{display:inline-block;margin-left:6px;font-size:13px;color:var(--soft)}
+.fixm{position:fixed;inset:0;z-index:60;background:rgba(10,6,24,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+.fixbox{position:relative;width:100%;max-width:420px;max-height:88vh;overflow:auto;background:var(--paper);color:var(--ink);border-radius:14px;padding:18px 16px 14px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.fixt{font-size:20px;font-weight:800;margin-bottom:6px}
+.fixp{font-size:14.5px;color:var(--soft);margin:0 0 8px;line-height:1.55}
+.fixol{margin:0 0 12px;padding:0;list-style:none;counter-reset:fx}
+.fixol li{counter-increment:fx;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 10px;border-radius:9px;margin-bottom:6px;background:#F4ECDA;font-size:15px}
+.fixol li::before{content:counter(fx);flex:0 0 22px;height:22px;border-radius:50%;background:#D9CDB3;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.fixol li span{flex:1}
+.fixol li b{font-size:14px}
+.fixol li em{flex:0 0 100%;font-style:normal;font-size:14px;color:#B3261E;font-weight:700;padding-left:28px}
+.fixol li.now{background:#FFE3DE;box-shadow:0 0 0 2px #E0523F inset}
+.fixol li.now::before{background:#E0523F;color:#fff}
+.fixbox .btn{margin-top:8px}
+.fixbox .btn:not(.gold){background:#EFE6D2;color:var(--ink);border-color:#E2D6BC}
+.fixx{position:absolute;top:8px;right:8px;width:40px;height:40px;border:none;background:none;font-size:20px;color:var(--soft);cursor:pointer}
+.fixt{padding-right:36px}
+.fixexp{width:100%;border:none;background:none;color:#7A5A00;font-size:14.5px;font-weight:700;padding:4px 0 8px;cursor:pointer;text-align:left}
+.fixbtns{position:sticky;bottom:-14px;background:var(--paper);padding:4px 0 10px;margin-bottom:-14px}
+.fixrow{display:flex;gap:8px}
+.fixrow .btn{flex:1}

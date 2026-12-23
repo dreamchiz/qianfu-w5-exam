@@ -34,6 +34,7 @@ function ttCtx(){
   else if(n==="miss"){u="miss";ul="錯題本";a=title==="錯題本"?"列表":title;}
   else if(n==="book"){u="book";ul="生字本";a="生字本";}
   else if(n==="time"){u="menu";a="複習時間";}
+  else if(n==="exam"){u="exam";ul="期末考 W10–15";a=V.part!==undefined?"模擬考 "+((EXAM.parts[V.part]||{}).name||""):"首頁";}
   else if(n==="wk"){u="wk:1223";ul="週考複習 12/23";a=WK_ACT[V.m||"home"]||"首頁";}
   if(qa&&qa!==a)a=a+" · "+qa;
   return {u,ul,a:String(a).slice(0,40)};
@@ -111,7 +112,9 @@ function missType(m){
 }
 function missRound(list){
   const N=Math.min(list.length,tRoundN("miss",8,25));
-  return shuffle(list.slice().sort((a,b)=>(b.n||0)-(a.n||0)||(a.streak||0)-(b.streak||0)).slice(0,N));
+  /* 期末考範圍（W10–15）的字先練，再來錯最多次的 */
+  const ex=typeof exWordSet==="function"?exWordSet():new Set(),e=m=>ex.has(String(m.w).toLowerCase())?1:0;
+  return shuffle(list.slice().sort((a,b)=>e(b)-e(a)||(b.n||0)-(a.n||0)||(a.streak||0)-(b.streak||0)).slice(0,N));
 }
 function mixedPrio(q,l){
   const mw=new Set(Object.keys(S.miss||{}));

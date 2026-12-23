@@ -692,7 +692,7 @@ function sciStartQuiz(u){
   const list=sciQuizList(u);save();
   sciRun({title:"📝 小測驗",mode:"quiz",scored:true,list:list,onEnd:r=>{
     const score=Math.round(r.right/r.total*100),wasPassed=p.passed;
-    SC().hist.push({d:Date.now(),u:u.id,k:"quiz",score:score,n:r.total,sec:r.sec,wrong:r.wrong});
+    SC().hist.push({d:Date.now(),u:u.id,k:"quiz",score:score,n:r.total,sec:r.sec,wrong:r.wrong});try{fixSoon("s",r.wrong);}catch(e){}
     p.best=Math.max(p.best||0,score);
     if(score>=90&&!p.passed){p.passed=true;p.passTs=Date.now();}
     save();
@@ -716,7 +716,7 @@ function sciStartFinal(){
   const fin=SC().fin;if(!fin.opened){fin.opened=true;save();}
   sciRun({title:"🏆 大挑戰",mode:"final",scored:true,list:sciFinalList(),onEnd:r=>{
     const score=Math.round(r.right/r.total*100);
-    SC().hist.push({d:Date.now(),u:"final",k:"final",score:score,n:r.total,sec:r.sec,wrong:r.wrong});
+    SC().hist.push({d:Date.now(),u:"final",k:"final",score:score,n:r.total,sec:r.sec,wrong:r.wrong});try{fixSoon("s",r.wrong);}catch(e){}
     fin.best=Math.max(fin.best||0,score);
     const first=score>=90&&!fin.passed;if(score>=90){fin.passed=true;fin.passTs=fin.passTs||Date.now();}
     save();if(score>=90){sciConfetti();sciBeep(true);}
