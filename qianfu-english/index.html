@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="qf-build" content="sci-20261223-115718">
+<meta name="qf-build" content="sci-20261223-122842">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>English Talent Season · 千賦的英文闖關</title>
 <style>
@@ -3025,7 +3025,8 @@ function chunkList(arr,n){
   }
   return out;
 }
-const TERMS=chunkList(SEMESTER_WEEKS,3); // [1-5],[6,10-13],[14-17]
+const TERMS=[[1,2,3,4,5],[6,10,11,12,13],[10,11,12,13,14,15]]; // 段考 3＝期末考範圍 W10–15（12-23 家長指定）
+function termPass(ti){return ti===2?95:100;}
 
 let S={prog:{},book:[],miss:{}};
 let MEMORY_ONLY=false;
@@ -3207,8 +3208,8 @@ function termWords(ti){
   let out=[];TERMS[ti].forEach(w=>{const l=LESSONS.find(x=>x.week===w);if(l)out=out.concat(l.words.map(x=>({...x,lid:l.id})));});
   return out;
 }
-function termReady(ti){return TERMS[ti].every(w=>{const l=LESSONS.find(x=>x.week===w);return l&&lessonProg(l).done;});}
-function termDone(ti){const w=termWords(ti);const p=P("term"+ti);return w.length>0&&p.best>=w.length;}
+function termReady(ti){if(ti===2)return true;return TERMS[ti].every(w=>{const l=LESSONS.find(x=>x.week===w);return l&&lessonProg(l).done;});}
+function termDone(ti){const w=termWords(ti);const p=P("term"+ti);return w.length>0&&p.best>=Math.ceil(w.length*termPass(ti)/100);}
 function allWords(){let out=[];LESSONS.forEach(l=>out=out.concat(l.words.map(x=>({...x,lid:l.id}))));return out;}
 function finalReady(){return SEMESTER_WEEKS.every(w=>{const l=LESSONS.find(x=>x.week===w);return l&&lessonProg(l).done;});}
 function finalDone(){const w=allWords();const p=P("final");return w.length>0&&p.best>=w.length;}
@@ -3355,11 +3356,12 @@ function renderMap(){
       stops+='<div class="stop '+(done?"done":"")+'"><div class="dot">'+(done?"📘":"")+'</div>'+
         (ready?'<button class="tile match" data-term="'+ti+'"><div class="h"><b>段考 '+(ti+1)+'</b>'+
           "<span>"+(done?"📘 已通過":pct(Math.min(1,P("term"+ti).best/Math.max(1,tw.length)))+"%")+"</span></div>"+
-          '<div class="sub">W'+TERMS[ti][0]+"-"+TERMS[ti][TERMS[ti].length-1]+" 綜合測驗 · "+tw.length+" 題，滿分才通過</div>"+
+          '<div class="sub">W'+TERMS[ti][0]+"-"+TERMS[ti][TERMS[ti].length-1]+" 綜合測驗 · "+tw.length+" 題，"+(termPass(ti)<100?termPass(ti)+" 分以上通過":"滿分才通過")+(ti===2?' <b class="extag">📌 期末考</b>':"")+"</div>"+
           '<div class="bar"><i style="width:'+pct(Math.min(1,P("term"+ti).best/Math.max(1,tw.length)))+'%"></i></div></button>'
         :'<div class="tile lock"><div class="h"><b>段考 '+(ti+1)+'</b><span>🔒</span></div>'+
           '<div class="sub">W'+TERMS[ti][0]+"-"+TERMS[ti][TERMS[ti].length-1]+" 全部通關後解鎖</div></div>")+"</div>";
-      if(ti===TERMS.length-1){
+    }
+    if(w===SEMESTER_WEEKS[SEMESTER_WEEKS.length-1]){{
         const fReady=finalReady(),fDone=finalDone(),fw=allWords();
         stops+='<div class="stop '+(fDone?"done":"")+'"><div class="dot">'+(fDone?"📗":"")+'</div>'+
           (fReady?'<button class="tile match" data-final="1"><div class="h"><b>學期總模考</b>'+
@@ -3720,13 +3722,14 @@ function renderFinalMock(){
   runBigTest(words,"final","學期總模考");
 }
 function runBigTest(words,progKey,title){
-  const prog=P(progKey),need=words.length,host=$("#pane");
-  const qs=shuffle(words).map(d=>({d,type:shuffle(ALL_TYPES)[0]}));
+  const prog=P(progKey),passPct=/^term\d$/.test(progKey)?termPass(+progKey.slice(4)):100,need=Math.ceil(words.length*passPct/100),host=$("#pane");
+  const lw=new Set(prog.lastWrong||[]);
+  const qs=shuffle(words.filter(d=>lw.has(d.w))).concat(shuffle(words.filter(d=>!lw.has(d.w)))).map(d=>({d,type:shuffle(ALL_TYPES)[0]}));
   let i=0,score=0,combo=0,wrong=[],t0=Date.now();
   host.innerHTML='<div class="paper result" style="margin-top:16px"><div class="badgebig">🏆</div>'+
     '<div style="font-size:21px;font-weight:800">'+title+"</div>"+
-    '<p style="color:var(--soft);font-size:14px;margin:8px 0 0">共 '+qs.length+" 題，目前最佳 "+prog.best+" / "+need+
-    "。<br><b>必須滿分才算通過。</b></p></div>"+'<div class="row"><button class="btn gold" id="start">開始作答</button></div>';
+    '<p style="color:var(--soft);font-size:14px;margin:8px 0 0">共 '+qs.length+" 題，目前最佳 "+prog.best+" / "+words.length+
+    "。<br><b>"+(passPct<100?"答對 "+need+" 題（"+passPct+" 分）以上才算通過":"必須滿分才算通過")+"。</b>"+(lw.size?"<br>上次錯的 "+lw.size+" 題會先考。":"")+"</p></div>"+'<div class="row"><button class="btn gold" id="start">開始作答</button></div>';
   $("#start").onclick=()=>{i=0;score=0;combo=0;wrong=[];t0=Date.now();TEST_LOCK=true;step();};
   function step(){
     if(i>=qs.length)return done();
@@ -3740,13 +3743,14 @@ function runBigTest(words,progKey,title){
   }
   function done(){
     TEST_LOCK=false;
-    if(score>prog.best){prog.best=score;save();}
+    if(score>prog.best)prog.best=score;
+    prog.lastWrong=wrong.map(d=>d.w);save();
     const full=score>=need,pts=Math.round(score/qs.length*100);
     vRecord(title,progKey,pts,qs.length,wrong.map(d=>d.w),Math.round((Date.now()-t0)/1000));
     host.innerHTML='<div class="paper result" style="margin-top:16px">'+(full?'<div class="badgebig">🏆</div>':"")+
       '<div class="score">'+pts+'<span> 分</span></div><p style="color:var(--soft);font-size:14px;margin:4px 0 0">答對 '+score+" / "+qs.length+" 題</p>"+
       '<p style="color:var(--soft);font-size:14px;margin:10px 0 0">'+
-      (full?"滿分通過！榮譽已入手。":score/qs.length>=.8?"很接近了，錯的字已放進錯題本。":"再多練習幾次，錯的字已放進錯題本。")+"</p>"+
+      (full?(passPct<100?passPct+" 分以上，通過！榮譽已入手。":"滿分通過！榮譽已入手。"):score/qs.length>=.8?"很接近了，錯的字已放進錯題本。":"再多練習幾次，錯的字已放進錯題本。")+"</p>"+
       (wrong.length?'<div style="text-align:left;border-top:1px solid var(--line);margin-top:16px;padding-top:14px"><h3 style="color:var(--soft)">要再練的字</h3>'+
         wrong.map(d=>'<div style="font-size:15px;margin-bottom:6px"><b>'+d.w+"</b> <span style='color:var(--soft)'>"+d.zh+"</span></div>").join("")+"</div>":"")+
       "</div>"+'<div class="row"><button class="btn gold" id="rt">再測一次</button><button class="btn" id="bkm">回地圖</button></div>';

@@ -223,6 +223,25 @@ rep("""    '<p class="muted">複習、混合複習、測驗、段考、總模考
     """    '<div class="row"><button class="btn gold" id="fixord">📋 照順序訂正（期末考 W10–15 的先）</button></div>'+
     '<p class="muted">複習、混合複習、測驗、段考、總模考答錯的字都會留在這裡，連續答對兩次才會移除。</p>'+""")
 
+# 8) 段考 3 改成期末考範圍 W10–15：直接開放、95 分以上通關、上次錯的先考；總模考／動詞三態格子固定在地圖最後
+rep("const TERMS=chunkList(SEMESTER_WEEKS,3); // [1-5],[6,10-13],[14-17]",
+    "const TERMS=[[1,2,3,4,5],[6,10,11,12,13],[10,11,12,13,14,15]]; // 段考 3＝期末考範圍 W10–15（12-23 家長指定）\nfunction termPass(ti){return ti===2?95:100;}")
+rep("function termReady(ti){return TERMS[ti].every(", "function termReady(ti){if(ti===2)return true;return TERMS[ti].every(")
+rep('function termDone(ti){const w=termWords(ti);const p=P("term"+ti);return w.length>0&&p.best>=w.length;}',
+    'function termDone(ti){const w=termWords(ti);const p=P("term"+ti);return w.length>0&&p.best>=Math.ceil(w.length*termPass(ti)/100);}')
+rep("""" 綜合測驗 · "+tw.length+" 題，滿分才通過</div>"+""",
+    """" 綜合測驗 · "+tw.length+" 題，"+(termPass(ti)<100?termPass(ti)+" 分以上通過":"滿分才通過")+(ti===2?' <b class="extag">📌 期末考</b>':"")+"</div>"+""")
+rep("      if(ti===TERMS.length-1){", "    }\n    if(w===SEMESTER_WEEKS[SEMESTER_WEEKS.length-1]){{")
+rep("  const prog=P(progKey),need=words.length,host=$(\"#pane\");\n  const qs=shuffle(words).map(d=>({d,type:shuffle(ALL_TYPES)[0]}));",
+    "  const prog=P(progKey),passPct=/^term\\d$/.test(progKey)?termPass(+progKey.slice(4)):100,need=Math.ceil(words.length*passPct/100),host=$(\"#pane\");\n"+
+    "  const lw=new Set(prog.lastWrong||[]);\n"+
+    "  const qs=shuffle(words.filter(d=>lw.has(d.w))).concat(shuffle(words.filter(d=>!lw.has(d.w)))).map(d=>({d,type:shuffle(ALL_TYPES)[0]}));")
+rep("""" 題，目前最佳 "+prog.best+" / "+need+""", """" 題，目前最佳 "+prog.best+" / "+words.length+""")
+rep("""    "。<br><b>必須滿分才算通過。</b></p></div>\"""",
+    """    "。<br><b>"+(passPct<100?"答對 "+need+" 題（"+passPct+" 分）以上才算通過":"必須滿分才算通過")+"。</b>"+(lw.size?"<br>上次錯的 "+lw.size+" 題會先考。":"")+"</p></div>\"""")
+rep("    if(score>prog.best){prog.best=score;save();}", "    if(score>prog.best)prog.best=score;\n    prog.lastWrong=wrong.map(d=>d.w);save();")
+rep('(full?"滿分通過！榮譽已入手。":', '(full?(passPct<100?passPct+" 分以上，通過！榮譽已入手。":"滿分通過！榮譽已入手。"):')
+
 import time
 BUILD = time.strftime("sci-%Y%m%d-%H%M%S")
 rep('<meta name="viewport"', '<meta name="qf-build" content="' + BUILD + '">\n<meta name="viewport"')
