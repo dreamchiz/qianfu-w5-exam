@@ -256,6 +256,22 @@ rep('sub:"📌 段考範圍：Week 14–16 現在完成式、too / enough"', 'su
 rep('<b style="color:#E0523F">📌 這次段考範圍</b>', '<b style="color:#E0523F">📌 期末考範圍（1/7）</b>')
 rep('sub:"Wonders 4.1-2 · 每週單字、默寫、段考"', 'sub:"📌 期末考 1/6：Week 10–15 單字（英文解釋配對、句子填空）"')
 
+# 10) 寫作小鎮 Writing（12/29 期末考）：8 棟樓一棟接一棟、通行證考試、作文考場（自動批改）
+rep("</style>", rd("wr.css") + "</style>")
+rep("const GSTEPS=[", "\n".join(rd(f) for f in ("wr-data.js", "wr-dict.js", "wr-check.js", "wr-app.js")) + "\nconst GSTEPS=[")
+rep("time:renderTime,wk:renderWk,exam:renderExam,", "time:renderTime,wk:renderWk,exam:renderExam,wr:renderWr,")
+rep('wk:"home",exam:"map"};', 'wk:"home",exam:"map",wr:"home"};', 2)
+rep("time:1,wk:1,exam:1};", "time:1,wk:1,exam:1,wr:1};")
+rep('  if(V.n==="exam"&&V.part!==undefined){go({n:"exam"});return;}\n', '  if(V.n==="exam"&&V.part!==undefined){go({n:"exam"});return;}\n  if(V.n==="wr"){wrBack();return;}\n')
+rep('if(lid==="wk1223")return "週考複習 12/23";', 'if(lid==="wk1223")return "週考複習 12/23";\n  if(lid===WR_LID)return "寫作";')
+rep('  if(lid==="wk1223")return fixSoon("wk",wrong);', '  if(lid==="wk1223")return fixSoon("wk",wrong);\n  if(lid===WR_LID)return fixSoon("wr",wrong);')
+rep('  else if(n==="wk"){u="wk:1223";', '  else if(n==="wr"){u="wr:1229";ul="寫作 Writing";a=V.m==="b"?WR_B[V.b].name:WR_ACT[V.m||"home"]||"首頁";}\n  else if(n==="wk"){u="wk:1223";')
+rep('  try{const t=WKP().todo.length;', '  try{const t=wrActive().length;if(t)L.push({k:"wr",ic:"✍️",name:"寫作錯題（12/29 考）",n:t,pr:1,run:()=>{FIX_CHAIN=true;wrGo("drill");}});}catch(e){}\n  try{const t=WKP().todo.length;')
+rep('ttHomeLine()+exTile("hex")', 'ttHomeLine()+wrTile("hwr")+exTile("hex")')
+rep('  if($("#hwk"))$("#hwk").onclick=()=>go({n:"wk"});', '  if($("#hwk"))$("#hwk").onclick=()=>go({n:"wk"});\n  if($("#hwr"))$("#hwr").onclick=()=>go({n:"wr"});')
+rep('  {k:"phon",ic:"🔊",', '  {k:"wr",ic:"✍️",name:"寫作 Writing",sub:"📌 期末考 12/29：寫作小鎮 8 棟樓、換題目作文",go:"wr"},\n  {k:"phon",ic:"🔊",')
+rep('c.k==="sci"?sciPct():null;', 'c.k==="sci"?sciPct():c.k==="wr"?wrPct():null;')
+
 import time
 BUILD = time.strftime("sci-%Y%m%d-%H%M%S")
 rep('<meta name="viewport"', '<meta name="qf-build" content="' + BUILD + '">\n<meta name="viewport"')
