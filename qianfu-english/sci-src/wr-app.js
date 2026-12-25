@@ -34,8 +34,16 @@ function wrNext(){
 }
 function wrPlan(){
   const d=wrDays();
-  return d>=5?["今天的目標：蓋好第 1～3 棟（約 15 分鐘）",[0,1,2]]:d===4?["今天的目標：蓋好第 4、5 棟（約 12 分鐘）",[3,4]]:d===3?["今天的目標：第 6、7 棟（約 16 分鐘）",[5,6]]:
-    d===2?["今天的目標：🎫 通行證考試 ＋ 寫 1 篇模擬考",[7]]:d===1?["明天考試！寫 1 篇模擬考，再看一次小抄，早點睡",[7]]:d===0?["今天考試！看一次小抄就好，加油 💪",[]]:["",[]];
+  if(d<0)return ["",[]];
+  if(d===0)return ["今天考試！看一次小抄就好，加油 💪",[]];
+  if(d===1)return ["明天考試！寫 1 篇模擬考，再看一次小抄，早點睡",[7]];
+  /* 前 7 棟平均分到 12/27 以前；今天的目標定下來就不變 */
+  const p=WP(),left=[0,1,2,3,4,5,6].filter(i=>!wrDone(i));
+  if(!p.plan||p.plan.d!==d)p.plan={d:d,to:left.length?left[Math.min(left.length,Math.ceil(left.length/Math.max(1,d-2)))-1]:-1,fr:left.length?left[0]:0};
+  const a=p.plan.fr,b=p.plan.to;
+  if(b<0)return ["今天的目標：🎫 通行證考試 ＋ 寫 1 篇模擬考",[7]];
+  let m=0;const L=[];for(let i=a;i<=b;i++){L.push(i);m+=WR_B[i].min;}
+  return ["今天的目標：蓋好第 "+(a+1)+(b>a?"～"+(b+1):"")+" 棟（約 "+m+" 分鐘，可以分兩次）",L];
 }
 /* ---------- 小鎮夜景 ---------- */
 const WR_COL=["#F2604C","#5AA9E6","#3FBF8F","#F5A443","#9B7BE8","#E8739B","#59C2C9","#F5C243"];
